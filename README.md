@@ -31,6 +31,8 @@ python scripts/descargar_wikipedia.py   # 69 artículos de Wikipedia en español
 python scripts/descargar_documentos.py  # 36 documentos institucionales, académicos y fuentes primarias
 python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere poppler y tesseract)
 python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
+python scripts/fragmentar.py            # trocea los documentos en data/processed/corpus.db
+python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
 ```
 
 Cada fichero queda registrado en `data/fuentes.csv` con su URL, fecha de descarga, licencia y huella SHA-256.
