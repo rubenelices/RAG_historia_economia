@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ── Proyecto: La memoria económica ──
+.DS_Store
+~$*
+*.tmp
+# Índices y cachés regenerables
+.chroma_economia/
+data/processed/indice/
+*.faiss
+# Exportación regenerable con scripts/normalizar_series.py --csv (44 MB)
+data/processed/observaciones.csv
