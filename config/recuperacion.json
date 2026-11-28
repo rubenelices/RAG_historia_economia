@@ -1,4 +1,9 @@
 {
   "modelo_embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "solo_local": true
+  "solo_local": true,
+  "fragmentos": {
+    "ventana_palabras": 75,
+    "paso_palabras": 60,
+    "minimo_palabras": 25
+  }
 }
