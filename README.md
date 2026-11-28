@@ -33,9 +33,12 @@ python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere po
 python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
 python scripts/fragmentar.py            # trocea los documentos en data/processed/corpus.db
 python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
+python scripts/indexar.py               # vectoriza los fragmentos y crea el índice FAISS (~1 min)
 ```
 
 Cada fichero queda registrado en `data/fuentes.csv` con su URL, fecha de descarga, licencia y huella SHA-256.
+
+El índice vectorial (`data/processed/indice/`, 25 MB) no se sube al repositorio: se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
 
 ## Requisitos del enunciado
 
