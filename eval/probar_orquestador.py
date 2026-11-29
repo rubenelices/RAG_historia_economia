@@ -1,4 +1,4 @@
-"""Muestra el plan del orquestador para las preguntas ilustrativas del enunciado y varias trampa.
+"""Muestra el plan del orquestador (y las cifras calculadas) para las preguntas ilustrativas del enunciado y varias trampa.
 
 Para cada pregunta imprime territorios, periodo, serie elegida, documentos
 principales, tipo y los motivos de cada decisión, y guarda un resumen en
@@ -14,6 +14,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
+from memoria_economica.calculo import a_texto, evidencia_de_plan  # noqa: E402
 from memoria_economica.orquestador import Orquestador  # noqa: E402
 
 PREGUNTAS = [
@@ -45,6 +46,10 @@ def main():
             print(f"   · {motivo}")
         documentos = [f["titulo"] for f in plan.documentos.fragmentos[:3]]
         print(f"   · Documentos principales: {documentos}")
+        evidencia = evidencia_de_plan(plan)
+        if evidencia:
+            print("   · Evidencia numérica que recibiría el LLM:")
+            print("     " + a_texto(evidencia, max_filas=12).replace("\n", "\n     "))
         acierto = plan.tipo == esperado
         print(f"   → tipo {plan.tipo} (esperado {esperado}) {'✓' if acierto else '✗'}")
         filas.append({
