@@ -1,0 +1,6 @@
+[server]
+# El vigilante de cambios recorre transformers y torch y llena el log de avisos
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
