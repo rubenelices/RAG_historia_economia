@@ -19,7 +19,7 @@ import streamlit as st
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-from memoria_economica.indice import Buscador  # noqa: E402
+from memoria_economica.recuperacion import Recuperador  # noqa: E402
 
 SERIES = RAIZ / "data" / "processed" / "economia.db"
 
@@ -27,10 +27,10 @@ st.set_page_config(page_title="La memoria económica · explorador", layout="wid
 
 
 @st.cache_resource(show_spinner="Cargando el modelo y el índice…")
-def buscador():
-    b = Buscador()
-    b.buscar("calentamiento")   # la primera consulta carga el modelo en memoria
-    return b
+def recuperador():
+    r = Recuperador()
+    r.recuperar("calentamiento")   # la primera consulta carga el modelo en memoria
+    return r
 
 
 def series():
@@ -38,9 +38,11 @@ def series():
 
 
 def pestana_documentos():
-    b = buscador()
+    rec = recuperador()
+    b, p = rec.buscador, rec.parametros
     st.caption(f"{b.meta['n_vectores']:,} fragmentos · {b.meta['tipo_indice']} · "
-               f"modelo {b.meta['modelo'].split('/')[-1]} · indexado el {b.meta['fecha']}")
+               f"modelo {b.meta['modelo'].split('/')[-1]} · máx. {p['max_por_documento']} fragmentos por documento · "
+               f"umbral de evidencia {p['umbral_evidencia']:.2f}")
     col1, col2 = st.columns([5, 1])
     pregunta = col1.text_input("Pregunta", "¿Qué relación existió entre las crisis del petróleo "
                                "y la inflación de los años setenta?")
@@ -48,9 +50,13 @@ def pestana_documentos():
     if not pregunta:
         return
     inicio = time.perf_counter()
-    resultados = b.buscar(pregunta, k)
-    st.caption(f"Recuperación en {(time.perf_counter() - inicio) * 1000:.0f} ms")
-    for r in resultados:
+    recuperacion = rec.recuperar(pregunta, k)
+    st.caption(f"Recuperación en {(time.perf_counter() - inicio) * 1000:.0f} ms · "
+               f"mejor puntuación {recuperacion.mejor_puntuacion:.2f}")
+    if not recuperacion.suficiente:
+        st.warning("Ningún fragmento supera el umbral de evidencia: el sistema respondería "
+                   "«No dispongo de evidencia suficiente para responder». Se muestran igualmente.")
+    for r in recuperacion.fragmentos:
         lugar = r["seccion"] or ""
         if r["pagina_inicio"]:
             paginas = (f"p. {r['pagina_inicio']}" if r["pagina_inicio"] == r["pagina_fin"]

@@ -73,21 +73,26 @@ class Buscador:
 
     def __init__(self):
         self.indice, self.meta = cargar()
-        self.con = sqlite3.connect(CORPUS)
+        # solo lectura: se puede compartir entre los hilos de la interfaz
+        self.con = sqlite3.connect(f"file:{CORPUS}?mode=ro", uri=True, check_same_thread=False)
         self.con.row_factory = sqlite3.Row
 
     def buscar(self, pregunta, k=5):
+        k = min(k, self.indice.ntotal)
         puntuaciones, ids = self.indice.search(vectorizar(pregunta), k)
-        resultados = []
-        for puntuacion, fragmento_id in zip(puntuaciones[0], ids[0]):
-            if fragmento_id < 0:   # FAISS rellena con -1 si hay menos de k vectores
-                continue
-            fila = self.con.execute(
-                """SELECT f.fragmento_id, f.documento_id, d.titulo, d.tipo, d.idioma, d.hito,
-                          d.fecha, d.url, f.seccion, f.pagina_inicio, f.pagina_fin, f.texto
-                   FROM fragmentos f JOIN documentos d USING (documento_id)
-                   WHERE f.fragmento_id = ?""",
-                (int(fragmento_id),),
-            ).fetchone()
-            resultados.append({"puntuacion": float(puntuacion), **dict(fila)})
-        return resultados
+        pares = [(int(i), float(s)) for i, s in zip(ids[0], puntuaciones[0]) if i >= 0]
+        if not pares:
+            return []
+        # una sola consulta a SQLite para todos los ids; después se respeta el orden de FAISS
+        marcas = ",".join("?" * len(pares))
+        filas = {
+            fila["fragmento_id"]: dict(fila)
+            for fila in self.con.execute(
+                f"""SELECT f.fragmento_id, f.documento_id, d.titulo, d.tipo, d.idioma, d.hito,
+                           d.fecha, d.url, f.seccion, f.pagina_inicio, f.pagina_fin, f.texto
+                    FROM fragmentos f JOIN documentos d USING (documento_id)
+                    WHERE f.fragmento_id IN ({marcas})""",
+                [i for i, _ in pares],
+            )
+        }
+        return [{"puntuacion": s, **filas[i]} for i, s in pares]
