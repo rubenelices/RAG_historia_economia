@@ -7,7 +7,7 @@ Asistente conversacional que responde preguntas de historia económica citando l
 ## Estructura
 
 ```text
-app/                 Interfaz conversacional
+app/                 Aplicación: servidor (FastAPI) y web del chat (HTML, CSS y JavaScript)
 config/              Configuración del único LLM y de los parámetros de recuperación
 data/
   fuentes.csv        Inventario de fuentes: URL, fecha de descarga, licencia, ruta
@@ -26,6 +26,7 @@ tests/               Pruebas automáticas
 ```bash
 pip install -r requirements.txt
 python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~1 min)
+python app/servidor.py             # la aplicación: abre http://localhost:8000
 python -m pytest tests             # pruebas automáticas
 python eval/calibrar_umbral.py     # calibración del umbral de evidencia
 python eval/evaluar_fichas.py      # ¿las fichas llevan cada pregunta al indicador correcto?

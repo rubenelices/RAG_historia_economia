@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La memoria económica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral" aria-label="Navegación">
+      <div class="marca">
+        <svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true" id="roseta"></svg>
+        <div>
+          <p class="marca-nombre">La memoria económica</p>
+          <p class="marca-sub">Historia económica, 1900 – hoy</p>
+        </div>
+      </div>
+
+      <button class="boton-nueva" id="nueva" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+        Nueva conversación
+      </button>
+
+      <nav class="epocas" aria-labelledby="t-epocas">
+        <h2 id="t-epocas">Empezar por una época</h2>
+        <ul id="lista-epocas"></ul>
+      </nav>
+
+      <section class="corpus" aria-labelledby="t-corpus">
+        <h2 id="t-corpus">Lo que hay en el archivo</h2>
+        <dl id="cifras-corpus">
+          <div><dt>Documentos</dt><dd>—</dd></div>
+          <div><dt>Fragmentos</dt><dd>—</dd></div>
+          <div><dt>Indicadores</dt><dd>—</dd></div>
+          <div><dt>Cifras</dt><dd>—</dd></div>
+        </dl>
+        <p class="estado-llm" id="estado-llm"><span class="punto"></span>Redacción con IA sin conectar</p>
+      </section>
+    </aside>
+
+    <main class="principal">
+      <header class="barra">
+        <button class="boton-menu" id="menu" type="button" aria-controls="lateral" aria-expanded="false" aria-label="Abrir el menú">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
+        <div class="regla" id="regla" aria-hidden="true"></div>
+      </header>
+
+      <div class="hilo" id="hilo" aria-live="polite">
+        <section class="portada" id="portada">
+          <h1>Pregunta a cien años de economía.</h1>
+          <p class="portada-texto">Cada respuesta sale de documentos y series que puedes revisar: informes de bancos centrales, artículos académicos, discursos y datos del Banco Mundial, Eurostat, la Reserva Federal y Maddison. Si no hay pruebas, te lo dirá.</p>
+          <div class="linea-tiempo" id="linea-tiempo" role="list" aria-label="Épocas cubiertas"></div>
+          <div class="sugerencias" id="sugerencias">
+            <button type="button" class="sugerencia">¿Cómo evolucionó el desempleo en España entre 2008 y 2015?</button>
+            <button type="button" class="sugerencia">¿Por qué Nixon suspendió la convertibilidad del dólar en oro?</button>
+            <button type="button" class="sugerencia">¿Cuánto creció la economía mundial entre 2019 y 2023 frente a Europa y Asia?</button>
+            <button type="button" class="sugerencia">¿Cuál fue la tasa de paro en España en 1933?</button>
+          </div>
+        </section>
+      </div>
+
+      <form class="redactor" id="redactor" autocomplete="off">
+        <label for="pregunta" class="oculto">Tu pregunta</label>
+        <textarea id="pregunta" rows="1" maxlength="600" placeholder="Escribe tu pregunta…" required></textarea>
+        <button type="submit" id="enviar" aria-label="Enviar la pregunta">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+        </button>
+        <p class="redactor-nota">Responde solo con el archivo incorporado, sin buscar en internet.<span class="atajos"> Intro para enviar, Mayús + Intro para saltar de línea.</span></p>
+      </form>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
