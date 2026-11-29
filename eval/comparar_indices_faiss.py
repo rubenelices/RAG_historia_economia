@@ -13,6 +13,7 @@ Uso:
     python eval/comparar_indices_faiss.py
 """
 
+import json
 import sys
 import time
 from pathlib import Path
@@ -20,7 +21,8 @@ from pathlib import Path
 import faiss
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "src"))
 from memoria_economica.indice import cargar  # noqa: E402
 
 K = 10
@@ -41,6 +43,8 @@ def main():
     print(f"{n} vectores de {d} dimensiones, 500 consultas, k={K}\n")
     print(f"{'índice':28} {'construir':>10} {'ms/consulta':>12} {'recall@10':>10}")
     print(f"{'IndexFlatIP (exacto)':28} {'—':>10} {t / 500 * 1000:12.3f} {1:10.3f}")
+    resultados = {"vectores": int(n), "dimension": int(d), "indices": [
+        {"indice": "IndexFlatIP (exacto)", "construir_s": 0, "ms_consulta": t / 500 * 1000, "recall10": 1.0}], "escala": []}
 
     hnsw = faiss.IndexHNSWFlat(d, 32, faiss.METRIC_INNER_PRODUCT)
     hnsw.hnsw.efSearch = 64
@@ -57,6 +61,8 @@ def main():
         (_, ids), t = cronometrar(lambda: indice.search(consultas, K))
         recall = np.mean([len(set(a) & set(b)) / K for a, b in zip(ids, verdad)])
         print(f"{nombre:28} {t_construir:9.2f}s {t / 500 * 1000:12.3f} {recall:10.3f}")
+        resultados["indices"].append({"indice": nombre, "construir_s": t_construir,
+                                      "ms_consulta": t / 500 * 1000, "recall10": float(recall)})
 
     print("\nBúsqueda exacta con más vectores (aleatorios, solo para medir tiempo):")
     rng = np.random.default_rng(1)
@@ -68,6 +74,10 @@ def main():
         _, t = cronometrar(lambda: indice.search(consultas, K))
         print(f"  {tamano:>9,} vectores  {t / 500 * 1000:7.3f} ms/consulta  "
               f"{tamano * d * 4 / 1e6:7.0f} MB en memoria")
+        resultados["escala"].append({"vectores": tamano, "ms_consulta": t / 500 * 1000, "mb": tamano * d * 4 / 1e6})
+    salida = RAIZ / "eval" / "resultados" / "comparacion_indices.json"
+    salida.write_text(json.dumps(resultados, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"\nGuardado en {salida.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cómo funciona · La memoria económica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="proyecto.css">
+</head>
+<body class="proyecto">
+  <header class="cabecera">
+    <a class="volver" href="/">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg>Volver al chat
+    </a>
+    <nav class="indice" aria-label="Secciones" id="indice"></nav>
+    <button class="presentar" id="presentar" type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.5v9l7-4.5z"/></svg>Presentar
+    </button>
+  </header>
+
+  <main id="diapositivas">
+    <!-- 1 -->
+    <section class="diapo portada-proyecto" id="inicio" data-titulo="Inicio">
+      <div class="diapo-dentro">
+        <svg class="roseta enorme" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+        <h1>La memoria económica</h1>
+        <p class="entradilla">Un asistente de historia económica de 1900 a hoy que responde solo con pruebas: documentos que se pueden leer y cifras que se pueden recalcular.</p>
+        <div class="cifras-grandes" id="cifras-grandes"></div>
+        <p class="firma">Caso 3 · Aprendizaje Automático · Ingeniería Matemática, UAX</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="diapo" id="reglas" data-titulo="El reto">
+      <div class="diapo-dentro">
+        <h2>Cuatro reglas que no se pueden romper</h2>
+        <p class="subtitulo">Lo que exige el enunciado y cómo lo cumple el sistema.</p>
+        <div class="reglas">
+          <article class="regla"><span class="estado-regla pendiente">En elección</span>
+            <h3>Un único modelo de lenguaje</h3>
+            <p>Solo interpreta la pregunta y redacta con las evidencias. No aporta datos propios. Se comparará GPT-6 Luna con Claude Haiku 5.5 antes de elegir uno.</p></article>
+          <article class="regla"><span class="estado-regla hecho">Cumplida</span>
+            <h3>Nada de internet al responder</h3>
+            <p>Todo se descargó antes, con su URL y fecha. El modelo de embeddings se carga desde el disco y la búsqueda es local.</p></article>
+          <article class="regla"><span class="estado-regla hecho">Cumplida</span>
+            <h3>Las cifras salen de código</h3>
+            <p>SQL sobre las series y cálculo en Python. Cada número lleva indicador, país, periodo, unidad, año base y fuente.</p></article>
+          <article class="regla"><span class="estado-regla hecho">Dos de tres capas</span>
+            <h3>Saber decir «no lo sé»</h3>
+            <p>«No dispongo de evidencia suficiente para responder» cuando nada lo respalda: umbral semántico, cobertura de las series y, al final, el propio modelo.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="diapo" id="arquitectura" data-titulo="Arquitectura">
+      <div class="diapo-dentro">
+        <h2>Dos momentos: preparar y responder</h2>
+        <p class="subtitulo">La ingesta se hace una vez y es lo único que toca internet. Al responder, todo se lee del disco.</p>
+        <div class="leyenda-estado"><span><i class="hecho"></i>Construido</span><span><i class="pendiente"></i>Pendiente</span></div>
+        <figure class="lienzo">
+          <svg viewBox="0 0 1000 200" role="img" aria-label="Ingesta: fuentes externas descargadas una vez a data/raw con inventario; normalización a economia.db y troceado a corpus.db, que se vectoriza en el índice FAISS.">
+            <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+            <g class="diag">
+              <text x="10" y="18" class="diag-titulo">Ingesta</text>
+              <rect x="10" y="70" width="160" height="60" rx="10" class="nodo neutro"/><text x="90" y="96" class="n1">Fuentes externas</text><text x="90" y="114" class="n2">APIs · Wikipedia · PDF</text>
+              <rect x="240" y="70" width="190" height="60" rx="10" class="nodo hecho"/><text x="335" y="96" class="n1">data/raw + inventario</text><text x="335" y="114" class="n2">139 ficheros · SHA-256</text>
+              <rect x="540" y="20" width="190" height="60" rx="10" class="nodo hecho"/><text x="635" y="46" class="n1">economia.db</text><text x="635" y="64" class="n2">series normalizadas</text>
+              <rect x="540" y="120" width="190" height="60" rx="10" class="nodo hecho"/><text x="635" y="146" class="n1">corpus.db</text><text x="635" y="164" class="n2">fragmentos con su cita</text>
+              <rect x="800" y="120" width="190" height="60" rx="10" class="nodo hecho"/><text x="895" y="146" class="n1">Índice FAISS</text><text x="895" y="164" class="n2">vectores de 384 dim.</text>
+              <line x1="170" y1="100" x2="238" y2="100" class="flecha" marker-end="url(#pa)"/><text x="204" y="90" class="et">descarga</text>
+              <polyline points="430,90 485,90 485,50 538,50" class="flecha" marker-end="url(#pa)"/><text x="478" y="40" class="et fin">normalizar</text>
+              <polyline points="430,110 485,110 485,150 538,150" class="flecha" marker-end="url(#pa)"/><text x="478" y="172" class="et fin">trocear</text>
+              <line x1="730" y1="150" x2="798" y2="150" class="flecha" marker-end="url(#pa)"/><text x="764" y="140" class="et">vectorizar</text>
+            </g>
+          </svg>
+        </figure>
+        <figure class="lienzo">
+          <svg viewBox="0 0 1000 250" role="img" aria-label="Consulta: el orquestador manda las preguntas de texto al índice FAISS y a corpus.db, y las numéricas a economia.db y al cálculo; el modelo de lenguaje redacta con ambas una respuesta con citas o se abstiene.">
+            <defs><marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+            <g class="diag">
+              <text x="10" y="18" class="diag-titulo">Consulta</text>
+              <rect x="10" y="100" width="110" height="56" rx="10" class="nodo neutro"/><text x="65" y="133" class="n1">Pregunta</text>
+              <rect x="165" y="100" width="140" height="56" rx="10" class="nodo hecho"/><text x="235" y="124" class="n1">Orquestador</text><text x="235" y="142" class="n2">país · periodo · tipo</text>
+              <rect x="370" y="30" width="150" height="56" rx="10" class="nodo hecho"/><text x="445" y="54" class="n1">Índice FAISS</text><text x="445" y="72" class="n2">texto parecido</text>
+              <rect x="575" y="30" width="150" height="56" rx="10" class="nodo hecho"/><text x="650" y="54" class="n1">corpus.db</text><text x="650" y="72" class="n2">fragmento + cita</text>
+              <rect x="370" y="175" width="150" height="56" rx="10" class="nodo hecho"/><text x="445" y="199" class="n1">economia.db</text><text x="445" y="217" class="n2">consulta exacta</text>
+              <rect x="575" y="175" width="150" height="56" rx="10" class="nodo hecho"/><text x="650" y="199" class="n1">Cálculo</text><text x="650" y="217" class="n2">variaciones, picos</text>
+              <rect x="775" y="100" width="95" height="56" rx="10" class="nodo pendiente"/><text x="822" y="124" class="n1">LLM</text><text x="822" y="142" class="n2">solo redacta</text>
+              <rect x="895" y="100" width="95" height="56" rx="10" class="nodo hecho"/><text x="942" y="124" class="n1">Respuesta</text><text x="942" y="142" class="n2">citas o «no sé»</text>
+              <line x1="120" y1="128" x2="163" y2="128" class="flecha" marker-end="url(#pb)"/>
+              <polyline points="305,116 338,116 338,58 368,58" class="flecha" marker-end="url(#pb)"/><text x="331" y="48" class="et fin">texto</text>
+              <polyline points="305,140 338,140 338,203 368,203" class="flecha" marker-end="url(#pb)"/><text x="331" y="222" class="et fin">números</text>
+              <line x1="520" y1="58" x2="573" y2="58" class="flecha" marker-end="url(#pb)"/><text x="546" y="48" class="et">ids</text>
+              <line x1="520" y1="203" x2="573" y2="203" class="flecha" marker-end="url(#pb)"/><text x="546" y="193" class="et">filas</text>
+              <polyline points="725,58 750,58 750,116 773,116" class="flecha" marker-end="url(#pb)"/>
+              <polyline points="725,203 750,203 750,140 773,140" class="flecha" marker-end="url(#pb)"/>
+              <line x1="870" y1="128" x2="893" y2="128" class="flecha" marker-end="url(#pb)"/>
+            </g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="diapo" id="archivo" data-titulo="El archivo">
+      <div class="diapo-dentro">
+        <h2>Un archivo de cien años</h2>
+        <p class="subtitulo">Cada barra es una época del corpus; su grosor, cuántos fragmentos la cubren.</p>
+        <figure class="lienzo"><svg id="linea-hitos" role="img" aria-label="Épocas del corpus entre 1900 y hoy con sus documentos y fragmentos"></svg></figure>
+        <div class="columnas">
+          <div><h3>Documentos por tipo</h3><div id="por-tipo" class="barras"></div></div>
+          <div><h3>Idioma y origen del texto</h3><div id="por-idioma" class="barras"></div><div id="por-extraccion" class="barras"></div></div>
+          <div><h3>Series numéricas</h3><table class="tabla-proyecto" id="tabla-series"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="diapo" id="indice-vectorial" data-titulo="Troceado e índice">
+      <div class="diapo-dentro">
+        <h2>Trocear para encontrar</h2>
+        <p class="subtitulo">El modelo de embeddings solo lee 128 tokens: lo que pase de ahí no cuenta en el vector.</p>
+        <div class="columnas dos">
+          <div>
+            <h3>Ventanas solapadas</h3>
+            <figure class="lienzo plano">
+              <svg viewBox="0 0 520 130" role="img" aria-label="Tres ventanas de 60 palabras que avanzan 48 y comparten 12 palabras">
+                <g class="diag">
+                  <rect x="10" y="14" width="250" height="24" rx="5" class="nodo hecho"/><text x="135" y="30" class="n2 fuerte">fragmento 1 · palabras 0–59</text>
+                  <rect x="210" y="46" width="250" height="24" rx="5" class="nodo hecho"/><text x="335" y="62" class="n2 fuerte">fragmento 2 · 48–107</text>
+                  <rect x="210" y="14" width="50" height="56" class="solape"/>
+                  <line x1="10" y1="92" x2="510" y2="92" class="eje"/>
+                  <text x="235" y="112" class="et acento">12 palabras compartidas</text>
+                </g>
+              </svg>
+            </figure>
+            <dl class="parametros" id="parametros"></dl>
+          </div>
+          <div>
+            <h3>Fragmentos recortados por el modelo</h3>
+            <div id="tokens" class="barras"></div>
+            <p class="pie">Con 75 palabras se recortaba el 30 %. Con 60 queda en el 6 %, casi todo en PDF en inglés.</p>
+            <h3>Búsqueda exacta frente a aproximada</h3>
+            <table class="tabla-proyecto" id="tabla-indices"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="diapo" id="abstencion" data-titulo="Abstención">
+      <div class="diapo-dentro">
+        <h2>Saber cuándo callar</h2>
+        <p class="subtitulo">Similitud del mejor fragmento para 52 preguntas etiquetadas. La línea es el umbral de evidencia.</p>
+        <figure class="lienzo"><svg id="calibracion" role="img" aria-label="Puntuaciones de las preguntas con respuesta, cercanas y ajenas frente al umbral"></svg></figure>
+        <div class="capas">
+          <article><span class="capa-num">1</span><h3>Umbral semántico</h3><p>Descarta lo que no tiene nada que ver: 19 de 20 preguntas ajenas, sin rechazar ninguna con respuesta.</p></article>
+          <article><span class="capa-num">2</span><h3>Cobertura de las series</h3><p>«¿Paro en España en 1933?» suena a economía, pero ninguna serie tiene ese año: se abstiene con el motivo.</p></article>
+          <article><span class="capa-num">3</span><h3>El modelo de lenguaje</h3><p>Solo puede usar los fragmentos que recibe. Si no cubren la pregunta, lo dice. Pendiente de conectar.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="diapo" id="cifras" data-titulo="De la pregunta a la cifra">
+      <div class="diapo-dentro">
+        <h2>De la pregunta a la cifra</h2>
+        <p class="subtitulo">«¿Cómo evolucionó el desempleo en España entre 2008 y 2015?»</p>
+        <ol class="pasos">
+          <li><h3>Entidades</h3><p>España → <code>ESP</code> por la tabla de alias. 2008–2015 por reglas. Sin modelo: lo que los embeddings hacen mal.</p></li>
+          <li><h3>Indicador</h3><p>Las fichas traducen «desempleo» en dos candidatos: paro de Eurostat y del Banco Mundial.</p></li>
+          <li><h3>Cobertura</h3><p>Eurostat no tiene 2008 para España; el Banco Mundial cubre los 8 años. Gana el 100 %.</p></li>
+          <li><h3>Cálculo</h3><p>11,3 % → 22,1 %: <strong>+10,8 puntos</strong>, con pico de 26,1 % en 2013. Es un ratio: se compara en puntos, no en %.</p></li>
+        </ol>
+        <table class="tabla-proyecto medidas">
+          <thead><tr><th>Medida</th><th>Ejemplo</th><th>Cómo se compara</th></tr></thead>
+          <tbody>
+            <tr><td>Nivel o índice</td><td>PIB por habitante, barril</td><td>Variación en % y tasa media compuesta</td></tr>
+            <tr><td>Ratio</td><td>Tasa de paro, deuda/PIB</td><td>Puntos porcentuales</td></tr>
+            <tr><td>Tasa</td><td>Crecimiento, inflación</td><td>Media y acumulado encadenado; nunca se suman</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="diapo" id="evaluacion" data-titulo="Evaluación">
+      <div class="diapo-dentro">
+        <h2>Medido, no supuesto</h2>
+        <p class="subtitulo">Cada parámetro se eligió con una prueba reproducible.</p>
+        <div class="kpis" id="kpis"></div>
+        <h3>Las preguntas de ejemplo, paso a paso</h3>
+        <table class="tabla-proyecto" id="tabla-planes"></table>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="diapo" id="siguiente" data-titulo="Lo que falta">
+      <div class="diapo-dentro">
+        <h2>Lo que falta</h2>
+        <div class="columnas dos">
+          <div>
+            <h3>Conectar y elegir el modelo</h3>
+            <ol class="lista">
+              <li>Construir el mensaje: fragmentos numerados, cifras calculadas y reglas de abstención.</li>
+              <li>Pasar la misma batería por GPT-6 Luna y Claude Haiku 5.5.</li>
+              <li>Comparar abstención, citas, fidelidad a las cifras, latencia y coste.</li>
+              <li>Quedarse con uno y documentar por qué.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Limitaciones conocidas</h3>
+            <ul class="lista">
+              <li>Antes de 1960 solo hay series de EE. UU. y Maddison.</li>
+              <li>Un informe largo del Banco de España aporta el 14 % de los fragmentos.</li>
+              <li>En comparaciones entre países, a veces elige la tasa en lugar del nivel.</li>
+              <li>El 6 % de los fragmentos pierde sus últimas palabras en el vector.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mando" id="mando" hidden>
+    <button class="icono" id="anterior" type="button" aria-label="Diapositiva anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg></button>
+    <span id="contador">1 / 9</span>
+    <button class="icono" id="siguiente-diapo" type="button" aria-label="Diapositiva siguiente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+    <button class="icono" id="salir" type="button" aria-label="Salir de la presentación"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  </div>
+  <script src="proyecto.js"></script>
+</body>
+</html>

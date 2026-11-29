@@ -1,0 +1,47 @@
+{
+ "limite": 128,
+ "grupos": [
+  {
+   "grupo": "total",
+   "fragmentos": 16035,
+   "mediana": 102,
+   "p95": 131,
+   "recortados": 0.05999376364203305
+  },
+  {
+   "grupo": "es",
+   "fragmentos": 10827,
+   "mediana": 101,
+   "p95": 125,
+   "recortados": 0.038053015609125336
+  },
+  {
+   "grupo": "en",
+   "fragmentos": 5208,
+   "mediana": 106,
+   "p95": 140,
+   "recortados": 0.10560675883256529
+  },
+  {
+   "grupo": "txt",
+   "fragmentos": 7379,
+   "mediana": 100,
+   "p95": 124,
+   "recortados": 0.02425802954329855
+  },
+  {
+   "grupo": "pdf",
+   "fragmentos": 7376,
+   "mediana": 103,
+   "p95": 140,
+   "recortados": 0.09449566160520607
+  },
+  {
+   "grupo": "ocr",
+   "fragmentos": 1280,
+   "mediana": 102,
+   "p95": 132,
+   "recortados": 0.0671875
+  }
+ ]
+}

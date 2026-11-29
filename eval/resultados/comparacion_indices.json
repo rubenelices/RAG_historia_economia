@@ -1,0 +1,41 @@
+{
+ "vectores": 16035,
+ "dimension": 384,
+ "indices": [
+  {
+   "indice": "IndexFlatIP (exacto)",
+   "construir_s": 0,
+   "ms_consulta": 0.06228108401410281,
+   "recall10": 1.0
+  },
+  {
+   "indice": "IndexHNSWFlat (M=32, ef=64)",
+   "construir_s": 0.20402658300008625,
+   "ms_consulta": 0.012504083919338882,
+   "recall10": 0.9994
+  },
+  {
+   "indice": "IndexIVFFlat (128 listas, 8)",
+   "construir_s": 0.02933225000742823,
+   "ms_consulta": 0.01027008390519768,
+   "recall10": 0.9917999999999999
+  }
+ ],
+ "escala": [
+  {
+   "vectores": 16000,
+   "ms_consulta": 0.011714834021404386,
+   "mb": 24.576
+  },
+  {
+   "vectores": 100000,
+   "ms_consulta": 0.0677075000712648,
+   "mb": 153.6
+  },
+  {
+   "vectores": 500000,
+   "ms_consulta": 0.34395224996842444,
+   "mb": 768.0
+  }
+ ]
+}

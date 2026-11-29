@@ -19,11 +19,15 @@
       </div>
       <button class="nueva" id="nueva" type="button">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
-        Nueva conversación
+        Nueva conversación<kbd id="atajo-nueva">Ctrl K</kbd>
       </button>
-      <h2 class="lateral-titulo" id="t-recientes">Recientes</h2>
+      <h2 class="oculto" id="t-recientes">Conversaciones recientes</h2>
       <ul class="historial" id="historial" aria-labelledby="t-recientes"></ul>
       <p class="historial-vacio" id="historial-vacio">Tus conversaciones aparecerán aquí.</p>
+      <a class="como-funciona" href="/proyecto.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="10" rx="1.8"/><path d="M7 17h6M10 13.5V17M6.5 10.5l2.2-2.4 2 1.6 2.8-3.2"/></svg>
+        <span><strong>Cómo funciona</strong><small>Arquitectura, datos y evaluación</small></span>
+      </a>
       <div class="lateral-pie" id="estado">
         <span class="punto"></span><span id="estado-texto">Comprobando el archivo…</span>
       </div>
@@ -44,9 +48,13 @@
       <div class="zona" id="zona">
         <section class="bienvenida" id="bienvenida">
           <svg class="roseta grande" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+          <p class="saludo" id="saludo">Hola</p>
           <h1>¿Qué quieres saber de la historia económica?</h1>
         </section>
         <div class="hilo" id="hilo" aria-live="polite"></div>
+        <button class="al-final" id="al-final" type="button" aria-label="Ir al final de la conversación" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M5.5 11 10 15.5 14.5 11"/></svg>
+        </button>
       </div>
 
       <div class="dique" id="dique">

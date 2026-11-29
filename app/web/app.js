@@ -60,13 +60,26 @@ async function cargarEstado() {
 }
 
 // ── historial ──────────────────────────────────────────────────────────────
+function grupoFecha(id) {
+  const fecha = new Date(parseInt(id, 36));
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const dias = Math.floor((hoy - new Date(fecha).setHours(0, 0, 0, 0)) / 864e5);
+  return dias <= 0 ? "Hoy" : dias === 1 ? "Ayer" : dias < 7 ? "Últimos 7 días" : dias < 30 ? "Últimos 30 días" : "Anteriores";
+}
+
 function pintarHistorial() {
   const lista = $("#historial");
-  lista.innerHTML = conversaciones.map((c) => `
+  let grupo = null;
+  lista.innerHTML = conversaciones.map((c) => {
+    const g = grupoFecha(c.id);
+    const cabecera = g !== grupo ? `<li class="grupo-fecha">${g}</li>` : "";
+    grupo = g;
+    return cabecera + `
     <li><a href="#" data-abrir="${c.id}" ${c.id === actual ? 'aria-current="true"' : ""}>${esc(c.titulo)}</a>
       <button class="icono borrar" type="button" data-borrar="${c.id}" aria-label="Borrar «${esc(c.titulo)}»">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10M8 6V4.5h4V6M6.5 6l.6 9.5h5.8l.6-9.5"/></svg>
-      </button></li>`).join("");
+      </button></li>`;
+  }).join("");
   $("#historial-vacio").hidden = conversaciones.length > 0;
 }
 
@@ -76,7 +89,7 @@ function abrir(id) {
   actual = id;
   app.classList.add("conversando");
   $("#barra-titulo").textContent = c.titulo;
-  hilo.innerHTML = c.turnos.map((t) => pintarTurno(t.pregunta, t.datos)).join("");
+  hilo.innerHTML = c.turnos.map((t, i) => pintarTurno(t.pregunta, t.datos, i)).join("");
   hilo.querySelectorAll("svg.grafico").forEach(dibujarGrafico);
   dibujarRosetas(hilo);
   pintarHistorial();
@@ -140,17 +153,18 @@ async function preguntar(texto) {
   escribir(CLAVE_HISTORIAL, conversaciones);
   pintarHistorial();
 
-  turno.outerHTML = pintarTurno(texto, datos);
+  turno.outerHTML = pintarTurno(texto, datos, conv.turnos.length - 1);
   const nuevo = hilo.lastElementChild;
   nuevo.querySelectorAll("svg.grafico").forEach(dibujarGrafico);
   dibujarRosetas(nuevo);
+  escribirPocoAPoco($(".texto", nuevo));
   ocupado = false;
   enviar.disabled = false;
   campo.focus();
 }
 
 // ── pintar un turno ────────────────────────────────────────────────────────
-function pintarTurno(pregunta, d) {
+function pintarTurno(pregunta, d, indice) {
   const yo = `<p class="yo">${esc(pregunta)}</p>`;
   if (!d) {
     return `<article class="turno">${yo}<div class="ia cargando"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
@@ -160,30 +174,32 @@ function pintarTurno(pregunta, d) {
     return `<article class="turno">${yo}<div class="ia"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
       <div class="ia-cuerpo"><p class="texto error">No se ha podido responder (${esc(d.error)}). Comprueba que el servidor está en marcha y vuelve a preguntar.</p></div></div></article>`;
   }
-  return `<article class="turno">${yo}<div class="ia"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+  return `<article class="turno" data-turno="${indice}" data-pregunta-original="${esc(pregunta)}">${yo}<div class="ia"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
     <div class="ia-cuerpo">${pintarTexto(d)}${d.cifras ? pintarCifras(d.cifras) : ""}${pintarAcciones(d)}</div></div></article>`;
 }
 
 // Texto con párrafos, **negrita** y citas [n] (las que pondrá el LLM).
-function enriquecer(texto, nFuentes) {
+function enriquecer(texto, fuentes = []) {
+  const nFuentes = fuentes.length;
   return texto.split(/\n{2,}/).map((parrafo) => {
     let h = esc(parrafo).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    h = h.replace(/\[(\d+)\]/g, (m, n) => (+n >= 1 && +n <= nFuentes ? `<button type="button" class="cita" data-cita="${n}" aria-label="Ver fuente ${n}">${n}</button>` : m));
+    h = h.replace(/\[(\d+)\]/g, (m, n) => (+n >= 1 && +n <= nFuentes ? `<button type="button" class="cita" data-cita="${n}" title="${esc(fuentes[n - 1].titulo)}" aria-label="Ver fuente ${n}: ${esc(fuentes[n - 1].titulo)}">${n}</button>` : m));
     return `<p>${h}</p>`;
   }).join("");
 }
 
 function pintarTexto(d) {
-  const n = d.documentos?.length || 0;
+  const docs = d.documentos || [];
+  const n = docs.length;
   if (d.modo === "abstencion") {
     const motivo = d.motivos.some((m) => m.startsWith("Pide cifras"))
       ? "Ninguna de las series del archivo cubre ese país y esos años."
       : "No hay documentos en el archivo que traten lo que preguntas.";
     return `<div class="texto"><p>${esc(d.respuesta)}</p><p class="nota">${motivo}</p></div>`;
   }
-  if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, n)}</div>`;
+  if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, docs)}</div>`;
   if (d.modo === "cifras_sin_llm") {
-    return `<div class="texto">${enriquecer(d.respuesta, n)}
+    return `<div class="texto">${enriquecer(d.respuesta, docs)}
       <p class="nota">Resumen automático de las cifras. La explicación redactada aparecerá cuando se conecte la IA.</p></div>`;
   }
   return `<div class="texto"><p class="nota">La explicación redactada aparecerá cuando se conecte la IA. Mientras tanto, estas son las ${n} fuentes del archivo con las que respondería.</p></div>`;
@@ -249,6 +265,12 @@ function pintarAcciones(d) {
         <span class="pila">${docs.slice(0, 3).map((_, i) => `<b>${i + 1}</b>`).join("")}</span>${docs.length} fuentes</button>` : ""}
       <button type="button" class="chip" data-panel="traza" aria-expanded="false">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg>Cómo se preparó</button>
+      <button type="button" class="chip icono-solo" data-valorar="1" aria-pressed="${d.valoracion === 1}" aria-label="Respuesta útil" title="Respuesta útil">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 9v7H4V9zM6.5 9l3-5c1.2 0 2 .9 1.8 2l-.5 2.5h4.2a1.5 1.5 0 0 1 1.5 1.8l-1 5A1.5 1.5 0 0 1 14 16H6.5"/></svg></button>
+      <button type="button" class="chip icono-solo" data-valorar="-1" aria-pressed="${d.valoracion === -1}" aria-label="Respuesta mejorable" title="Respuesta mejorable">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 11V4H16v7zM13.5 11l-3 5c-1.2 0-2-.9-1.8-2l.5-2.5H5a1.5 1.5 0 0 1-1.5-1.8l1-5A1.5 1.5 0 0 1 6 4h7.5"/></svg></button>
+      <button type="button" class="chip icono-solo" data-repetir aria-label="Volver a preguntar" title="Volver a preguntar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.5 4.5v3h-3"/></svg></button>
       <button type="button" class="chip" data-copiar aria-label="Copiar la respuesta">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>Copiar</button>
       <span class="meta">${esc(meta)}</span>
@@ -259,6 +281,56 @@ function pintarAcciones(d) {
       ${d.cifras ? `<h4>Consulta a la base de datos</h4><pre>${esc(d.cifras.sql)}</pre>` : ""}
       ${d.cifras_texto ? `<h4>Cifras que recibe el modelo</h4><pre>${esc(d.cifras_texto)}</pre>` : ""}
     </div></div>`;
+}
+
+// ── valoraciones: quedan en el historial y en eval/resultados/valoraciones.jsonl ──
+async function valorar(boton) {
+  const turnoEl = boton.closest(".turno");
+  const conv = conversaciones.find((c) => c.id === actual);
+  const turno = conv?.turnos[+turnoEl.dataset.turno];
+  if (!turno) return;
+  const valor = +boton.dataset.valorar;
+  turno.datos.valoracion = turno.datos.valoracion === valor ? null : valor;
+  turnoEl.querySelectorAll("[data-valorar]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.valorar === turno.datos.valoracion)));
+  escribir(CLAVE_HISTORIAL, conversaciones);
+  if (turno.datos.valoracion) {
+    fetch("/api/valoracion", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pregunta: turno.pregunta, valoracion: valor, tipo: turno.datos.tipo }) }).catch(() => {});
+  }
+}
+
+// ── el texto nuevo aparece palabra a palabra (como llegará del LLM) ─────────
+function escribirPocoAPoco(contenedor) {
+  if (!contenedor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const palabras = [];
+  const recorrer = (nodo) => {
+    nodo.childNodes.forEach((hijo) => {
+      if (hijo.nodeType === Node.TEXT_NODE && hijo.textContent.trim()) {
+        const trozo = document.createDocumentFragment();
+        hijo.textContent.split(/(\s+)/).forEach((p) => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { trozo.append(p); return; }
+          const span = document.createElement("span");
+          span.textContent = p;
+          span.style.opacity = "0";
+          palabras.push(span);
+          trozo.append(span);
+        });
+        hijo.replaceWith(trozo);
+      } else if (hijo.nodeType === Node.ELEMENT_NODE && !hijo.classList.contains("cita")) {
+        recorrer(hijo);
+      }
+    });
+  };
+  recorrer(contenedor);
+  contenedor.classList.add("escribiendo");
+  let i = 0;
+  const paso = () => {
+    for (let k = 0; k < 3 && i < palabras.length; k++) palabras[i++].style.opacity = "1";
+    if (i < palabras.length) setTimeout(paso, 28);
+    else contenedor.classList.remove("escribiendo");
+  };
+  paso();
 }
 
 // ── gráfico SVG ────────────────────────────────────────────────────────────
@@ -300,7 +372,30 @@ function dibujarGrafico(svg) {
       if (t.serie.length <= 40 || clave) s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${clave ? 4.5 : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
     });
   });
-  svg.innerHTML = s;
+  svg.innerHTML = s + `<g class="interaccion"></g><rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H - m.b}" fill="transparent" class="captura"/>`;
+  activarGlobo(svg, { periodos, territorios, x, y, W, m });
+}
+
+// Al pasar el ratón: línea guía y valores de todos los territorios en ese periodo.
+function activarGlobo(svg, { periodos, territorios, x, y, W, m }) {
+  const capa = $(".interaccion", svg);
+  const captura = $(".captura", svg);
+  const mover = (e) => {
+    const caja = svg.getBoundingClientRect();
+    const px = ((e.clientX - caja.left) / caja.width) * W;
+    const periodo = periodos.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+    const filas = territorios.map((t, i) => ({ t, i, o: t.serie.find((o) => o.periodo === periodo) })).filter((f) => f.o);
+    const ancho = 24 + Math.max(periodo.length * 7, ...filas.map((f) => (f.t.nombre.length + 8) * 6.4));
+    const alto = 22 + filas.length * 17;
+    const gx = x(periodo) + 12 + ancho > W ? x(periodo) - 12 - ancho : x(periodo) + 12;
+    capa.innerHTML = `<line class="guia" x1="${x(periodo)}" x2="${x(periodo)}" y1="${m.t}" y2="${svg.viewBox.baseVal.height - m.b}"/>
+      ${filas.map((f) => `<circle cx="${x(periodo)}" cy="${y(f.o.valor)}" r="5" fill="${COLORES[f.i % 4]}" stroke="var(--panel)" stroke-width="2"/>`).join("")}
+      <g class="globo" transform="translate(${gx},${m.t})"><rect width="${ancho}" height="${alto}" rx="7"/>
+        <text x="10" y="16" font-weight="600">${periodo}</text>
+        ${filas.map((f, k) => `<circle cx="14" cy="${30 + k * 17}" r="4" fill="${COLORES[f.i % 4]}"/><text x="24" y="${34 + k * 17}">${esc(f.t.nombre)}: ${fmt(f.o.valor)}</text>`).join("")}</g>`;
+  };
+  captura.addEventListener("pointermove", mover);
+  captura.addEventListener("pointerleave", () => (capa.innerHTML = ""));
 }
 
 // ── interacción ────────────────────────────────────────────────────────────
@@ -318,13 +413,15 @@ $("#redactor").addEventListener("submit", (e) => {
 });
 
 document.addEventListener("click", async (e) => {
-  const el = e.target.closest("[data-pregunta], [data-abrir], [data-borrar], [data-panel], [data-cita], [data-leer], [data-copiar]");
+  const el = e.target.closest("[data-pregunta], [data-abrir], [data-borrar], [data-panel], [data-cita], [data-leer], [data-copiar], [data-valorar], [data-repetir]");
   if (!el) return;
   if (el.dataset.pregunta) return preguntar(el.dataset.pregunta);
   if (el.dataset.abrir) { e.preventDefault(); return abrir(el.dataset.abrir); }
   if (el.dataset.borrar) return borrar(el.dataset.borrar);
 
   const cuerpo = el.closest(".ia-cuerpo");
+  if (el.hasAttribute("data-repetir")) return preguntar(el.closest(".turno").dataset.preguntaOriginal);
+  if (el.dataset.valorar) return valorar(el);
   if (el.dataset.panel) {
     const panel = $(`[data-contenido="${el.dataset.panel}"]`, cuerpo);
     const abrirlo = panel.hidden;
@@ -365,6 +462,23 @@ $("#desplegar").addEventListener("click", () => {
 });
 $("#velo").addEventListener("click", cerrarMenu);
 if (leer(CLAVE_PLEGADA, false)) app.classList.add("plegada");
+
+const hora = new Date().getHours();
+$("#saludo").textContent = hora < 6 ? "Buenas noches" : hora < 14 ? "Buenos días" : hora < 21 ? "Buenas tardes" : "Buenas noches";
+const esMac = /Mac|iPhone|iPad/.test(navigator.platform);
+$("#atajo-nueva").textContent = esMac ? "⌘K" : "Ctrl K";
+
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); nueva(); }
+  else if (e.key === "/" && document.activeElement !== campo && !e.target.closest("input, textarea")) { e.preventDefault(); campo.focus(); }
+  else if (e.key === "Escape") cerrarMenu();
+});
+
+const alFinal = $("#al-final");
+zona.addEventListener("scroll", () => {
+  alFinal.hidden = !app.classList.contains("conversando") || zona.scrollHeight - zona.scrollTop - zona.clientHeight < 240;
+});
+alFinal.addEventListener("click", () => zona.scrollTo({ top: zona.scrollHeight, behavior: "smooth" }));
 
 dibujarRosetas();
 pintarHistorial();

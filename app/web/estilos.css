@@ -80,10 +80,13 @@ svg { display: block; }
 .marca .roseta { width: 1.5rem; height: 1.5rem; }
 .nueva { display: flex; align-items: center; gap: .55rem; margin: .9rem 0 1.1rem; padding: .55rem .65rem; border: 0; border-radius: 8px; background: none; font-weight: 500; text-align: left; white-space: nowrap; }
 .nueva:hover { background: var(--burbuja); }
+.nueva kbd { margin-left: auto; padding: .05rem .35rem; border: 1px solid var(--borde-fuerte); border-radius: 5px; font: 500 .68rem var(--sans); color: var(--texto-3); }
 .nueva svg { padding: .15rem; border-radius: 50%; background: var(--acento); color: var(--acento-texto); width: 1.35rem; height: 1.35rem; stroke-width: 2; }
 .lateral-titulo { margin: 0 0 .3rem; padding: 0 .65rem; font-size: .75rem; font-weight: 500; color: var(--texto-3); }
 .historial { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: grid; align-content: start; gap: 1px; }
 .historial li { position: relative; }
+.historial .grupo-fecha { padding: .9rem .65rem .25rem; font-size: .72rem; font-weight: 500; color: var(--texto-3); }
+.historial .grupo-fecha:first-child { padding-top: 0; }
 .historial a { display: block; padding: .45rem 2rem .45rem .65rem; border-radius: 8px; color: var(--texto); text-decoration: none; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .historial a:hover { background: var(--burbuja); }
 .historial a[aria-current="true"] { background: var(--borde); }
@@ -92,6 +95,12 @@ svg { display: block; }
 .historial .borrar svg { width: .95rem; height: .95rem; }
 .historial:empty { display: none; }
 .historial-vacio { margin: .2rem .65rem; font-size: .84rem; color: var(--texto-3); flex: 1; }
+.como-funciona { display: flex; align-items: center; gap: .65rem; margin: .5rem 0; padding: .6rem .65rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); color: var(--texto); text-decoration: none; transition: border-color .15s, transform .15s; }
+.como-funciona:hover { border-color: var(--acento); transform: translateY(-1px); }
+.como-funciona svg { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: var(--acento); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.como-funciona span { display: grid; min-width: 0; }
+.como-funciona strong { font-size: .86rem; font-weight: 600; }
+.como-funciona small { font-size: .74rem; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lateral-pie { display: flex; align-items: center; gap: .5rem; padding: .7rem .65rem .2rem; border-top: 1px solid var(--borde); font-size: .78rem; color: var(--texto-2); white-space: nowrap; }
 .lateral-pie .punto { width: .45rem; height: .45rem; border-radius: 50%; background: var(--serie-2); flex: none; }
 .lateral-pie.conectado .punto { background: var(--serie-3); }
@@ -108,9 +117,14 @@ svg { display: block; }
 .app:not(.conversando) .zona { display: grid; align-content: end; }
 .bienvenida { display: grid; justify-items: center; gap: 1rem; padding-bottom: 1.75rem; text-align: center; }
 .bienvenida .roseta.grande { width: 2.75rem; height: 2.75rem; }
+.saludo { margin: 0 0 -.6rem; font: italic 400 1.05rem/1.2 var(--serif); color: var(--texto-2); }
 .bienvenida h1 { margin: 0; font: 400 clamp(1.7rem, 3.4vw, 2.3rem)/1.2 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .app.conversando .bienvenida { display: none; }
 
+.zona { position: relative; }
+.al-final { position: sticky; bottom: .75rem; left: 50%; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; margin: -2.8rem auto 0; border: 1px solid var(--borde); border-radius: 50%; background: var(--panel); box-shadow: var(--sombra); color: var(--texto-2); }
+.al-final:hover { color: var(--texto); }
+.al-final svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hilo { max-width: var(--ancho); margin: 0 auto; padding: 1rem 0 2rem; display: grid; gap: 2rem; }
 .app:not(.conversando) .hilo { display: none; }
 
@@ -131,6 +145,9 @@ svg { display: block; }
   font: 600 .68rem/1 var(--sans); vertical-align: .18em;
 }
 .cita:hover { background: var(--acento); color: var(--acento-texto); }
+
+.escribiendo p:last-child::after { content: ""; display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: var(--acento); opacity: .6; animation: cursor 1s steps(2) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }
 
 /* pensando */
 .pensando { display: flex; align-items: center; gap: .6rem; color: var(--texto-2); font-size: .92rem; min-height: 1.75rem; }
@@ -154,6 +171,10 @@ svg { display: block; }
 .grafico .cero { stroke: var(--texto-3); stroke-dasharray: 3 3; }
 .grafico .linea { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .grafico .punto { stroke: var(--panel); stroke-width: 2; }
+.grafico .guia { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.grafico .globo rect { fill: var(--texto); }
+.grafico .globo text { fill: var(--fondo); font-weight: 500; }
+.tarjeta-grafico { position: relative; }
 .leyenda { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: 0; padding: .35rem 1rem 0; list-style: none; font-size: .8rem; color: var(--texto-2); }
 .leyenda i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
 .claves { display: grid; grid-template-columns: repeat(var(--columnas, 3), minmax(0, 1fr)); gap: 1px; margin-top: .85rem; background: var(--borde); border-top: 1px solid var(--borde); }
@@ -179,6 +200,8 @@ svg { display: block; }
 .pila { display: inline-flex; }
 .pila b { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; margin-left: -.3rem; border: 1.5px solid var(--panel); border-radius: 50%; background: var(--acento-suave); color: var(--acento); font: 600 .6rem/1 var(--sans); }
 .pila b:first-child { margin-left: 0; }
+.chip.icono-solo { width: 2rem; padding: 0; justify-content: center; }
+.chip[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); background: var(--acento-suave); }
 .meta { margin-left: auto; font-size: .75rem; color: var(--texto-3); font-variant-numeric: tabular-nums; }
 
 /* panel de fuentes y de trazabilidad */

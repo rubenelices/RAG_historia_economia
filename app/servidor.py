@@ -2,7 +2,9 @@
 
     GET  /api/estado     cifras del corpus, épocas y estado del LLM
     POST /api/consulta   {"pregunta": "..."} → plan, evidencias, cifras y respuesta
-    GET  /               la web (app/web/)
+    GET  /api/proyecto   datos de la página del proyecto (corpus, parámetros, evaluaciones)
+    POST /api/valoracion valoración 👍/👎 de una respuesta → eval/resultados/valoraciones.jsonl
+    GET  /               la web (app/web/); /proyecto.html es la página del proyecto
 
 Mientras no haya LLM conectado, la respuesta es la abstención literal cuando
 no hay evidencia, un resumen automático de las cifras cuando las hay, y en
@@ -12,9 +14,11 @@ Uso:
     python app/servidor.py            # abre http://localhost:8000
 """
 
+import json
 import sqlite3
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import uvicorn
@@ -26,6 +30,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 from memoria_economica.calculo import a_texto, evidencia_de_plan, numero  # noqa: E402
 from memoria_economica.orquestador import Orquestador  # noqa: E402
+
+sys.path.insert(0, str(RAIZ / "app"))
+import datos_proyecto  # noqa: E402
 
 ABSTENCION = "No dispongo de evidencia suficiente para responder."
 
@@ -70,6 +77,29 @@ def obtener_orquestador():
 
 class Consulta(BaseModel):
     pregunta: str
+
+
+class Valoracion(BaseModel):
+    pregunta: str
+    valoracion: int          # 1 útil, -1 no útil
+    tipo: str | None = None
+    comentario: str | None = None
+
+
+@app.get("/api/proyecto")
+def proyecto():
+    return datos_proyecto.datos()
+
+
+@app.post("/api/valoracion")
+def valorar(v: Valoracion):
+    """Guarda la valoración para el registro de errores de la evaluación."""
+    if v.valoracion not in (1, -1):
+        raise HTTPException(400, "La valoración debe ser 1 o -1.")
+    registro = {"fecha": datetime.now().isoformat(timespec="seconds"), **v.model_dump()}
+    with (RAIZ / "eval" / "resultados" / "valoraciones.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    return {"guardada": True}
 
 
 @app.get("/api/estado")
