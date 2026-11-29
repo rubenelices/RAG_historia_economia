@@ -1,0 +1,494 @@
+<meta charset="utf-8">
+<title>La memoria económica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna de lectura (~1080px) con secciones numeradas solo donde hay secuencia (el pipeline); tablas y diagramas con scroll propio */
+:root {
+  --bg: #F3F6F4; --surface: #FFFFFF; --fg: #17201D; --muted: #5A6862; --line: #D3DCD8;
+  --accent: #23664F; --accent-soft: #E0EDE7; --pend: #9A5B14; --pend-soft: #F5E9D8;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101614; --surface: #17201C; --fg: #E2E9E5; --muted: #93A29B; --line: #2B3732;
+  --accent: #6CB998; --accent-soft: #1C3029; --pend: #E0A459; --pend-soft: #3A2C1B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #101614; --surface: #17201C; --fg: #E2E9E5; --muted: #93A29B; --line: #2B3732;
+  --accent: #6CB998; --accent-soft: #1C3029; --pend: #E0A459; --pend-soft: #3A2C1B; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+h2 { font-size: 24px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+section { display: grid; gap: 20px; min-width: 0; }
+.head { display: grid; gap: 8px; }
+
+/* cabecera */
+header { display: grid; gap: 16px; }
+.lede { font-size: 17px; color: var(--muted); }
+.cifras { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.cifra { flex: 1 1 160px; background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.cifra b { font: 600 26px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.cifra span { color: var(--muted); font-size: 13px; }
+
+/* fases */
+.fases { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fase { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; }
+.fase .n { font: 500 13px var(--mono); color: var(--muted); }
+.fase .det { color: var(--muted); font-size: 13px; display: block; }
+.estado { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.e-hecho { background: var(--accent-soft); color: var(--accent); }
+.e-curso { background: var(--pend-soft); color: var(--pend); }
+.e-pend { border: 1px solid var(--line); color: var(--muted); }
+.fase.actual { background: var(--surface); border: 1px solid var(--line); }
+
+/* figuras */
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.lienzo { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; color: var(--fg); }
+.lienzo svg { display: block; width: 100%; height: auto; min-width: 720px; }
+figcaption { color: var(--muted); font-size: 13px; max-width: 80ch; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.leyenda i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.l-hecho { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.l-pend { border: 1.5px dashed var(--pend); }
+
+/* tablas */
+.tabla { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font: 500 11px/1 var(--mono); padding: 4px 6px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.malo { color: var(--pend); font-weight: 600; }
+.bueno { color: var(--accent); font-weight: 600; }
+
+/* documentos */
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.filtros label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+select, input[type="search"] { font: 14px var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-width: 0; }
+input[type="search"] { width: 240px; max-width: 100%; }
+.contador { font-size: 13px; color: var(--muted); margin-left: auto; }
+.doc-fila { cursor: pointer; }
+.doc-fila:hover td { background: var(--bg); }
+.doc-fila td:first-child::before { content: "▸"; color: var(--muted); display: inline-block; width: 14px; transition: transform .15s; }
+.doc-fila[aria-expanded="true"] td:first-child::before { transform: rotate(90deg); }
+.doc-titulo { font-weight: 500; }
+.doc-autor { color: var(--muted); font-size: 12px; }
+.muestra td { background: var(--bg); }
+.frags { display: grid; gap: 10px; padding: 4px 0 6px 14px; }
+.frag { border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; display: grid; gap: 4px; }
+.frag .meta { font: 12px var(--mono); color: var(--muted); }
+.frag p { font-size: 13.5px; max-width: 90ch; }
+.barra { height: 6px; background: var(--accent-soft); border-radius: 3px; overflow: hidden; min-width: 60px; }
+.barra span { display: block; height: 100%; background: var(--accent); }
+
+/* chunking */
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.dos > * { min-width: 0; }
+.caja { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.ejemplo { font: 13px/1.55 var(--mono); background: var(--bg); border-radius: 6px; padding: 12px; overflow-wrap: anywhere; }
+.ejemplo mark { background: var(--pend-soft); color: var(--pend); padding: 0 2px; border-radius: 2px; }
+dl.params { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
+dl.params dt { color: var(--muted); }
+dl.params dd { margin: 0; font-family: var(--mono); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 560px) { .fase { grid-template-columns: 22px 1fr; } .fase .estado { grid-column: 2; justify-self: start; } .contador { margin-left: 0; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Caso 3 · Aprendizaje Automático · RAG de historia económica 1900–hoy</span>
+  <h1>La memoria económica</h1>
+  <p class="lede">Qué hay construido: las fuentes, cómo se han troceado, dónde se guardan y cómo se buscan. Todo lo que aparece aquí sale de los ficheros del repositorio.</p>
+  <div class="cifras" aria-label="Cifras del corpus">
+    <div class="cifra"><b class="num">105</b><span>documentos de texto</span></div>
+    <div class="cifra"><b class="num">16.035</b><span>fragmentos indexados</span></div>
+    <div class="cifra"><b class="num">38</b><span>indicadores numéricos</span></div>
+    <div class="cifra"><b class="num">159.569</b><span>observaciones en SQLite</span></div>
+    <div class="cifra"><b class="num">139</b><span>ficheros con URL, fecha y SHA-256</span></div>
+  </div>
+</header>
+
+<section aria-labelledby="t-fases">
+  <div class="head"><span class="eyebrow">Plan de trabajo</span><h2 id="t-fases">Dónde estamos</h2></div>
+  <ol class="fases">
+    <li class="fase"><span class="n">1</span><span>Carpeta y repositorio<span class="det">GitHub privado, un commit por pieza</span></span><span class="estado e-hecho">Hecho</span></li>
+    <li class="fase"><span class="n">2</span><span>Elegir el LLM<span class="det">Candidatos baratos: GPT-6 Luna o Claude Haiku 5.5; se compararán</span></span><span class="estado e-pend">Aplazado</span></li>
+    <li class="fase"><span class="n">3</span><span>Corpus de documentos<span class="det">69 artículos de Wikipedia y 36 textos institucionales, académicos y primarios</span></span><span class="estado e-hecho">Hecho</span></li>
+    <li class="fase"><span class="n">4</span><span>Series numéricas<span class="det">Banco Mundial, FRED, Eurostat y Maddison normalizados en economia.db</span></span><span class="estado e-hecho">Hecho</span></li>
+    <li class="fase actual"><span class="n">5</span><span>Ingesta e indexación<span class="det">Chunking, índice FAISS y explorador hechos; faltan fichas de series y Chroma</span></span><span class="estado e-curso">En curso</span></li>
+    <li class="fase"><span class="n">6</span><span>Orquestador<span class="det">Decidir si la pregunta es de texto, de números o mixta</span></span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">7</span><span>Cálculos deterministas<span class="det">Variaciones, comparaciones y agregados en Python</span></span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">8</span><span>Generación con citas y abstención</span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">9</span><span>Interfaz conversacional</span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">10</span><span>Evaluación<span class="det">Ya hay 13 tests, la medición de tokens y la comparativa de índices</span></span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">11</span><span>Documentación técnica</span><span class="estado e-pend">Pendiente</span></li>
+    <li class="fase"><span class="n">12</span><span>Presentación y demo</span><span class="estado e-pend">Pendiente</span></li>
+  </ol>
+</section>
+
+<section aria-labelledby="t-arq">
+  <div class="head"><span class="eyebrow">Arquitectura</span><h2 id="t-arq">Dos momentos: preparar y responder</h2>
+  <p>La ingesta se ejecuta una vez y es la única parte que toca internet. Al responder, el sistema solo lee lo que ya está en disco.</p></div>
+  <div class="leyenda"><span><i class="l-hecho"></i>Construido</span><span><i class="l-pend"></i>Pendiente</span></div>
+
+  <figure>
+    <div class="lienzo">
+    <svg viewBox="0 0 1000 220" role="img" aria-label="Ingesta: las fuentes externas se descargan una vez a data/raw con su inventario; de ahí salen economia.db por normalización y corpus.db por troceado, y corpus.db se vectoriza en el índice FAISS.">
+      <defs>
+        <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="currentColor">
+        <!-- nodos -->
+        <rect x="10" y="80" width="160" height="60" rx="8" fill="none" stroke="currentColor" stroke-opacity=".5"/>
+        <text x="90" y="105" text-anchor="middle" font-weight="600">Fuentes externas</text>
+        <text x="90" y="124" text-anchor="middle" font-size="11.5" fill-opacity=".7">APIs · Wikipedia · PDF · web</text>
+
+        <rect x="250" y="80" width="190" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="345" y="105" text-anchor="middle" font-weight="600">data/raw + fuentes.csv</text>
+        <text x="345" y="124" text-anchor="middle" font-size="11.5" fill-opacity=".7">originales intactos · SHA-256</text>
+
+        <rect x="540" y="20" width="190" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="635" y="45" text-anchor="middle" font-weight="600">economia.db</text>
+        <text x="635" y="64" text-anchor="middle" font-size="11.5" fill-opacity=".7">SQLite · 159.569 cifras</text>
+
+        <rect x="540" y="140" width="190" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="635" y="165" text-anchor="middle" font-weight="600">corpus.db</text>
+        <text x="635" y="184" text-anchor="middle" font-size="11.5" fill-opacity=".7">SQLite · 16.035 fragmentos</text>
+
+        <rect x="800" y="140" width="190" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="895" y="165" text-anchor="middle" font-weight="600">Índice FAISS</text>
+        <text x="895" y="184" text-anchor="middle" font-size="11.5" fill-opacity=".7">16.035 × 384 · coseno exacto</text>
+
+        <!-- flechas -->
+        <line x1="170" y1="110" x2="248" y2="110" stroke="currentColor" marker-end="url(#fa)"/>
+        <text x="209" y="100" text-anchor="middle" font-size="11.5">descarga</text>
+        <text x="209" y="128" text-anchor="middle" font-size="11" fill-opacity=".6">una vez</text>
+
+        <polyline points="440,100 490,100 490,50 538,50" fill="none" stroke="currentColor" marker-end="url(#fa)"/>
+        <text x="482" y="40" text-anchor="end" font-size="11.5" font-family="JetBrains Mono, monospace">normalizar_series.py</text>
+
+        <polyline points="440,120 490,120 490,170 538,170" fill="none" stroke="currentColor" marker-end="url(#fa)"/>
+        <text x="482" y="196" text-anchor="end" font-size="11.5" font-family="JetBrains Mono, monospace">fragmentar.py</text>
+
+        <line x1="730" y1="170" x2="798" y2="170" stroke="currentColor" marker-end="url(#fa)"/>
+        <text x="764" y="160" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace">indexar.py</text>
+        <text x="764" y="190" text-anchor="middle" font-size="11" fill-opacity=".6">70 s</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Ingesta.</b> Cada fichero descargado queda en data/raw sin modificar y con su fila en el inventario. Todo lo que está a la derecha se regenera con los scripts a partir de esos originales.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="lienzo">
+    <svg viewBox="0 0 1000 260" role="img" aria-label="Consulta: el orquestador envía las preguntas de texto al índice FAISS, que devuelve identificadores con los que se leen los fragmentos y su cita en corpus.db; las preguntas numéricas van por SQL a economia.db y a una capa de cálculo en Python. El LLM redacta con ambas evidencias una respuesta con citas o se abstiene.">
+      <defs>
+        <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="currentColor">
+        <rect x="10" y="100" width="110" height="60" rx="8" fill="none" stroke="currentColor" stroke-opacity=".5"/>
+        <text x="65" y="135" text-anchor="middle" font-weight="600">Pregunta</text>
+
+        <rect x="170" y="100" width="130" height="60" rx="8" fill="none" stroke="var(--pend)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="235" y="125" text-anchor="middle" font-weight="600">Orquestador</text>
+        <text x="235" y="144" text-anchor="middle" font-size="11.5" fill-opacity=".7">texto · números · mixta</text>
+
+        <rect x="370" y="20" width="150" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="445" y="45" text-anchor="middle" font-weight="600">Índice FAISS</text>
+        <text x="445" y="64" text-anchor="middle" font-size="11.5" fill-opacity=".7">top-k por coseno</text>
+
+        <rect x="580" y="20" width="150" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="655" y="45" text-anchor="middle" font-weight="600">corpus.db</text>
+        <text x="655" y="64" text-anchor="middle" font-size="11.5" fill-opacity=".7">texto + sección/página</text>
+
+        <rect x="370" y="180" width="150" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="445" y="205" text-anchor="middle" font-weight="600">economia.db</text>
+        <text x="445" y="224" text-anchor="middle" font-size="11.5" fill-opacity=".7">consulta exacta</text>
+
+        <rect x="580" y="180" width="150" height="60" rx="8" fill="none" stroke="var(--pend)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="655" y="205" text-anchor="middle" font-weight="600">Cálculo Python</text>
+        <text x="655" y="224" text-anchor="middle" font-size="11.5" fill-opacity=".7">variaciones, medias</text>
+
+        <rect x="780" y="100" width="90" height="60" rx="8" fill="none" stroke="var(--pend)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="825" y="125" text-anchor="middle" font-weight="600">LLM</text>
+        <text x="825" y="144" text-anchor="middle" font-size="11.5" fill-opacity=".7">solo redacta</text>
+
+        <rect x="900" y="100" width="90" height="60" rx="8" fill="none" stroke="var(--pend)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="945" y="125" text-anchor="middle" font-weight="600">Respuesta</text>
+        <text x="945" y="144" text-anchor="middle" font-size="11.5" fill-opacity=".7">citas o «no sé»</text>
+
+        <line x1="120" y1="130" x2="168" y2="130" stroke="currentColor" marker-end="url(#fb)"/>
+
+        <polyline points="300,118 335,118 335,50 368,50" fill="none" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="328" y="40" text-anchor="end" font-size="11.5">texto: vector</text>
+        <polyline points="300,142 335,142 335,210 368,210" fill="none" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="328" y="226" text-anchor="end" font-size="11.5">números: SQL</text>
+
+        <line x1="520" y1="50" x2="578" y2="50" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="549" y="40" text-anchor="middle" font-size="11.5">ids</text>
+        <line x1="520" y1="210" x2="578" y2="210" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="549" y="200" text-anchor="middle" font-size="11.5">filas</text>
+
+        <polyline points="730,50 755,50 755,118 778,118" fill="none" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="762" y="88" font-size="11.5">fragmentos + cita</text>
+        <polyline points="730,210 755,210 755,142 778,142" fill="none" stroke="currentColor" marker-end="url(#fb)"/>
+        <text x="762" y="182" font-size="11.5">cifras + unidad</text>
+
+        <line x1="870" y1="130" x2="898" y2="130" stroke="currentColor" marker-end="url(#fb)"/>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Consulta.</b> Las dos rutas de recuperación ya funcionan (se pueden probar con <span class="mono">streamlit run app/explorador.py</span>). Falta lo que decide la ruta, lo que calcula y lo que redacta. Los números nunca pasan por el índice vectorial ni los calcula el LLM.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="t-hitos">
+  <div class="head"><span class="eyebrow">Cobertura</span><h2 id="t-hitos">El corpus en la línea del tiempo</h2>
+  <p>Los documentos están organizados por hitos de la historia económica. La barra marca el periodo de cada hito; la cifra, cuántos documentos y fragmentos lo cubren.</p></div>
+  <figure>
+    <div class="lienzo"><svg id="linea" role="img" aria-label="Periodos de los nueve hitos entre 1900 y hoy con su número de documentos y fragmentos"></svg></div>
+    <figcaption>Antes de 1960 solo hay series de EE. UU. (FRED) y PIB por habitante de Maddison; los datos del Banco Mundial empiezan en 1960 y los de Eurostat en los años noventa o dos mil.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="t-docs">
+  <div class="head"><span class="eyebrow">Inventario</span><h2 id="t-docs">Los 105 documentos</h2>
+  <p>Pulsa una fila para ver sus primeros fragmentos tal como se guardan: con la sección o las páginas de las que salen.</p></div>
+  <div class="filtros">
+    <label for="f-hito">Hito<select id="f-hito"><option value="">Todos</option></select></label>
+    <label for="f-tipo">Tipo<select id="f-tipo"><option value="">Todos</option></select></label>
+    <label for="f-idioma">Idioma<select id="f-idioma"><option value="">Todos</option><option value="es">Español</option><option value="en">Inglés</option></select></label>
+    <label for="f-texto">Buscar<input id="f-texto" type="search" placeholder="Título o autor"></label>
+    <span class="contador num" id="contador"></span>
+  </div>
+  <div class="tabla" style="max-height: 640px">
+    <table>
+      <thead><tr><th>Documento</th><th>Hito</th><th>Tipo</th><th>Origen</th><th class="r">Palabras</th><th class="r">Fragmentos</th><th></th></tr></thead>
+      <tbody id="docs"><tr><td colspan="7">Cargando el inventario…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="t-chunk">
+  <div class="head"><span class="eyebrow">Chunking</span><h2 id="t-chunk">Cómo se trocea cada documento</h2>
+  <p>Ventanas de 60 palabras que avanzan de 48 en 48, sin cruzar de una sección a otra. Las 12 palabras repetidas evitan que una idea quede partida en el corte.</p></div>
+
+  <figure>
+    <div class="lienzo">
+    <svg viewBox="0 0 1000 150" role="img" aria-label="Tres ventanas de 60 palabras que empiezan en las palabras 0, 48 y 96 y se solapan 12 palabras; la sección siguiente empieza una ventana nueva">
+      <g font-family="Inter, system-ui, sans-serif" font-size="12" fill="currentColor">
+        <line x1="20" y1="120" x2="980" y2="120" stroke="currentColor" stroke-opacity=".35"/>
+        <!-- escala: 1 palabra = 4.4 px, origen x=20 -->
+        <rect x="20" y="20" width="264" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="152" y="35" text-anchor="middle">fragmento 1 · palabras 0–59</text>
+        <rect x="231" y="50" width="264" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="363" y="65" text-anchor="middle">fragmento 2 · 48–107</text>
+        <rect x="442" y="80" width="264" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="574" y="95" text-anchor="middle">fragmento 3 · 96–155</text>
+        <rect x="231" y="20" width="53" height="82" fill="var(--pend)" fill-opacity=".14"/>
+        <rect x="442" y="50" width="53" height="52" fill="var(--pend)" fill-opacity=".14"/>
+        <text x="257" y="138" text-anchor="middle" fill="var(--pend)">12 repetidas</text>
+        <line x1="728" y1="12" x2="728" y2="126" stroke="currentColor" stroke-dasharray="4 4"/>
+        <text x="20" y="138">sección «Causas de la crisis»</text>
+        <text x="740" y="138">sección «Consecuencias»</text>
+        <rect x="740" y="20" width="230" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="855" y="35" text-anchor="middle">empieza una ventana nueva</text>
+      </g>
+    </svg>
+    </div>
+  </figure>
+
+  <div class="dos">
+    <div class="caja">
+      <h3>Parámetros</h3>
+      <dl class="params">
+        <dt>Ventana</dt><dd>60 palabras</dd>
+        <dt>Paso</dt><dd>48 palabras (solape del 20 %)</dd>
+        <dt>Mínimo</dt><dd>25 palabras; si es menos, se une a la siguiente sección</dd>
+        <dt>Se descartan</dt><dd>Referencias, Véase también, Enlaces externos, Bibliografía, Notas</dd>
+        <dt>Orden de lectura</dt><dd>OCR → texto del PDF → TXT</dd>
+        <dt>Modelo</dt><dd>paraphrase-multilingual-MiniLM-L12-v2 · 384 dim · máx. 128 tokens</dd>
+      </dl>
+    </div>
+    <div class="caja">
+      <h3>Lo que se vectoriza y lo que lee el LLM</h3>
+      <div class="ejemplo"><mark>Crac del 29 · Causas de la crisis:</mark> El crac del 29 fue antecedido por especulaciones que habían surgido a principios de la década de 1920…</div>
+      <p style="font-size:13.5px;color:var(--muted)">La cabecera resaltada solo se usa para calcular el vector: da contexto a fragmentos que no dicen de qué hablan. Al LLM se le pasa el texto sin ella.</p>
+    </div>
+  </div>
+
+  <div class="dos">
+    <div class="caja">
+      <h3>Por qué 60 y no 75 palabras</h3>
+      <p style="font-size:14px">El modelo recorta sin avisar lo que pasa de 128 tokens. Medido sobre todos los fragmentos con <span class="mono">scripts/medir_tokens.py</span>:</p>
+      <div class="tabla"><table>
+        <thead><tr><th>Ventana / paso</th><th class="r">Tokens (mediana)</th><th class="r">Recortados</th></tr></thead>
+        <tbody>
+          <tr><td>75 / 60</td><td class="r">122</td><td class="r malo">30 %</td></tr>
+          <tr><td>65 / 52</td><td class="r">108</td><td class="r">9 %</td></tr>
+          <tr><td><b>60 / 48 (elegida)</b></td><td class="r">102</td><td class="r bueno">6 %</td></tr>
+          <tr><td>55 / 44</td><td class="r">94</td><td class="r">2 %</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="caja">
+      <h3>Por qué FAISS exacto y no aproximado</h3>
+      <p style="font-size:14px">500 consultas sobre los 16.035 vectores reales, con <span class="mono">eval/comparar_indices_faiss.py</span>:</p>
+      <div class="tabla"><table>
+        <thead><tr><th>Índice</th><th class="r">ms / consulta</th><th class="r">recall@10</th></tr></thead>
+        <tbody>
+          <tr><td><b>IndexFlatIP (exacto)</b></td><td class="r">0,047</td><td class="r bueno">1,000</td></tr>
+          <tr><td>HNSW (M=32)</td><td class="r">0,014</td><td class="r">0,999</td></tr>
+          <tr><td>IVF (128 listas)</td><td class="r">0,009</td><td class="r">0,992</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13.5px;color:var(--muted)">A este tamaño la búsqueda exacta es casi gratis: casi todo el tiempo de una consulta (unos 40 ms) se va en vectorizar la pregunta.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="t-series">
+  <div class="head"><span class="eyebrow">Datos numéricos</span><h2 id="t-series">Los 38 indicadores de economia.db</h2>
+  <p>La columna «medida» impide sumar tasas o comparar magnitudes incompatibles; el año base acompaña a toda serie en términos reales.</p></div>
+  <div class="tabla" style="max-height: 560px">
+    <table>
+      <thead><tr><th>Indicador</th><th>Unidad</th><th>Medida</th><th>Fuente</th><th class="r">Años</th><th class="r">Territorios</th><th class="r">Cifras</th></tr></thead>
+      <tbody id="series"><tr><td colspan="7">Cargando…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="t-dec">
+  <div class="head"><span class="eyebrow">Justificación</span><h2 id="t-dec">Decisiones tomadas</h2></div>
+  <div class="tabla"><table>
+    <thead><tr><th>Decisión</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Números por SQL, no por el índice vectorial</td><td>Los embeddings apenas distinguen años y países: «paro en España en 2013» y «… en 1933» tienen similitud 0,90. SQL devuelve la fila exacta o nada.</td></tr>
+      <tr><td>SQLite para series y fragmentos</td><td>Un fichero, sin servidor, consultas reproducibles. A esta escala (menos de 200.000 filas) Postgres no aporta nada.</td></tr>
+      <tr><td>FAISS + SQLite en lugar de una base vectorial completa</td><td>FAISS guarda solo vectores; la posición del vector es el fragmento_id de SQLite, de donde salen texto y cita. Chroma se probará como comparación.</td></tr>
+      <tr><td>Modelo multilingüe local</td><td>Un tercio del corpus está en inglés; «desempleo» y «unemployment» dan similitud 0,94. Se carga solo desde disco: nada sale a internet al responder.</td></tr>
+      <tr><td>El índice comprueba modelo y corpus al cargar</td><td>Si cambia el modelo o se vuelve a trocear sin reindexar, el sistema se niega a arrancar en lugar de devolver resultados sin sentido.</td></tr>
+      <tr><td>Originales intactos e inventario con huella</td><td>Cada cifra y cada fragmento se puede seguir hasta su fichero, su URL y la fecha de descarga.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+
+<script>
+const HITOS = {
+  patron_oro_entreguerras: ["Patrón oro y entreguerras", 1900, 1929],
+  gran_depresion: ["Gran Depresión", 1929, 1939],
+  bretton_woods_posguerra: ["Bretton Woods y posguerra", 1944, 1971],
+  petroleo_estanflacion_deuda_latam: ["Petróleo, estanflación y deuda", 1973, 1989],
+  globalizacion_integracion_euro: ["Globalización y euro", 1990, 2007],
+  crisis_2008: ["Crisis de 2008", 2007, 2014],
+  deuda_europea: ["Crisis de deuda europea", 2010, 2015],
+  covid: ["COVID-19 y recuperación", 2020, 2023],
+  espana: ["España (transversal)", 1959, 2026],
+};
+const TIPOS = { enciclopedico: "Enciclopédico", institucional: "Institucional", primario: "Fuente primaria", academico: "Académico" };
+const ORIGEN = { txt: "TXT", pdf: "PDF", ocr: "PDF + OCR" };
+const fmt = n => n == null ? "—" : n.toLocaleString("es-ES");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function lineaTiempo(docs) {
+  const svg = document.getElementById("linea");
+  const W = 1000, fila = 30, top = 16, izq = 230, der = 170, n = Object.keys(HITOS).length, H = top + n * fila + 40;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = a => izq + (a - 1900) / (2026 - 1900) * (W - izq - der);
+  const cuenta = {};
+  docs.forEach(d => { const c = cuenta[d.hito] ??= { d: 0, f: 0 }; c.d++; c.f += d.fragmentos; });
+  let s = `<g font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="currentColor">`;
+  for (let a = 1900; a <= 2020; a += 20) {
+    s += `<line x1="${x(a)}" y1="${top - 6}" x2="${x(a)}" y2="${top + n * fila}" stroke="currentColor" stroke-opacity=".12"/>`;
+    s += `<text x="${x(a)}" y="${top + n * fila + 18}" text-anchor="middle" fill-opacity=".6" font-family="JetBrains Mono, monospace" font-size="11.5">${a}</text>`;
+  }
+  Object.entries(HITOS).forEach(([k, [nombre, a, b]], i) => {
+    const y = top + i * fila, c = cuenta[k] || { d: 0, f: 0 };
+    s += `<text x="${izq - 12}" y="${y + 16}" text-anchor="end">${esc(nombre)}</text>`;
+    s += `<rect x="${x(a)}" y="${y + 5}" width="${Math.max(6, x(b) - x(a))}" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)"/>`;
+    s += `<text x="${W - 4}" y="${y + 17}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11.5">${c.d} doc · ${fmt(c.f)} frag</text>`;
+  });
+  svg.innerHTML = s + "</g>";
+}
+
+function tablaDocs(docs) {
+  const cuerpo = document.getElementById("docs");
+  const max = Math.max(...docs.map(d => d.fragmentos));
+  const sel = { hito: document.getElementById("f-hito"), tipo: document.getElementById("f-tipo"), idioma: document.getElementById("f-idioma"), texto: document.getElementById("f-texto") };
+  Object.entries(HITOS).forEach(([k, [n]]) => sel.hito.add(new Option(n, k)));
+  Object.entries(TIPOS).forEach(([k, n]) => sel.tipo.add(new Option(n, k)));
+
+  function pintar() {
+    const q = sel.texto.value.trim().toLowerCase();
+    const lista = docs.filter(d => (!sel.hito.value || d.hito === sel.hito.value) && (!sel.tipo.value || d.tipo === sel.tipo.value)
+      && (!sel.idioma.value || d.idioma === sel.idioma.value) && (!q || (d.titulo + " " + (d.autor || "")).toLowerCase().includes(q)));
+    document.getElementById("contador").textContent = `${lista.length} documentos · ${fmt(lista.reduce((s, d) => s + d.fragmentos, 0))} fragmentos`;
+    cuerpo.innerHTML = lista.map((d, i) => `
+      <tr class="doc-fila" tabindex="0" aria-expanded="false" data-i="${docs.indexOf(d)}">
+        <td><span class="doc-titulo">${esc(d.titulo)}</span><br><span class="doc-autor">${esc(d.autor)}${d.fecha ? " · " + esc(d.fecha) : ""}</span></td>
+        <td><span class="chip">${esc(HITOS[d.hito]?.[0] ?? d.hito)}</span></td>
+        <td>${TIPOS[d.tipo] ?? d.tipo} <span class="chip">${(d.idioma || "").toUpperCase()}</span></td>
+        <td>${ORIGEN[d.extraccion]}</td>
+        <td class="r">${fmt(d.palabras)}</td>
+        <td class="r">${fmt(d.fragmentos)}</td>
+        <td><div class="barra" title="${d.fragmentos} fragmentos"><span style="width:${(d.fragmentos / max * 100).toFixed(1)}%"></span></div></td>
+      </tr>`).join("") || `<tr><td colspan="7">Ningún documento cumple los filtros.</td></tr>`;
+  }
+
+  function alternar(tr) {
+    const abierto = tr.getAttribute("aria-expanded") === "true";
+    if (abierto) { tr.nextElementSibling?.classList.contains("muestra") && tr.nextElementSibling.remove(); tr.setAttribute("aria-expanded", "false"); return; }
+    const d = docs[+tr.dataset.i];
+    const frags = d.muestra.map(f => {
+      const pag = f.pi ? (f.pi === f.pf ? `p. ${f.pi}` : `pp. ${f.pi}–${f.pf}`) : "";
+      const lugar = [f.seccion, pag].filter(Boolean).join(" · ") || "introducción";
+      return `<div class="frag"><span class="meta">fragmento ${f.id} · ${esc(lugar)}</span><p>${esc(f.texto)}</p></div>`;
+    }).join("");
+    tr.insertAdjacentHTML("afterend", `<tr class="muestra"><td colspan="7"><div class="frags">${frags}
+      <span class="meta mono" style="color:var(--muted)">${esc(d.licencia)} · <a href="${esc(d.url)}" target="_blank" rel="noopener">fuente original</a> · id ${esc(d.id)}</span></div></td></tr>`);
+    tr.setAttribute("aria-expanded", "true");
+  }
+  cuerpo.addEventListener("click", e => { const tr = e.target.closest(".doc-fila"); if (tr && !e.target.closest("a")) alternar(tr); });
+  cuerpo.addEventListener("keydown", e => { const tr = e.target.closest(".doc-fila"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); alternar(tr); } });
+  Object.values(sel).forEach(el => el.addEventListener("input", pintar));
+  pintar();
+}
+
+function tablaSeries(series) {
+  const MEDIDA = { nivel: "nivel", tasa: "tasa", ratio: "ratio", indice: "índice" };
+  const corta = i => i.replace(" · World Development Indicators", "").replace("Federal Reserve Bank of St. Louis · ", "").replace("Groningen Growth and Development Centre · ", "");
+  document.getElementById("series").innerHTML = series.map(s => `
+    <tr><td>${esc(s.nombre)}<br><span class="mono" style="color:var(--muted);font-size:11.5px">${esc(s.id)}</span></td>
+      <td>${esc(s.unidad)}${s.anio_base ? ` <span class="chip">base ${esc(s.anio_base)}</span>` : ""}</td>
+      <td><span class="chip">${MEDIDA[s.medida] ?? s.medida}</span></td>
+      <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(corta(s.institucion))}</a></td>
+      <td class="r">${s.desde}–${s.hasta}</td><td class="r">${fmt(s.territorios)}</td><td class="r">${fmt(s.obs)}</td></tr>`).join("");
+}
+
+fetch("datos.json").then(r => r.json()).then(d => {
+  lineaTiempo(d.documentos);
+  tablaDocs(d.documentos);
+  tablaSeries(d.series);
+}).catch(() => {
+  document.getElementById("docs").innerHTML = `<tr><td colspan="7">No se ha podido cargar datos.json. Ábrelo desde el mismo directorio que esta página.</td></tr>`;
+});
+</script>
