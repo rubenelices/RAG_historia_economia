@@ -23,7 +23,11 @@ tests/               Pruebas automáticas
 
 ## Puesta en marcha
 
+Desde la carpeta del repositorio:
+
 ```bash
+python -m venv .venv --system-site-packages   # entorno propio del proyecto (reutiliza torch si ya está instalado)
+source .venv/bin/activate                     # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~1 min)
 python app/servidor.py             # la aplicación: abre http://localhost:8000
