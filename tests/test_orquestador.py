@@ -1,0 +1,92 @@
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from memoria_economica.entidades import territorios  # noqa: E402
+from memoria_economica.orquestador import Orquestador  # noqa: E402
+
+ALIAS = {"espana": ["ESP"], "es": ["ESP"], "al": ["ALB"], "ue": ["EU27_2020", "EUU"],
+         "zona euro": ["EA20", "EMU"], "estados unidos": ["USA"], "ee uu": ["USA"]}
+
+
+# ── territorios ────────────────────────────────────────────────────────────
+def test_alias_cortos_solo_en_mayusculas():
+    assert territorios("¿Qué es la estanflación? Al principio…", ALIAS) == []
+    assert territorios("Deuda de la UE en 2012", ALIAS) == [["EU27_2020", "EUU"]]
+
+
+def test_varios_territorios_en_orden_y_sin_repetir():
+    q = "PIB de España frente a la zona euro y otra vez España"
+    assert territorios(q, ALIAS) == [["ESP"], ["EA20", "EMU"]]
+
+
+def test_gentilicios_y_regiones():
+    assert territorios("la economía alemana", ALIAS) == [["DEU"]]
+    assert territorios("crecimiento en Europa y Asia", ALIAS) == [["EU27_2020", "EUU"], ["EAS"], ["SAS"]]
+    assert territorios("el PIB de EE. UU.", ALIAS) == [["USA"]]
+
+
+# ── orquestador sin modelo: se construye a mano con una base en memoria ────
+def ficha(id_, puntuacion, sinonimos, territorios=None, n=258):
+    return {"indicador_id": id_, "puntuacion": puntuacion, "sinonimos": sinonimos,
+            "territorios": territorios, "n_territorios": n}
+
+
+class Fichas:
+    def __init__(self, fichas):
+        self.fichas = fichas
+
+
+def orquestador(datos, fichas=()):
+    o = Orquestador.__new__(Orquestador)
+    o.parametros = {"umbral_ficha": 0.5, "margen_ficha": 0.08}
+    o.indicadores = Fichas(list(fichas))
+    o.con = sqlite3.connect(":memory:")
+    o.con.execute("CREATE TABLE observaciones (indicador_id, territorio_id, anio)")
+    o.con.executemany("INSERT INTO observaciones VALUES (?,?,?)", datos)
+    return o
+
+
+PARO = ["paro", "desempleo"]
+PARO_EUROSTAT = ficha("eurostat:paro", 0.62, PARO, n=8)
+PARO_BM = ficha("wb:paro", 0.45, PARO)
+PIB = ficha("eurostat:pib", 0.52, ["crecimiento"], n=9)
+
+
+def test_relevantes_incluye_hermanos_y_no_salta_de_concepto():
+    o = orquestador([], fichas=[PARO_EUROSTAT, PARO_BM, PIB])
+    elegidos = o.relevantes([PARO_EUROSTAT, PIB, PARO_BM])
+    ids = [c["indicador_id"] for c in elegidos]
+    assert ids == ["eurostat:paro", "wb:paro"]          # el PIB queda fuera por el margen
+    assert elegidos[1]["puntuacion"] == 0.62             # el hermano hereda la puntuación
+
+
+def test_relevantes_vacio_si_el_mejor_no_pasa_el_umbral():
+    o = orquestador([])
+    assert o.relevantes([ficha("x", 0.49, ["a"])]) == []
+
+
+def test_resolver_elige_la_alternativa_con_mas_anios():
+    datos = [("pib", "EA20", a) for a in range(2000, 2024)] + [("pib", "EMU", a) for a in range(2010, 2024)]
+    datos += [("pib", "ESP", a) for a in range(2000, 2024)]
+    o = orquestador(datos)
+    serie = o.resolver(ficha("pib", 0.8, []), [["ESP"], ["EMU", "EA20"]], [(2000, 2023)])
+    assert serie.territorios == ["ESP", "EA20"]
+    assert serie.cobertura == 1
+
+
+def test_resolver_sin_datos_devuelve_none_y_cobertura_parcial():
+    datos = [("paro", "ESP", a) for a in range(2009, 2016)]
+    o = orquestador(datos)
+    assert o.resolver(ficha("paro", 0.6, []), [["ESP"]], [(1933, 1933)]) is None
+    parcial = o.resolver(ficha("paro", 0.6, []), [["ESP"]], [(2008, 2015)])
+    assert parcial.cobertura == 7 / 8
+
+
+def test_resolver_sin_pais_usa_el_unico_territorio_o_el_mundo():
+    o = orquestador([("wti", "USA", 1973), ("ipc", "WLD", 1975)])
+    wti = ficha("wti", 0.6, [], territorios=[{"id": "USA"}], n=1)
+    assert o.resolver(wti, [], [(1973, 1973)]).territorios == ["USA"]
+    assert o.resolver(ficha("ipc", 0.6, []), [], [(1970, 1979)]).territorios == ["WLD"]

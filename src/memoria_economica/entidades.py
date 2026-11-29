@@ -1,0 +1,143 @@
+"""Extracción determinista de territorios y periodos de una pregunta.
+
+Es justo lo que los embeddings hacen mal (distinguir 2013 de 1933, o España de
+Alemania), así que se resuelve con reglas y con la tabla de alias de
+economia.db, sin LLM. Cada regla se puede probar con un test.
+"""
+
+import re
+import sqlite3
+from datetime import date
+
+from .texto import clave
+
+# Gentilicios y expresiones que no están en la tabla de alias.
+GENTILICIOS = {
+    "espanol": "ESP", "espanola": "ESP", "aleman": "DEU", "alemana": "DEU",
+    "frances": "FRA", "francesa": "FRA", "italiano": "ITA", "italiana": "ITA",
+    "portugues": "PRT", "portuguesa": "PRT", "griego": "GRC", "griega": "GRC",
+    "irlandes": "IRL", "irlandesa": "IRL", "estadounidense": "USA", "norteamericano": "USA",
+    "norteamericana": "USA", "britanico": "GBR", "britanica": "GBR", "japones": "JPN",
+    "japonesa": "JPN", "chino": "CHN", "argentino": "ARG", "argentina": "ARG",
+    "mexicano": "MEX", "mexicana": "MEX", "latinoamericano": "LCN", "latinoamericana": "LCN",
+}
+# Expresiones que equivalen a uno o varios grupos de territorios.
+REGIONES = {
+    "europa": [["EU27_2020", "EUU"]], "europeo": [["EU27_2020", "EUU"]], "europea": [["EU27_2020", "EUU"]],
+    "asia": [["EAS"], ["SAS"]],   # el Banco Mundial no tiene «Asia»: oriental y Pacífico + meridional
+}
+
+# Periodos con nombre propio (solo se usan si la pregunta no trae años).
+PERIODOS_CON_NOMBRE = {
+    "crac del 29": (1929, 1933), "gran depresion": (1929, 1939), "entreguerras": (1919, 1939),
+    "felices anos veinte": (1920, 1929), "posguerra": (1945, 1960), "plan marshall": (1948, 1952),
+    "bretton woods": (1944, 1971), "crisis del petroleo": (1973, 1981), "estanflacion": (1973, 1982),
+    "crisis de la deuda latinoamericana": (1982, 1989), "decada perdida": (1980, 1989),
+    "gran moderacion": (1985, 2007), "crisis financiera asiatica": (1997, 1998),
+    "burbuja puntocom": (1997, 2002), "gran recesion": (2007, 2013), "crisis financiera": (2007, 2013),
+    "crisis de la deuda": (2010, 2015), "pandemia": (2020, 2023), "covid": (2020, 2023),
+}
+
+DECADAS = {"veinte": 1920, "treinta": 1930, "cuarenta": 1940, "cincuenta": 1950, "sesenta": 1960,
+           "setenta": 1970, "ochenta": 1980, "noventa": 1990}
+
+ANIO = r"(1[89]\d\d|20[0-3]\d)"
+ULTIMO_ANIO = date.today().year - 1   # último año completo: hasta donde llega «después de 2008»
+
+
+def periodos(pregunta):
+    """Intervalos (desde, hasta) que menciona la pregunta y de dónde salen.
+
+    >>> periodos("¿Cómo evolucionó el paro en España entre 2008 y 2015?")
+    ([(2008, 2015)], 'explicito')
+    >>> periodos("las crisis de 1929 y 2008")
+    ([(1929, 1929), (2008, 2008)], 'explicito')
+    >>> periodos("¿Qué inflación tuvo España en los años setenta?")
+    ([(1970, 1979)], 'explicito')
+    >>> periodos("¿Qué factores contribuyeron a la Gran Depresión?")
+    ([(1929, 1939)], 'nombrado')
+    >>> periodos("¿Qué pasó con el paro después de 2008?")[0][0][0]
+    2008
+    >>> periodos("¿Qué fue el New Deal?")
+    ([], None)
+    """
+    texto = clave(pregunta)
+    intervalos, usados = [], set()
+
+    rangos = rf"entre (?:el )?{ANIO} y (?:el )?{ANIO}|(?:de|desde) (?:el )?{ANIO} (?:a|al|hasta)(?: el)? {ANIO}"
+    for m in re.finditer(rangos, texto):
+        a, b = [g for g in m.groups() if g]
+        intervalos.append((int(a), int(b)))
+        usados.update({a, b})
+    for m in re.finditer(rf"{ANIO} {ANIO}", texto):          # 2008-2015 queda «2008 2015» tras clave()
+        if m.group(1) not in usados and int(m.group(1)) < int(m.group(2)) and "-" in pregunta + "–":
+            intervalos.append((int(m.group(1)), int(m.group(2))))
+            usados.update({m.group(1), m.group(2)})
+    for m in re.finditer(rf"(?:despues de|tras|a partir de|desde) (?:el )?{ANIO}", texto):
+        if m.group(1) not in usados:
+            intervalos.append((int(m.group(1)), max(ULTIMO_ANIO, int(m.group(1)))))
+            usados.add(m.group(1))
+    for m in re.finditer(r"(?:anos|decada de los|los) (veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)", texto):
+        d = DECADAS[m.group(1)]
+        intervalos.append((d, d + 9))
+    for m in re.finditer(r"(?:anos|los|decada de(?: los)?) ([2-9]0)\b", texto):
+        d = 1900 + int(m.group(1))
+        intervalos.append((d, d + 9))
+    for m in re.finditer(rf"decada de {ANIO}", texto):
+        d = int(m.group(1)) // 10 * 10
+        intervalos.append((d, d + 9))
+        usados.add(m.group(1))
+    for m in re.finditer(rf"\b{ANIO}\b", texto):
+        if m.group(1) not in usados:
+            a = int(m.group(1))
+            intervalos.append((a, a))
+            usados.add(m.group(1))
+    if intervalos:
+        return sorted(set(intervalos)), "explicito"
+    for nombre, intervalo in PERIODOS_CON_NOMBRE.items():
+        if nombre in texto:
+            return [intervalo], "nombrado"
+    return [], None
+
+
+def cargar_alias(ruta):
+    """Diccionario alias → lista de territorios (un alias puede tener varios: «zona euro»)."""
+    con = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+    alias = {}
+    for a, t in con.execute("SELECT alias, territorio_id FROM territorio_alias"):
+        alias.setdefault(a, []).append(t)
+    con.close()
+    return alias
+
+
+def territorios(pregunta, alias):
+    """Grupos de territorios mencionados, en orden de aparición.
+
+    Cada grupo es una lista de alternativas equivalentes: «zona euro» da
+    ["EA20", "EMU"] (Eurostat y Banco Mundial la codifican distinto) y el
+    filtro de cobertura elige la que tenga datos. Los alias de 2 o 3 letras
+    («es», «al», «no»…) solo cuentan si en la pregunta van en mayúsculas
+    (UE, USA), porque en minúsculas suelen ser palabras corrientes.
+    """
+    palabras = clave(pregunta).split()
+    mayusculas = {clave(p) for p in re.findall(r"\b[A-ZÑ]{2,3}\b", pregunta)}
+    encontrados, i = [], 0
+    while i < len(palabras):
+        for n in range(5, 0, -1):               # primero la coincidencia más larga
+            frase = " ".join(palabras[i:i + n])
+            if len(palabras[i:i + n]) < n:
+                continue
+            grupos = None
+            if frase in alias and (len(frase) > 3 or frase in mayusculas):
+                grupos = [alias[frase]]
+            elif n == 1 and frase in REGIONES:
+                grupos = REGIONES[frase]
+            elif n == 1 and frase in GENTILICIOS:
+                grupos = [[GENTILICIOS[frase]]]
+            if grupos:
+                encontrados += [g for g in grupos if g not in encontrados]
+                i += n
+                break
+        else:
+            i += 1
+    return encontrados

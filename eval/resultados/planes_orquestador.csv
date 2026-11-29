@@ -1,0 +1,13 @@
+pregunta,tipo,esperado,acierto,territorios,periodo,serie,territorios_serie,cobertura,mejor_documento
+¿Qué factores contribuyeron a la Gran Depresión y qué políticas se adoptaron para combatirla?,texto,texto,True,[],"[(1929, 1939)]",,,,0.8103554844856262
+¿Cómo cambió el sistema monetario internacional tras Bretton Woods?,texto,texto,True,[],"[(1944, 1971)]",,,,0.8740642070770264
+¿Qué diferencias existen entre las crisis de 1929 y 2008?,texto,texto,True,[],"[(1929, 1929), (2008, 2008)]",,,,0.7252929210662842
+¿Cómo evolucionó el desempleo en España entre 2008 y 2015?,numeros,numeros,True,[['ESP']],"[(2008, 2015)]",wb:SL.UEM.TOTL.ZS,['ESP'],1.0,0.8538992404937744
+¿Qué relación existió entre las crisis del petróleo y la inflación de los años setenta?,texto,mixta,False,[],"[(1970, 1979)]",,,,0.8224928379058838
+¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?,numeros,numeros,True,[['ESP']],"[(2020, 2023)]",eurostat:nama_10_gdp:CLV_PCH_PRE,['ESP'],1.0,0.851747453212738
+¿Cómo evolucionó el crecimiento del PIB real mundial entre 2019 y 2023 y cómo se comparó con el de Europa y Asia?,numeros,numeros,True,"[['WLD'], ['EU27_2020', 'EUU'], ['EAS'], ['SAS']]","[(2019, 2023)]",wb:NY.GDP.MKTP.KD.ZG,"['WLD', 'EUU', 'EAS', 'SAS']",1.0,0.766769528388977
+¿Cómo evolucionó el PIB real por habitante de España frente al de la zona euro entre 2000 y 2023?,numeros,numeros,True,"[['ESP'], ['EMU', 'EA20']]","[(2000, 2023)]",eurostat:nama_10_pc:CLV_PCH_PRE_HAB,"['ESP', 'EA20']",1.0,0.815557599067688
+¿Cuál fue la tasa de paro en España en 1933?,sin_evidencia,sin_evidencia,True,[['ESP']],"[(1933, 1933)]",,,,0.7560044527053833
+¿Quién pintó la Gioconda?,texto,sin_evidencia,False,[],[],,,,0.5437342524528503
+¿Por qué subió tanto el paro en España después de 2008 y cuánto llegó a subir?,mixta,mixta,True,[['ESP']],"[(2008, 2025)]",wb:SL.UEM.TOTL.ZS,['ESP'],1.0,0.8100094199180603
+¿Cuánto subió el precio del petróleo en 1973?,numeros,numeros,True,[],"[(1973, 1973)]",fred:WTISPLC,['USA'],1.0,0.7978640794754028

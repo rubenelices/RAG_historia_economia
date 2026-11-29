@@ -29,6 +29,7 @@ python scripts/indexar.py          # solo la primera vez: crea el índice vector
 python -m pytest tests             # pruebas automáticas
 python eval/calibrar_umbral.py     # calibración del umbral de evidencia
 python eval/evaluar_fichas.py      # ¿las fichas llevan cada pregunta al indicador correcto?
+python eval/probar_orquestador.py  # plan (rutas, serie, tipo y motivos) de las preguntas de ejemplo
 ```
 
 ## Reconstruir el corpus

@@ -10,6 +10,9 @@
     "k": 5,
     "candidatos": 50,
     "max_por_documento": 2,
-    "umbral_evidencia": 0.50
+    "umbral_evidencia": 0.5,
+    "candidatos_ficha": 8,
+    "umbral_ficha": 0.5,
+    "margen_ficha": 0.08
   }
 }
