@@ -1,266 +1,278 @@
-// La memoria económica · cliente web del RAG (sin dependencias)
+// La memoria económica · cliente del chat (JavaScript sin dependencias)
+//
+// Cada respuesta llega de /api/consulta con: tipo, respuesta (texto o null),
+// modo (llm | cifras_sin_llm | pendiente_llm | abstencion), documentos (fuentes),
+// cifras (serie calculada), motivos y tiempo. El texto admite citas [n] que
+// apuntan a la fuente n: cuando se conecte el LLM, las pintará igual.
 
-const INICIO = 1900;
-const FIN = new Date().getFullYear();
-const COLORES = ["var(--billete)", "var(--oro)", "var(--sello)", "var(--tinta-2)"];
+const CLAVE_HISTORIAL = "memoria-economica:conversaciones";
+const CLAVE_PLEGADA = "memoria-economica:lateral-plegado";
+const COLORES = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)"];
 const TIPOS = { texto: "Explicación", numeros: "Cifras", mixta: "Explicación y cifras", sin_evidencia: "Sin evidencia" };
 const TIPOS_DOC = { enciclopedico: "Enciclopedia", institucional: "Institucional", primario: "Fuente primaria", academico: "Académico" };
 
-const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (v, dec) => {
   if (v == null || Number.isNaN(v)) return "—";
   const d = dec ?? (Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
   return new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 };
-const pos = (anio) => ((anio - INICIO) / (FIN - INICIO)) * 100;
+const pct = (v) => `${fmt(v)} %`;
+const signo = (v) => (v > 0 ? "+" : "");
 
-const app = $(".app");
+const app = $("#app");
 const hilo = $("#hilo");
-const portada = $("#portada");
-const redactor = $("#redactor");
+const zona = $("#zona");
 const campo = $("#pregunta");
 const enviar = $("#enviar");
+let conversaciones = leer(CLAVE_HISTORIAL, []);
+let actual = null;      // id de la conversación abierta
 let ocupado = false;
 
-// ── roseta de guilloché (marca) ────────────────────────────────────────────
-function dibujarRoseta(svg) {
-  let s = "";
-  for (let i = 0; i < 12; i++) {
-    s += `<ellipse rx="44" ry="15" transform="rotate(${i * 15})" fill="none" stroke="currentColor" stroke-width="1" opacity="${i % 2 ? 0.55 : 1}"/>`;
-  }
-  svg.innerHTML = s + `<circle r="5" fill="currentColor"/>`;
+// ── utilidades de almacenamiento (pueden fallar en modo privado) ───────────
+function leer(clave, porDefecto) {
+  try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; } catch { return porDefecto; }
 }
-document.querySelectorAll("svg.roseta").forEach(dibujarRoseta);
-
-// ── estado inicial: épocas, línea del tiempo y cifras del corpus ───────────
-async function cargarEstado() {
-  try {
-    const r = await fetch("/api/estado");
-    const e = await r.json();
-    const valores = [e.documentos, e.fragmentos, e.indicadores, e.observaciones];
-    document.querySelectorAll("#cifras-corpus dd").forEach((dd, i) => (dd.textContent = fmt(valores[i], 0)));
-    const llm = $("#estado-llm");
-    if (e.llm.conectado) {
-      llm.classList.add("conectado");
-      llm.lastChild.textContent = `Redacción con ${e.llm.modelo}`;
-    }
-    pintarEpocas(e.epocas);
-  } catch {
-    $("#estado-llm").lastChild.textContent = "No se puede contactar con el servidor";
-  }
+function escribir(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* sin almacenamiento: se pierde al recargar */ }
 }
 
-function pintarEpocas(epocas) {
-  $("#lista-epocas").innerHTML = epocas.map((ep) => `
-    <li><button type="button" data-pregunta="${esc(ep.pregunta)}">
-      <span>${esc(ep.nombre)}</span><span class="anios">${ep.desde}–${ep.hasta}</span>
-    </button></li>`).join("");
-
-  // línea del tiempo de la portada: cada época es una barra sobre el eje con su nombre encima
-  let html = `<div class="eje"></div>`;
-  for (let a = INICIO; a <= FIN; a += 20) html += `<span class="anio" style="left:${pos(a)}%">${a}</span>`;
-  html += epocas.map((ep) => `
-    <button type="button" class="epoca" role="listitem" data-pregunta="${esc(ep.pregunta)}"
-      data-desde="${ep.desde}" data-hasta="${ep.hasta}" title="${esc(ep.pregunta)}">
-      <strong>${esc(ep.nombre)}</strong><span>${ep.desde}–${ep.hasta}</span><i class="barra-epoca"></i>
-    </button>`).join("");
-  $("#linea-tiempo").innerHTML = html;
-  colocarEpocas();
-
-  // regla fina de la barra superior
-  let regla = `<div class="eje"></div>`;
-  regla += epocas.map((ep) => `<div class="tramo" style="left:${pos(ep.desde)}%;width:${pos(ep.hasta) - pos(ep.desde)}%"></div>`).join("");
-  for (let a = INICIO; a <= FIN; a += 25) regla += `<span class="marca-anio" style="left:${pos(a)}%">${a}</span>`;
-  regla += `<div class="foco" hidden></div>`;
-  $("#regla").innerHTML = regla;
-}
-
-// Coloca las épocas midiendo su ancho real: si una etiqueta pisa a otra, sube de fila.
-function colocarEpocas() {
-  const linea = $("#linea-tiempo");
-  if (!linea || matchMedia("(max-width: 860px)").matches) return;
-  const ancho = linea.clientWidth;
-  const botones = [...linea.querySelectorAll(".epoca")];
-  const filas = [];   // borde derecho ocupado en cada fila, en px
-  let alto = 0;
-  botones.forEach((b) => {
-    const izq = (pos(+b.dataset.desde) / 100) * ancho;
-    const der = (pos(+b.dataset.hasta) / 100) * ancho;
-    b.style.setProperty("--barra", `${Math.max(der - izq, 4)}px`);
-    b.style.width = "auto";
-    const etiqueta = b.offsetWidth;
-    const x = Math.max(0, Math.min(izq, ancho - etiqueta));   // la etiqueta no se sale por la derecha
-    b.style.setProperty("--desplazamiento", `${izq - x}px`);  // pero la barra sigue en su año
-    const w = Math.max(etiqueta, izq - x + (der - izq));
-    let fila = filas.findIndex((borde) => borde + 10 <= x);
-    if (fila === -1) { fila = filas.length; filas.push(0); }
-    filas[fila] = x + w;
-    alto = Math.max(alto, b.offsetHeight);
-    b.style.left = `${x}px`;
-    b.dataset.fila = fila;
+// ── marca ──────────────────────────────────────────────────────────────────
+function dibujarRosetas(raiz = document) {
+  raiz.querySelectorAll("svg.roseta:empty").forEach((svg) => {
+    let s = "";
+    for (let i = 0; i < 12; i++) s += `<ellipse rx="44" ry="15" transform="rotate(${i * 15})" fill="none" stroke="currentColor" stroke-width="1.6" opacity="${i % 2 ? 0.5 : 1}"/>`;
+    svg.innerHTML = s + `<circle r="6" fill="currentColor"/>`;
   });
-  botones.forEach((b) => (b.style.bottom = `calc(1.9rem + ${b.dataset.fila * (alto + 6)}px)`));
-  linea.style.height = `calc(1.9rem + ${filas.length * (alto + 6)}px)`;
-}
-addEventListener("resize", colocarEpocas);
-
-function enfocarRegla(periodo) {
-  const foco = $("#regla .foco");
-  if (!foco) return;
-  if (!periodo || !periodo.length) { foco.hidden = true; return; }
-  const desde = Math.max(INICIO, Math.min(...periodo.map((p) => p[0])));
-  const hasta = Math.min(FIN, Math.max(...periodo.map((p) => p[1])));
-  foco.hidden = false;
-  foco.style.left = `${pos(desde)}%`;
-  foco.style.width = `max(${pos(hasta) - pos(desde)}%, 4px)`;
 }
 
-// ── conversación ───────────────────────────────────────────────────────────
+// ── estado del servidor ────────────────────────────────────────────────────
+async function cargarEstado() {
+  const pie = $("#estado"), texto = $("#estado-texto");
+  try {
+    const e = await (await fetch("/api/estado")).json();
+    if (e.llm.conectado) { pie.classList.add("conectado"); texto.textContent = `Redacción: ${e.llm.modelo}`; }
+    else texto.textContent = `${fmt(e.documentos, 0)} documentos · IA sin conectar`;
+  } catch {
+    texto.textContent = "Sin conexión con el servidor";
+  }
+}
+
+// ── historial ──────────────────────────────────────────────────────────────
+function pintarHistorial() {
+  const lista = $("#historial");
+  lista.innerHTML = conversaciones.map((c) => `
+    <li><a href="#" data-abrir="${c.id}" ${c.id === actual ? 'aria-current="true"' : ""}>${esc(c.titulo)}</a>
+      <button class="icono borrar" type="button" data-borrar="${c.id}" aria-label="Borrar «${esc(c.titulo)}»">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10M8 6V4.5h4V6M6.5 6l.6 9.5h5.8l.6-9.5"/></svg>
+      </button></li>`).join("");
+  $("#historial-vacio").hidden = conversaciones.length > 0;
+}
+
+function abrir(id) {
+  const c = conversaciones.find((x) => x.id === id);
+  if (!c) return nueva();
+  actual = id;
+  app.classList.add("conversando");
+  $("#barra-titulo").textContent = c.titulo;
+  hilo.innerHTML = c.turnos.map((t) => pintarTurno(t.pregunta, t.datos)).join("");
+  hilo.querySelectorAll("svg.grafico").forEach(dibujarGrafico);
+  dibujarRosetas(hilo);
+  pintarHistorial();
+  cerrarMenu();
+  zona.scrollTop = zona.scrollHeight;
+}
+
+function nueva() {
+  actual = null;
+  hilo.innerHTML = "";
+  app.classList.remove("conversando");
+  $("#barra-titulo").textContent = "";
+  pintarHistorial();
+  cerrarMenu();
+  campo.value = "";
+  ajustarAltura();
+  campo.focus();
+}
+
+function borrar(id) {
+  conversaciones = conversaciones.filter((c) => c.id !== id);
+  escribir(CLAVE_HISTORIAL, conversaciones);
+  if (id === actual) nueva(); else pintarHistorial();
+}
+
+// ── preguntar ──────────────────────────────────────────────────────────────
 async function preguntar(texto) {
   texto = texto.trim();
   if (!texto || ocupado) return;
   ocupado = true;
   enviar.disabled = true;
-  portada.hidden = true;
-  app.classList.add("conversando");
-  cerrarMenu();
 
-  const mensaje = document.createElement("article");
-  mensaje.className = "mensaje";
-  mensaje.innerHTML = `
-    <p class="pregunta-usuario">${esc(texto)}</p>
-    <div class="respuesta"><div class="cargando"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
-      <span>Buscando en documentos y series…</span></div></div>`;
-  dibujarRoseta($(".roseta", mensaje));
-  hilo.appendChild(mensaje);
-  mensaje.scrollIntoView({ block: "start" });
+  let conv = conversaciones.find((c) => c.id === actual);
+  if (!conv) {
+    conv = { id: Date.now().toString(36), titulo: texto.length > 60 ? `${texto.slice(0, 57)}…` : texto, turnos: [] };
+    conversaciones.unshift(conv);
+    actual = conv.id;
+    app.classList.add("conversando");
+    $("#barra-titulo").textContent = conv.titulo;
+    pintarHistorial();
+  }
 
+  hilo.insertAdjacentHTML("beforeend", pintarTurno(texto, null));
+  const turno = hilo.lastElementChild;
+  dibujarRosetas(turno);
+  turno.scrollIntoView({ block: "start", behavior: "smooth" });
+
+  let datos;
   try {
     const r = await fetch("/api/consulta", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: texto }),
     });
-    const datos = await r.json();
-    if (!r.ok) throw new Error(datos.detail || `Error ${r.status}`);
-    $(".respuesta", mensaje).outerHTML = pintarRespuesta(datos);
-    activarGraficos(mensaje);
-    enfocarRegla(datos.periodo);
-    mensaje.scrollIntoView({ block: "start" });
+    datos = await r.json();
+    if (!r.ok) throw new Error(datos.detail || `error ${r.status}`);
   } catch (err) {
-    $(".respuesta", mensaje).innerHTML = `<p class="error">No se ha podido responder: ${esc(err.message)}. Comprueba que el servidor está en marcha y vuelve a intentarlo.</p>`;
-  } finally {
-    ocupado = false;
-    enviar.disabled = false;
-    campo.focus();
+    datos = { error: err.message };
   }
+
+  conv.turnos.push({ pregunta: texto, datos });
+  conversaciones = [conv, ...conversaciones.filter((c) => c.id !== conv.id)];
+  escribir(CLAVE_HISTORIAL, conversaciones);
+  pintarHistorial();
+
+  turno.outerHTML = pintarTurno(texto, datos);
+  const nuevo = hilo.lastElementChild;
+  nuevo.querySelectorAll("svg.grafico").forEach(dibujarGrafico);
+  dibujarRosetas(nuevo);
+  ocupado = false;
+  enviar.disabled = false;
+  campo.focus();
 }
 
-function periodoLegible(periodo) {
-  if (!periodo || !periodo.length) return null;
-  return periodo.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ");
+// ── pintar un turno ────────────────────────────────────────────────────────
+function pintarTurno(pregunta, d) {
+  const yo = `<p class="yo">${esc(pregunta)}</p>`;
+  if (!d) {
+    return `<article class="turno">${yo}<div class="ia cargando"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="pensando">Consultando el archivo <span class="puntos"><i></i><i></i><i></i></span></div></div></article>`;
+  }
+  if (d.error) {
+    return `<article class="turno">${yo}<div class="ia"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="ia-cuerpo"><p class="texto error">No se ha podido responder (${esc(d.error)}). Comprueba que el servidor está en marcha y vuelve a preguntar.</p></div></div></article>`;
+  }
+  return `<article class="turno">${yo}<div class="ia"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+    <div class="ia-cuerpo">${pintarTexto(d)}${d.cifras ? pintarCifras(d.cifras) : ""}${pintarAcciones(d)}</div></div></article>`;
 }
 
-function pintarRespuesta(d) {
-  const etiquetas = [`<span class="etiqueta tipo-${d.tipo}">${TIPOS[d.tipo]}</span>`];
-  const periodo = periodoLegible(d.periodo);
-  if (periodo) etiquetas.push(`<span class="etiqueta">${periodo}</span>`);
-  if (d.territorios_nombres?.length) etiquetas.push(`<span class="etiqueta">${esc(d.territorios_nombres.join(", "))}</span>`);
+// Texto con párrafos, **negrita** y citas [n] (las que pondrá el LLM).
+function enriquecer(texto, nFuentes) {
+  return texto.split(/\n{2,}/).map((parrafo) => {
+    let h = esc(parrafo).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    h = h.replace(/\[(\d+)\]/g, (m, n) => (+n >= 1 && +n <= nFuentes ? `<button type="button" class="cita" data-cita="${n}" aria-label="Ver fuente ${n}">${n}</button>` : m));
+    return `<p>${h}</p>`;
+  }).join("");
+}
 
-  let cuerpo = "";
+function pintarTexto(d) {
+  const n = d.documentos?.length || 0;
   if (d.modo === "abstencion") {
-    cuerpo += `<p class="texto-respuesta abstencion">${esc(d.respuesta)}</p>`;
-    const motivo = d.motivos.find((m) => m.startsWith("Pide cifras")) ? "Ninguna serie del archivo cubre ese país y esos años." : "Nada en el archivo trata de lo que preguntas.";
-    cuerpo += `<p class="texto-respuesta">${motivo}</p>`;
-  } else if (d.respuesta) {
-    cuerpo += `<p class="texto-respuesta">${esc(d.respuesta)}</p>`;
+    const motivo = d.motivos.some((m) => m.startsWith("Pide cifras"))
+      ? "Ninguna de las series del archivo cubre ese país y esos años."
+      : "No hay documentos en el archivo que traten lo que preguntas.";
+    return `<div class="texto"><p>${esc(d.respuesta)}</p><p class="nota">${motivo}</p></div>`;
   }
-  if (d.modo === "pendiente_llm" || d.modo === "cifras_sin_llm") {
-    cuerpo += `<p class="aviso-llm"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v4.5M10 13.5v.01"/></svg>
-      <span>${d.modo === "cifras_sin_llm" ? "Resumen automático de las cifras. " : ""}La redacción con IA todavía no está conectada: abajo tienes las evidencias con las que respondería.</span></p>`;
+  if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, n)}</div>`;
+  if (d.modo === "cifras_sin_llm") {
+    return `<div class="texto">${enriquecer(d.respuesta, n)}
+      <p class="nota">Resumen automático de las cifras. La explicación redactada aparecerá cuando se conecte la IA.</p></div>`;
   }
-  if (d.cifras) cuerpo += pintarCifras(d.cifras);
-  if (d.documentos?.length && d.modo !== "abstencion") cuerpo += pintarFuentes(d.documentos);
-  cuerpo += pintarTraza(d);
-
-  return `<div class="respuesta">
-    <div class="respuesta-cabeza">${etiquetas.join("")}<span class="tiempo">${fmt(d.milisegundos / 1000, 2)} s</span></div>
-    <div class="respuesta-cuerpo">${cuerpo}</div></div>`;
+  return `<div class="texto"><p class="nota">La explicación redactada aparecerá cuando se conecte la IA. Mientras tanto, estas son las ${n} fuentes del archivo con las que respondería.</p></div>`;
 }
 
-const pct = (v) => `${fmt(v)}\u00a0%`;
-function textoVariacion(c, t) {
+function textoVariacion(t) {
   const v = t.variacion;
-  if ("variacion_pp" in v) return `${v.variacion_pp >= 0 ? "+" : ""}${fmt(v.variacion_pp)} puntos desde ${t.inicio.periodo}`;
-  if ("variacion_pct" in v) return `${v.variacion_pct >= 0 ? "+" : ""}${pct(v.variacion_pct)} desde ${t.inicio.periodo}`;
-  if ("acumulado_pct" in v) return `Acumulado ${pct(v.acumulado_pct)} · media ${pct(v.media)}`;
+  if ("variacion_pp" in v) return `${signo(v.variacion_pp)}${fmt(v.variacion_pp)} puntos desde ${t.inicio.periodo}`;
+  if ("variacion_pct" in v) return `${signo(v.variacion_pct)}${pct(v.variacion_pct)} desde ${t.inicio.periodo}`;
+  if ("acumulado_pct" in v) return `Acumulado ${signo(v.acumulado_pct)}${pct(v.acumulado_pct)}`;
   if ("media" in v) return `Media ${pct(v.media)}`;
   return "";
 }
 
 function pintarCifras(c) {
-  const territorios = c.territorios.filter((t) => t.serie.length);
-  const claves = territorios.map((t) => `
+  const ts = c.territorios.filter((t) => t.serie.length);
+  if (!ts.length) return "";
+  const enPct = c.unidad.startsWith("%");
+  const claves = ts.map((t) => `
     <div class="clave">
-      <p class="clave-territorio">${esc(t.nombre)} · ${esc(t.fin.periodo)}</p>
-      <p class="clave-valor">${c.unidad.startsWith("%") ? pct(t.fin.valor) : fmt(t.fin.valor)}</p>
-      <p class="clave-detalle">${esc(textoVariacion(c, t))}</p>
-      <p class="clave-detalle">Máximo ${fmt(t.maximo.valor)} (${esc(t.maximo.periodo)}) · mínimo ${fmt(t.minimo.valor)} (${esc(t.minimo.periodo)})</p>
+      <p class="clave-nombre">${esc(t.nombre)} · ${esc(t.fin.periodo)}</p>
+      <p class="clave-valor">${enPct ? pct(t.fin.valor) : fmt(t.fin.valor)}</p>
+      <p class="clave-detalle">${esc(textoVariacion(t))}</p>
+      <p class="clave-detalle">Máx. ${fmt(t.maximo.valor)} (${esc(t.maximo.periodo)}) · mín. ${fmt(t.minimo.valor)} (${esc(t.minimo.periodo)})</p>
     </div>`).join("");
+  const periodos = [...new Set(ts.flatMap((t) => t.serie.map((o) => o.periodo)))].sort();
+  const tabla = `<table><thead><tr><th>Periodo</th>${ts.map((t) => `<th>${esc(t.nombre)}</th>`).join("")}</tr></thead><tbody>
+    ${periodos.map((p) => `<tr><td>${p}</td>${ts.map((t) => `<td>${fmt(t.serie.find((o) => o.periodo === p)?.valor)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table>`;
   const notas = [...c.comparaciones, ...c.notas];
-  return `<section class="bloque">
-    <h3>Cifras</h3>
-    <div class="serie-cabeza">
-      <p class="serie-nombre">${esc(c.nombre)}</p>
-      <p class="serie-unidad">${esc(c.unidad)}${c.anio_base ? `, año base ${esc(c.anio_base)}` : ""}</p>
-    </div>
-    <svg class="grafico" data-cifras='${esc(JSON.stringify({ medida: c.medida, territorios }))}' viewBox="0 0 640 230" role="img"
-      aria-label="${esc(`${c.nombre} (${c.unidad}) para ${territorios.map((t) => t.nombre).join(", ")}`)}"></svg>
-    ${territorios.length > 1 ? `<ul class="leyenda">${territorios.map((t, i) => `<li><i style="background:${COLORES[i % 4]}"></i>${esc(t.nombre)}</li>`).join("")}</ul>` : ""}
-    <div class="claves" style="--columnas:${territorios.length === 4 ? 2 : Math.min(territorios.length, 3)}">${claves}</div>
-    <div class="pie-serie">Fuente: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.fuente)}</a>, descargado el ${esc(c.fecha_descarga)} · <code>${esc(c.indicador_id)}</code>
-      ${notas.length ? `<ul>${notas.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>
+  return `<section class="tarjeta">
+    <div class="tarjeta-cabeza"><p class="tarjeta-titulo">${esc(c.nombre)}</p>
+      <p class="tarjeta-unidad">${esc(c.unidad)}${c.anio_base ? ` · base ${esc(c.anio_base)}` : ""}</p></div>
+    <div class="tarjeta-grafico"><svg class="grafico" viewBox="0 0 640 220" role="img"
+      data-cifras='${esc(JSON.stringify({ medida: c.medida, territorios: ts }))}'
+      aria-label="${esc(`${c.nombre}, ${c.unidad}: ${ts.map((t) => t.nombre).join(", ")}`)}"></svg></div>
+    ${ts.length > 1 ? `<ul class="leyenda">${ts.map((t, i) => `<li><i style="background:${COLORES[i % 4]}"></i>${esc(t.nombre)}</li>`).join("")}</ul>` : ""}
+    <div class="claves" style="--columnas:${ts.length === 4 ? 2 : Math.min(ts.length, 3)}">${claves}</div>
+    <div class="tarjeta-pie"><span>Fuente: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.fuente)}</a>, descargado el ${esc(c.fecha_descarga)}</span>
+      <span>${esc(c.indicador_id)}</span>${notas.length ? `<ul>${notas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+    <details><summary>Ver los datos</summary><div class="tabla">${tabla}</div></details>
   </section>`;
 }
 
-function pintarFuentes(docs) {
-  const items = docs.map((f, i) => {
+function pintarAcciones(d) {
+  const docs = d.modo === "abstencion" ? [] : d.documentos || [];
+  const periodo = (d.periodo || []).map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(", ");
+  const meta = [TIPOS[d.tipo], periodo, `${fmt(d.milisegundos / 1000, 2)} s`].filter(Boolean).join(" · ");
+  const abiertas = d.modo === "pendiente_llm";   // sin redacción, las fuentes son la respuesta
+  const fuentes = docs.map((f, i) => {
     let lugar = f.seccion || "";
     if (f.pagina_inicio) lugar = `${lugar} ${f.pagina_inicio === f.pagina_fin ? `p. ${f.pagina_inicio}` : `pp. ${f.pagina_inicio}–${f.pagina_fin}`}`.trim();
-    const meta = [TIPOS_DOC[f.tipo] || f.tipo, f.idioma === "en" ? "en inglés" : null, f.fecha].filter(Boolean).join(", ");
-    return `<li class="fuente">
-      <div class="fuente-fila">
-        <span class="fuente-num">${i + 1}</span>
-        <div><p class="fuente-titulo">${esc(f.titulo)}</p><p class="fuente-lugar">${esc([lugar, meta].filter(Boolean).join(" · "))}</p></div>
-        <div class="relevancia" title="Similitud ${fmt(f.puntuacion)}"><span style="width:${Math.max(0, Math.min(1, f.puntuacion)) * 100}%"></span></div>
-      </div>
-      <details><summary>Leer el fragmento</summary><blockquote>${esc(f.texto)}</blockquote>
-        <a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir el documento original</a></details>
-    </li>`;
+    const datosDoc = [TIPOS_DOC[f.tipo] || f.tipo, f.idioma === "en" ? "en inglés" : null, f.fecha].filter(Boolean).join(", ");
+    return `<li class="fuente" data-fuente="${i + 1}"><span class="fuente-num">${i + 1}</span><div>
+      <p class="fuente-titulo"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></p>
+      <p class="fuente-lugar">${esc([lugar, datosDoc].filter(Boolean).join(" · "))}</p>
+      <p class="fuente-texto" hidden>«${esc(f.texto)}»</p>
+      <button type="button" class="leer" data-leer>Leer el fragmento</button></div></li>`;
   }).join("");
-  return `<section class="bloque"><h3>Fuentes consultadas</h3><ol class="fuentes">${items}</ol></section>`;
+  return `
+    <div class="acciones">
+      ${docs.length ? `<button type="button" class="chip" data-panel="fuentes" aria-expanded="${abiertas}">
+        <span class="pila">${docs.slice(0, 3).map((_, i) => `<b>${i + 1}</b>`).join("")}</span>${docs.length} fuentes</button>` : ""}
+      <button type="button" class="chip" data-panel="traza" aria-expanded="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg>Cómo se preparó</button>
+      <button type="button" class="chip" data-copiar aria-label="Copiar la respuesta">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>Copiar</button>
+      <span class="meta">${esc(meta)}</span>
+    </div>
+    ${docs.length ? `<div class="panel" data-contenido="fuentes" ${abiertas ? "" : "hidden"}><ol class="fuentes">${fuentes}</ol></div>` : ""}
+    <div class="panel" data-contenido="traza" hidden><div class="traza">
+      <h4>Decisiones del sistema</h4><ol>${d.motivos.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>
+      ${d.cifras ? `<h4>Consulta a la base de datos</h4><pre>${esc(d.cifras.sql)}</pre>` : ""}
+      ${d.cifras_texto ? `<h4>Cifras que recibe el modelo</h4><pre>${esc(d.cifras_texto)}</pre>` : ""}
+    </div></div>`;
 }
 
-function pintarTraza(d) {
-  return `<details class="traza"><summary>Cómo se ha preparado esta respuesta</summary>
-    <ol>${d.motivos.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>
-    ${d.cifras ? `<pre>${esc(d.cifras.sql)}</pre>` : ""}
-    ${d.cifras_texto ? `<pre>${esc(d.cifras_texto)}</pre>` : ""}
-  </details>`;
-}
-
-// ── gráfico de líneas en SVG ───────────────────────────────────────────────
-// Paso de la escala en 1, 2, 2,5 o 5 por potencia de diez, para que las marcas sean números redondos.
+// ── gráfico SVG ────────────────────────────────────────────────────────────
 function pasoRedondo(bruto) {
   const potencia = 10 ** Math.floor(Math.log10(bruto));
   const f = bruto / potencia;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * potencia;
 }
-function activarGraficos(raiz) {
-  raiz.querySelectorAll("svg.grafico").forEach((svg) => dibujarGrafico(svg, JSON.parse(svg.dataset.cifras)));
-}
 
-function dibujarGrafico(svg, { medida, territorios }) {
-  const W = 640, H = 230, m = { l: 48, r: 14, t: 12, b: 28 };
+function dibujarGrafico(svg) {
+  const { medida, territorios } = JSON.parse(svg.dataset.cifras);
+  // el ancho del dibujo sigue al real, para que el texto mida siempre lo mismo
+  const W = Math.max(300, Math.round(svg.clientWidth || 640)), H = Math.round(Math.min(220, W * 0.5)), m = { l: 44, r: 10, t: 10, b: 26 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const periodos = [...new Set(territorios.flatMap((t) => t.serie.map((o) => o.periodo)))].sort();
   const valores = territorios.flatMap((t) => t.serie.map((o) => o.valor));
   let min = Math.min(...valores), max = Math.max(...valores);
@@ -269,70 +281,92 @@ function dibujarGrafico(svg, { medida, territorios }) {
   const paso = pasoRedondo((max - min) / 4);
   min = Math.floor(min / paso) * paso;
   max = Math.ceil(max / paso) * paso;
-  const decimales = paso >= 1 ? 0 : paso >= 0.1 ? 1 : 2;
+  const dec = paso >= 1 ? 0 : paso >= 0.1 ? 1 : 2;
   const x = (p) => m.l + (periodos.length === 1 ? (W - m.l - m.r) / 2 : (periodos.indexOf(p) / (periodos.length - 1)) * (W - m.l - m.r));
   const y = (v) => m.t + (1 - (v - min) / (max - min)) * (H - m.t - m.b);
 
   let s = "";
   for (let v = min; v <= max + paso / 2; v += paso) {
-    s += `<line class="rejilla" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`;
-    s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v, decimales)}</text>`;
+    s += `<line class="rejilla" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v, dec)}</text>`;
   }
   if (min < 0 && max > 0) s += `<line class="cero" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  const cadaX = Math.max(1, Math.ceil(periodos.length / 8));
-  periodos.forEach((p, i) => {
-    if (i % cadaX === 0 || i === periodos.length - 1) s += `<text x="${x(p)}" y="${H - 8}" text-anchor="middle">${p}</text>`;
-  });
+  const cada = Math.max(1, Math.ceil(periodos.length / Math.max(3, Math.floor(W / 80))));
+  periodos.forEach((p, i) => { if (i % cada === 0 || i === periodos.length - 1) s += `<text x="${x(p)}" y="${H - 6}" text-anchor="middle">${p}</text>`; });
   territorios.forEach((t, i) => {
     const color = COLORES[i % 4];
-    const puntos = t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ");
-    s += `<polyline class="linea" points="${puntos}" stroke="${color}"/>`;
-    const pocos = t.serie.length <= 40;
+    s += `<polyline class="linea" stroke="${color}" points="${t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ")}"/>`;
     t.serie.forEach((o) => {
-      const destacado = o.periodo === t.maximo.periodo || o.periodo === t.minimo.periodo || o.periodo === t.fin.periodo;
-      if (pocos || destacado) {
-        s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${destacado ? 4.5 : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
-      }
+      const clave = [t.maximo.periodo, t.minimo.periodo, t.fin.periodo].includes(o.periodo);
+      if (t.serie.length <= 40 || clave) s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${clave ? 4.5 : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
     });
   });
   svg.innerHTML = s;
 }
 
 // ── interacción ────────────────────────────────────────────────────────────
-redactor.addEventListener("submit", (e) => {
+function ajustarAltura() { campo.style.height = "auto"; campo.style.height = `${Math.min(campo.scrollHeight, 192)}px`; }
+campo.addEventListener("input", ajustarAltura);
+campo.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#redactor").requestSubmit(); }
+});
+$("#redactor").addEventListener("submit", (e) => {
   e.preventDefault();
   const texto = campo.value;
   campo.value = "";
   ajustarAltura();
   preguntar(texto);
 });
-campo.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); redactor.requestSubmit(); }
-});
-function ajustarAltura() { campo.style.height = "auto"; campo.style.height = `${campo.scrollHeight}px`; }
-campo.addEventListener("input", ajustarAltura);
 
-document.addEventListener("click", (e) => {
-  const boton = e.target.closest("[data-pregunta], .sugerencia");
-  if (boton) preguntar(boton.dataset.pregunta || boton.textContent);
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-pregunta], [data-abrir], [data-borrar], [data-panel], [data-cita], [data-leer], [data-copiar]");
+  if (!el) return;
+  if (el.dataset.pregunta) return preguntar(el.dataset.pregunta);
+  if (el.dataset.abrir) { e.preventDefault(); return abrir(el.dataset.abrir); }
+  if (el.dataset.borrar) return borrar(el.dataset.borrar);
+
+  const cuerpo = el.closest(".ia-cuerpo");
+  if (el.dataset.panel) {
+    const panel = $(`[data-contenido="${el.dataset.panel}"]`, cuerpo);
+    const abrirlo = panel.hidden;
+    panel.hidden = !abrirlo;
+    el.setAttribute("aria-expanded", String(abrirlo));
+  } else if (el.dataset.cita) {
+    const panel = $('[data-contenido="fuentes"]', cuerpo);
+    panel.hidden = false;
+    $('[data-panel="fuentes"]', cuerpo)?.setAttribute("aria-expanded", "true");
+    const fuente = $(`[data-fuente="${el.dataset.cita}"]`, panel);
+    fuente.classList.add("resaltada");
+    fuente.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setTimeout(() => fuente.classList.remove("resaltada"), 1600);
+  } else if (el.hasAttribute("data-leer")) {
+    const texto = el.previousElementSibling;
+    texto.hidden = !texto.hidden;
+    el.textContent = texto.hidden ? "Leer el fragmento" : "Ocultar el fragmento";
+  } else if (el.hasAttribute("data-copiar")) {
+    const textoPlano = [$(".texto", cuerpo)?.innerText,
+      ...[...cuerpo.querySelectorAll(".fuente")].map((f) => `[${f.dataset.fuente}] ${$(".fuente-titulo", f).innerText} — ${$("a", f).href}`)]
+      .filter(Boolean).join("\n");
+    try { await navigator.clipboard.writeText(textoPlano); el.lastChild.textContent = "Copiado"; }
+    catch { el.lastChild.textContent = "No se pudo copiar"; }
+    setTimeout(() => (el.lastChild.textContent = "Copiar"), 1500);
+  }
 });
 
-$("#nueva").addEventListener("click", () => {
-  hilo.querySelectorAll(".mensaje").forEach((m) => m.remove());
-  portada.hidden = false;
-  app.classList.remove("conversando");
-  enfocarRegla(null);
-  cerrarMenu();
-  campo.focus();
-});
+$("#nueva").addEventListener("click", nueva);
+$("#nueva-barra").addEventListener("click", nueva);
 
-const menu = $("#menu");
-const lateral = $("#lateral");
-function cerrarMenu() { lateral.classList.remove("abierta"); menu.setAttribute("aria-expanded", "false"); }
-menu.addEventListener("click", () => {
-  const abierta = lateral.classList.toggle("abierta");
-  menu.setAttribute("aria-expanded", String(abierta));
+// panel lateral: plegable en escritorio, desplegable encima en móvil
+const movil = matchMedia("(max-width: 820px)");
+function cerrarMenu() { app.classList.remove("menu-abierto"); $("#velo").hidden = true; }
+$("#plegar").addEventListener("click", () => { app.classList.add("plegada"); escribir(CLAVE_PLEGADA, true); });
+$("#desplegar").addEventListener("click", () => {
+  if (movil.matches) { app.classList.add("menu-abierto"); $("#velo").hidden = false; }
+  else { app.classList.remove("plegada"); escribir(CLAVE_PLEGADA, false); }
 });
+$("#velo").addEventListener("click", cerrarMenu);
+if (leer(CLAVE_PLEGADA, false)) app.classList.add("plegada");
 
+dibujarRosetas();
+pintarHistorial();
 cargarEstado();
 campo.focus();

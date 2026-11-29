@@ -5,72 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>La memoria económica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <div class="app">
-    <aside class="lateral" id="lateral" aria-label="Navegación">
-      <div class="marca">
-        <svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true" id="roseta"></svg>
-        <div>
-          <p class="marca-nombre">La memoria económica</p>
-          <p class="marca-sub">Historia económica, 1900 – hoy</p>
-        </div>
+  <div class="app" id="app">
+    <aside class="lateral" id="lateral" aria-label="Conversaciones">
+      <div class="lateral-cabeza">
+        <div class="marca"><svg class="roseta" viewBox="-50 -50 100 100" aria-hidden="true"></svg><span>La memoria económica</span></div>
+        <button class="icono" id="plegar" type="button" aria-label="Ocultar el panel lateral">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></svg>
+        </button>
       </div>
-
-      <button class="boton-nueva" id="nueva" type="button">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+      <button class="nueva" id="nueva" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
         Nueva conversación
       </button>
-
-      <nav class="epocas" aria-labelledby="t-epocas">
-        <h2 id="t-epocas">Empezar por una época</h2>
-        <ul id="lista-epocas"></ul>
-      </nav>
-
-      <section class="corpus" aria-labelledby="t-corpus">
-        <h2 id="t-corpus">Lo que hay en el archivo</h2>
-        <dl id="cifras-corpus">
-          <div><dt>Documentos</dt><dd>—</dd></div>
-          <div><dt>Fragmentos</dt><dd>—</dd></div>
-          <div><dt>Indicadores</dt><dd>—</dd></div>
-          <div><dt>Cifras</dt><dd>—</dd></div>
-        </dl>
-        <p class="estado-llm" id="estado-llm"><span class="punto"></span>Redacción con IA sin conectar</p>
-      </section>
+      <h2 class="lateral-titulo" id="t-recientes">Recientes</h2>
+      <ul class="historial" id="historial" aria-labelledby="t-recientes"></ul>
+      <p class="historial-vacio" id="historial-vacio">Tus conversaciones aparecerán aquí.</p>
+      <div class="lateral-pie" id="estado">
+        <span class="punto"></span><span id="estado-texto">Comprobando el archivo…</span>
+      </div>
     </aside>
+    <div class="velo" id="velo" hidden></div>
 
     <main class="principal">
       <header class="barra">
-        <button class="boton-menu" id="menu" type="button" aria-controls="lateral" aria-expanded="false" aria-label="Abrir el menú">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        <button class="icono" id="desplegar" type="button" aria-label="Mostrar el panel lateral">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></svg>
         </button>
-        <div class="regla" id="regla" aria-hidden="true"></div>
+        <p class="barra-titulo" id="barra-titulo"></p>
+        <button class="icono" id="nueva-barra" type="button" aria-label="Nueva conversación">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
+        </button>
       </header>
 
-      <div class="hilo" id="hilo" aria-live="polite">
-        <section class="portada" id="portada">
-          <h1>Pregunta a cien años de economía.</h1>
-          <p class="portada-texto">Cada respuesta sale de documentos y series que puedes revisar: informes de bancos centrales, artículos académicos, discursos y datos del Banco Mundial, Eurostat, la Reserva Federal y Maddison. Si no hay pruebas, te lo dirá.</p>
-          <div class="linea-tiempo" id="linea-tiempo" role="list" aria-label="Épocas cubiertas"></div>
-          <div class="sugerencias" id="sugerencias">
-            <button type="button" class="sugerencia">¿Cómo evolucionó el desempleo en España entre 2008 y 2015?</button>
-            <button type="button" class="sugerencia">¿Por qué Nixon suspendió la convertibilidad del dólar en oro?</button>
-            <button type="button" class="sugerencia">¿Cuánto creció la economía mundial entre 2019 y 2023 frente a Europa y Asia?</button>
-            <button type="button" class="sugerencia">¿Cuál fue la tasa de paro en España en 1933?</button>
-          </div>
+      <div class="zona" id="zona">
+        <section class="bienvenida" id="bienvenida">
+          <svg class="roseta grande" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+          <h1>¿Qué quieres saber de la historia económica?</h1>
         </section>
+        <div class="hilo" id="hilo" aria-live="polite"></div>
       </div>
 
-      <form class="redactor" id="redactor" autocomplete="off">
-        <label for="pregunta" class="oculto">Tu pregunta</label>
-        <textarea id="pregunta" rows="1" maxlength="600" placeholder="Escribe tu pregunta…" required></textarea>
-        <button type="submit" id="enviar" aria-label="Enviar la pregunta">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
-        </button>
-        <p class="redactor-nota">Responde solo con el archivo incorporado, sin buscar en internet.<span class="atajos"> Intro para enviar, Mayús + Intro para saltar de línea.</span></p>
-      </form>
+      <div class="dique" id="dique">
+        <form class="redactor" id="redactor" autocomplete="off">
+          <label for="pregunta" class="oculto">Tu pregunta</label>
+          <textarea id="pregunta" rows="1" maxlength="600" placeholder="Pregunta lo que quieras" required></textarea>
+          <div class="redactor-pie">
+            <span class="redactor-ayuda">Documentos y series de 1900 a hoy</span>
+            <button type="submit" id="enviar" aria-label="Enviar">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="sugerencias" id="sugerencias">
+          <button type="button" data-pregunta="¿Cómo evolucionó el desempleo en España entre 2008 y 2015?">Paro en España, 2008–2015</button>
+          <button type="button" data-pregunta="¿Por qué Nixon suspendió la convertibilidad del dólar en oro?">Por qué terminó Bretton Woods</button>
+          <button type="button" data-pregunta="¿Qué relación existió entre las crisis del petróleo y la inflación de los años setenta?">Petróleo e inflación en los setenta</button>
+          <button type="button" data-pregunta="¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?">PIB de España en la pandemia</button>
+        </div>
+        <p class="aviso" id="aviso">Responde solo con el archivo del proyecto. Comprueba las fuentes de cada respuesta.</p>
+      </div>
     </main>
   </div>
   <script src="app.js"></script>
