@@ -132,7 +132,7 @@ dl.params dd { margin: 0; font-family: var(--mono); font-size: 13px; }
     <li class="fase"><span class="n">2</span><span>Elegir el LLM<span class="det">Candidatos baratos: GPT-6 Luna o Claude Haiku 5.5; se compararán</span></span><span class="estado e-pend">Aplazado</span></li>
     <li class="fase"><span class="n">3</span><span>Corpus de documentos<span class="det">69 artículos de Wikipedia y 36 textos institucionales, académicos y primarios</span></span><span class="estado e-hecho">Hecho</span></li>
     <li class="fase"><span class="n">4</span><span>Series numéricas<span class="det">Banco Mundial, FRED, Eurostat y Maddison normalizados en economia.db</span></span><span class="estado e-hecho">Hecho</span></li>
-    <li class="fase actual"><span class="n">5</span><span>Ingesta e indexación<span class="det">Chunking, índice FAISS y explorador hechos; faltan fichas de series y Chroma</span></span><span class="estado e-curso">En curso</span></li>
+    <li class="fase actual"><span class="n">5</span><span>Ingesta e indexación<span class="det">Chunking, índice FAISS y recuperación con diversidad y umbral hechos; faltan fichas de series y Chroma</span></span><span class="estado e-curso">En curso</span></li>
     <li class="fase"><span class="n">6</span><span>Orquestador<span class="det">Decidir si la pregunta es de texto, de números o mixta</span></span><span class="estado e-pend">Pendiente</span></li>
     <li class="fase"><span class="n">7</span><span>Cálculos deterministas<span class="det">Variaciones, comparaciones y agregados en Python</span></span><span class="estado e-pend">Pendiente</span></li>
     <li class="fase"><span class="n">8</span><span>Generación con citas y abstención</span><span class="estado e-pend">Pendiente</span></li>
@@ -255,7 +255,7 @@ dl.params dd { margin: 0; font-family: var(--mono); font-size: 13px; }
       </g>
     </svg>
     </div>
-    <figcaption><b>Consulta.</b> Las dos rutas de recuperación ya funcionan (se pueden probar con <span class="mono">streamlit run app/explorador.py</span>). Falta lo que decide la ruta, lo que calcula y lo que redacta. Los números nunca pasan por el índice vectorial ni los calcula el LLM.</figcaption>
+    <figcaption><b>Consulta.</b> Las dos rutas de recuperación ya funcionan: la de texto con un máximo de 2 fragmentos por documento y un umbral de evidencia de 0,50 calibrado con 52 preguntas. Falta lo que decide la ruta, lo que calcula y lo que redacta. Los números nunca pasan por el índice vectorial ni los calcula el LLM.</figcaption>
   </figure>
 </section>
 

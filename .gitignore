@@ -232,3 +232,7 @@ data/processed/indice/
 *.faiss
 # Exportación regenerable con scripts/normalizar_series.py --csv (44 MB)
 data/processed/observaciones.csv
+
+# Herramientas internas de depuración (no se entregan)
+herramientas/
+.streamlit/

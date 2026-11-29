@@ -21,15 +21,14 @@ src/memoria_economica/  Código del sistema
 tests/               Pruebas automáticas
 ```
 
-## Probar lo que hay
+## Puesta en marcha
 
 ```bash
 pip install -r requirements.txt
 python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~1 min)
-streamlit run app/explorador.py    # abre http://localhost:8501
+python -m pytest tests             # pruebas automáticas
+python eval/calibrar_umbral.py     # calibración del umbral de evidencia
 ```
-
-El explorador muestra las dos rutas de recuperación, todavía sin LLM: búsqueda semántica en los documentos (FAISS) y consulta exacta de series (SQLite), cada resultado con su fuente.
 
 ## Reconstruir el corpus
 

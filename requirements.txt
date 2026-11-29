@@ -4,5 +4,3 @@ openpyxl
 pypdf
 sentence-transformers
 beautifulsoup4
-streamlit
-pandas
