@@ -1,0 +1,30 @@
+{
+  "_descripcion": "Preguntas cuantitativas con los indicadores que se consideran correctos (cualquiera de la lista vale). Sirve para medir si las fichas llevan a la serie adecuada.",
+  "preguntas": [
+    {"pregunta": "¿Cómo evolucionó el paro en España entre 2008 y 2015?", "correctos": ["eurostat:une_rt_a:PC_ACT", "wb:SL.UEM.TOTL.ZS"]},
+    {"pregunta": "¿Cuántos desempleados había en Grecia en 2013?", "correctos": ["eurostat:une_rt_a:THS_PER"]},
+    {"pregunta": "¿Qué tasa de desempleo tuvo Estados Unidos en 2009?", "correctos": ["fred:UNRATE", "wb:SL.UEM.TOTL.ZS"]},
+    {"pregunta": "¿Cuánto paro hubo en Estados Unidos durante la Gran Depresión?", "correctos": ["fred:M0892AUSM156SNBR"]},
+    {"pregunta": "¿Cómo evolucionó el PIB real de España durante la pandemia?", "correctos": ["eurostat:nama_10_gdp:CLV_PCH_PRE", "eurostat:nama_10_gdp:CLV20_MEUR", "eurostat:nama_10_gdp:CLV_I20", "wb:NY.GDP.MKTP.KD", "wb:NY.GDP.MKTP.KD.ZG", "eurostat:namq_10_gdp:CLV_PCH_PRE", "eurostat:namq_10_gdp:CLV20_MEUR", "eurostat:namq_10_gdp:CLV_I20", "eurostat:namq_10_gdp:CLV_PCH_SM"]},
+    {"pregunta": "¿Cuánto creció la economía mundial entre 2019 y 2023?", "correctos": ["wb:NY.GDP.MKTP.KD.ZG", "wb:NY.GDP.MKTP.KD"]},
+    {"pregunta": "¿Cuánto cayó el PIB español en el segundo trimestre de 2020?", "correctos": ["eurostat:namq_10_gdp:CLV_PCH_PRE", "eurostat:namq_10_gdp:CLV_PCH_SM", "eurostat:namq_10_gdp:CLV20_MEUR", "eurostat:namq_10_gdp:CLV_I20"]},
+    {"pregunta": "¿Cómo evolucionó el PIB real por habitante de España frente a la zona euro entre 2000 y 2023?", "correctos": ["eurostat:nama_10_pc:CLV20_EUR_HAB", "eurostat:nama_10_pc:CLV_I20_HAB", "wb:NY.GDP.PCAP.KD"]},
+    {"pregunta": "¿Cuál era la renta por habitante de Argentina en 1913?", "correctos": ["maddison:gdppc"]},
+    {"pregunta": "¿Qué nivel de vida tenía España en 1950 comparado con Francia?", "correctos": ["maddison:gdppc"]},
+    {"pregunta": "¿Qué inflación tuvo España en los años setenta?", "correctos": ["wb:FP.CPI.TOTL.ZG"]},
+    {"pregunta": "¿Cuál fue la inflación en la zona euro en 2022?", "correctos": ["eurostat:prc_hicp_aind:RCH_A_AVG", "wb:FP.CPI.TOTL.ZG"]},
+    {"pregunta": "¿Cómo subieron los precios al consumo en Estados Unidos en 1980?", "correctos": ["fred:CPIAUCNS", "wb:FP.CPI.TOTL.ZG"]},
+    {"pregunta": "¿Cuánto subió el precio del petróleo en 1973?", "correctos": ["fred:WTISPLC"]},
+    {"pregunta": "¿A cuánto llegó el barril de crudo en 2008?", "correctos": ["fred:WTISPLC"]},
+    {"pregunta": "¿Hasta dónde subió la Reserva Federal los tipos de interés con Volcker?", "correctos": ["fred:FEDFUNDS"]},
+    {"pregunta": "¿Cuál era la deuda pública de Grecia en 2012?", "correctos": ["eurostat:gov_10dd_edpt1:PC_GDP", "wb:GC.DOD.TOTL.GD.ZS"]},
+    {"pregunta": "¿Cuánta deuda federal tenía Estados Unidos sobre el PIB tras la crisis de 2008?", "correctos": ["fred:GFDEGDQ188S"]},
+    {"pregunta": "¿Cuánto aumentó el comercio internacional de China con la globalización?", "correctos": ["wb:NE.TRD.GNFS.ZS"]},
+    {"pregunta": "¿Cuántos habitantes tenía España en 1960?", "correctos": ["wb:SP.POP.TOTL", "maddison:pop"]},
+    {"pregunta": "¿Cuál era el PIB de Alemania en dólares en 1990?", "correctos": ["wb:NY.GDP.MKTP.CD", "wb:NY.GDP.MKTP.KD"]},
+    {"pregunta": "¿Cuánto creció la economía de Estados Unidos en 1933?", "correctos": ["fred:A191RL1A225NBEA", "fred:GDPCA"]},
+    {"pregunta": "¿Cuál es el PIB per cápita de Irlanda en paridad de poder de compra?", "correctos": ["eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB"]},
+    {"pregunta": "What was the unemployment rate in Spain in 2013?", "correctos": ["eurostat:une_rt_a:PC_ACT", "wb:SL.UEM.TOTL.ZS"]},
+    {"pregunta": "How much did oil prices rise in 1979?", "correctos": ["fred:WTISPLC"]}
+  ]
+}

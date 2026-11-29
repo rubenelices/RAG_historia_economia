@@ -1,0 +1,26 @@
+pregunta,acierto_1,acierto_3,top1,puntuacion_top1,top2,top3,correctos
+¿Cómo evolucionó el paro en España entre 2008 y 2015?,True,True,eurostat:une_rt_a:PC_ACT,0.693,eurostat:une_rt_a:THS_PER,wb:SL.UEM.TOTL.ZS,eurostat:une_rt_a:PC_ACT | wb:SL.UEM.TOTL.ZS
+¿Cuántos desempleados había en Grecia en 2013?,False,True,eurostat:une_rt_a:PC_ACT,0.662,eurostat:une_rt_a:THS_PER,wb:SL.UEM.TOTL.ZS,eurostat:une_rt_a:THS_PER
+¿Qué tasa de desempleo tuvo Estados Unidos en 2009?,True,True,fred:UNRATE,0.808,fred:M0892AUSM156SNBR,wb:SL.UEM.TOTL.ZS,fred:UNRATE | wb:SL.UEM.TOTL.ZS
+¿Cuánto paro hubo en Estados Unidos durante la Gran Depresión?,True,True,fred:M0892AUSM156SNBR,0.813,fred:UNRATE,eurostat:une_rt_a:THS_PER,fred:M0892AUSM156SNBR
+¿Cómo evolucionó el PIB real de España durante la pandemia?,True,True,eurostat:nama_10_gdp:CLV_PCH_PRE,0.654,eurostat:nama_10_pc:CLV_PCH_PRE_HAB,eurostat:namq_10_gdp:CLV_PCH_PRE,eurostat:nama_10_gdp:CLV_PCH_PRE | eurostat:nama_10_gdp:CLV20_MEUR | eurostat:nama_10_gdp:CLV_I20 | wb:NY.GDP.MKTP.KD | wb:NY.GDP.MKTP.KD.ZG | eurostat:namq_10_gdp:CLV_PCH_PRE | eurostat:namq_10_gdp:CLV20_MEUR | eurostat:namq_10_gdp:CLV_I20 | eurostat:namq_10_gdp:CLV_PCH_SM
+¿Cuánto creció la economía mundial entre 2019 y 2023?,True,True,wb:NY.GDP.MKTP.KD.ZG,0.728,eurostat:namq_10_gdp:CLV_PCH_SM,eurostat:nama_10_pc:CLV_PCH_PRE_HAB,wb:NY.GDP.MKTP.KD.ZG | wb:NY.GDP.MKTP.KD
+¿Cuánto cayó el PIB español en el segundo trimestre de 2020?,True,True,eurostat:namq_10_gdp:CLV_I20,0.63,eurostat:namq_10_gdp:CLV_PCH_PRE,eurostat:nama_10_pc:CLV_I20_HAB,eurostat:namq_10_gdp:CLV_PCH_PRE | eurostat:namq_10_gdp:CLV_PCH_SM | eurostat:namq_10_gdp:CLV20_MEUR | eurostat:namq_10_gdp:CLV_I20
+¿Cómo evolucionó el PIB real por habitante de España frente a la zona euro entre 2000 y 2023?,False,True,eurostat:nama_10_pc:CLV_PCH_PRE_HAB,0.813,eurostat:nama_10_pc:CLV_I20_HAB,eurostat:namq_10_gdp:CLV_PCH_SM,eurostat:nama_10_pc:CLV20_EUR_HAB | eurostat:nama_10_pc:CLV_I20_HAB | wb:NY.GDP.PCAP.KD
+¿Cuál era la renta por habitante de Argentina en 1913?,True,True,maddison:gdppc,0.527,wb:NY.GDP.PCAP.KD,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB,maddison:gdppc
+¿Qué nivel de vida tenía España en 1950 comparado con Francia?,False,False,eurostat:nama_10_pc:CLV_I20_HAB,0.554,eurostat:nama_10_pc:CLV20_EUR_HAB,eurostat:namq_10_gdp:CLV_I20,maddison:gdppc
+¿Qué inflación tuvo España en los años setenta?,False,False,eurostat:prc_hicp_aind:RCH_A_AVG,0.617,eurostat:namq_10_gdp:CLV_I20,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB,wb:FP.CPI.TOTL.ZG
+¿Cuál fue la inflación en la zona euro en 2022?,True,True,eurostat:prc_hicp_aind:RCH_A_AVG,0.707,wb:FP.CPI.TOTL.ZG,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB,eurostat:prc_hicp_aind:RCH_A_AVG | wb:FP.CPI.TOTL.ZG
+¿Cómo subieron los precios al consumo en Estados Unidos en 1980?,True,True,fred:CPIAUCNS,0.606,maddison:gdppc,fred:A191RL1A225NBEA,fred:CPIAUCNS | wb:FP.CPI.TOTL.ZG
+¿Cuánto subió el precio del petróleo en 1973?,True,True,fred:WTISPLC,0.543,fred:CPIAUCNS,wb:FP.CPI.TOTL.ZG,fred:WTISPLC
+¿A cuánto llegó el barril de crudo en 2008?,True,True,fred:WTISPLC,0.61,eurostat:namq_10_gdp:CLV_I20,eurostat:nama_10_gdp:CLV_I20,fred:WTISPLC
+¿Hasta dónde subió la Reserva Federal los tipos de interés con Volcker?,True,True,fred:FEDFUNDS,0.698,fred:GFDEGDQ188S,fred:WTISPLC,fred:FEDFUNDS
+¿Cuál era la deuda pública de Grecia en 2012?,True,True,wb:GC.DOD.TOTL.GD.ZS,0.665,eurostat:gov_10dd_edpt1:MIO_EUR,eurostat:gov_10dd_edpt1:PC_GDP,eurostat:gov_10dd_edpt1:PC_GDP | wb:GC.DOD.TOTL.GD.ZS
+¿Cuánta deuda federal tenía Estados Unidos sobre el PIB tras la crisis de 2008?,True,True,fred:GFDEGDQ188S,0.732,wb:GC.DOD.TOTL.GD.ZS,fred:GDPCA,fred:GFDEGDQ188S
+¿Cuánto aumentó el comercio internacional de China con la globalización?,True,True,wb:NE.TRD.GNFS.ZS,0.6,wb:NY.GDP.MKTP.KD.ZG,eurostat:nama_10_gdp:CLV_PCH_PRE,wb:NE.TRD.GNFS.ZS
+¿Cuántos habitantes tenía España en 1960?,True,True,maddison:pop,0.624,eurostat:une_rt_a:THS_PER,wb:SP.POP.TOTL,wb:SP.POP.TOTL | maddison:pop
+¿Cuál era el PIB de Alemania en dólares en 1990?,False,False,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB,0.579,eurostat:nama_10_pc:CLV_I20_HAB,eurostat:namq_10_gdp:CLV_I20,wb:NY.GDP.MKTP.CD | wb:NY.GDP.MKTP.KD
+¿Cuánto creció la economía de Estados Unidos en 1933?,True,True,fred:A191RL1A225NBEA,0.614,wb:NY.GDP.MKTP.KD.ZG,eurostat:nama_10_gdp:CLV_PCH_PRE,fred:A191RL1A225NBEA | fred:GDPCA
+¿Cuál es el PIB per cápita de Irlanda en paridad de poder de compra?,True,True,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB,0.656,maddison:gdppc,eurostat:nama_10_pc:CLV_I20_HAB,eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB
+What was the unemployment rate in Spain in 2013?,True,True,eurostat:une_rt_a:PC_ACT,0.72,eurostat:une_rt_a:THS_PER,wb:SL.UEM.TOTL.ZS,eurostat:une_rt_a:PC_ACT | wb:SL.UEM.TOTL.ZS
+How much did oil prices rise in 1979?,True,True,fred:WTISPLC,0.519,fred:CPIAUCNS,maddison:gdppc,fred:WTISPLC

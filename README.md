@@ -28,6 +28,7 @@ pip install -r requirements.txt
 python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~1 min)
 python -m pytest tests             # pruebas automáticas
 python eval/calibrar_umbral.py     # calibración del umbral de evidencia
+python eval/evaluar_fichas.py      # ¿las fichas llevan cada pregunta al indicador correcto?
 ```
 
 ## Reconstruir el corpus
@@ -40,6 +41,7 @@ python scripts/descargar_wikipedia.py   # 69 artículos de Wikipedia en español
 python scripts/descargar_documentos.py  # 36 documentos institucionales, académicos y fuentes primarias
 python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere poppler y tesseract)
 python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
+python scripts/generar_fichas.py        # una ficha de texto por indicador (data/processed/fichas_indicadores.json)
 python scripts/fragmentar.py            # trocea los documentos en data/processed/corpus.db
 python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
 python scripts/indexar.py               # vectoriza los fragmentos y crea el índice FAISS (~1 min)

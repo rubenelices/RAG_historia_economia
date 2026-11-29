@@ -1,0 +1,1948 @@
+[
+ {
+  "indicador_id": "eurostat:gov_10dd_edpt1:MIO_EUR",
+  "nombre": "Deuda pública (criterio PDE)",
+  "sinonimos": [
+   "deuda pública en euros",
+   "volumen de deuda del Estado"
+  ],
+  "unidad": "Millones de euros",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1995,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 2000,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "Deuda de las administraciones públicas (PDE)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&lang=EN&sector=S13&na_item=GD&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Deuda pública (criterio PDE). También: deuda pública en euros, volumen de deuda del Estado. Millones de euros. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Deuda pública (criterio PDE) (Eurostat). También: deuda pública en euros, volumen de deuda del Estado. Unidad: Millones de euros. Medida: nivel. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) (desde 2000), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: Deuda de las administraciones públicas (PDE) (eurostat:gov_10dd_edpt1:MIO_EUR)."
+ },
+ {
+  "indicador_id": "eurostat:gov_10dd_edpt1:PC_GDP",
+  "nombre": "Deuda pública (criterio PDE)",
+  "sinonimos": [
+   "deuda pública",
+   "deuda del Estado sobre el PIB",
+   "deuda soberana",
+   "government debt"
+  ],
+  "unidad": "% del PIB",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1995,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 2000,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "Deuda de las administraciones públicas (PDE)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&lang=EN&sector=S13&na_item=GD&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Deuda pública (criterio PDE). También: deuda pública, deuda del Estado sobre el PIB, deuda soberana, government debt. % del PIB. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Deuda pública (criterio PDE) (Eurostat). También: deuda pública, deuda del Estado sobre el PIB, deuda soberana, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) (desde 2000), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: Deuda de las administraciones públicas (PDE) (eurostat:gov_10dd_edpt1:PC_GDP)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_gdp:CLV20_MEUR",
+  "nombre": "PIB real",
+  "sinonimos": [
+   "PIB real",
+   "producto interior bruto real en euros",
+   "tamaño de la economía",
+   "real GDP"
+  ],
+  "unidad": "Millones de euros, volumen encadenado",
+  "medida": "nivel",
+  "anio_base": "2020",
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB (cuentas nacionales anuales)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real. También: PIB real, producto interior bruto real en euros, tamaño de la economía, real GDP. Millones de euros, volumen encadenado. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real (Eurostat). También: PIB real, producto interior bruto real en euros, tamaño de la economía, real GDP. Unidad: Millones de euros, volumen encadenado. Medida: nivel. Año base: 2020. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB (cuentas nacionales anuales) (eurostat:nama_10_gdp:CLV20_MEUR)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_gdp:CLV_I20",
+  "nombre": "PIB real (índice)",
+  "sinonimos": [
+   "índice del PIB real",
+   "evolución del PIB en volumen",
+   "recuperación del nivel de PIB"
+  ],
+  "unidad": "Índice de volumen encadenado, 2020=100",
+  "medida": "indice",
+  "anio_base": "2020=100",
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB (cuentas nacionales anuales)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real (índice). También: índice del PIB real, evolución del PIB en volumen, recuperación del nivel de PIB. Índice de volumen encadenado, 2020=100. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real (índice) (Eurostat). También: índice del PIB real, evolución del PIB en volumen, recuperación del nivel de PIB. Unidad: Índice de volumen encadenado, 2020=100. Medida: indice. Año base: 2020=100. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB (cuentas nacionales anuales) (eurostat:nama_10_gdp:CLV_I20)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_gdp:CLV_PCH_PRE",
+  "nombre": "Crecimiento del PIB real",
+  "sinonimos": [
+   "crecimiento económico",
+   "crecimiento del PIB",
+   "cuánto creció la economía",
+   "recesión",
+   "GDP growth"
+  ],
+  "unidad": "% respecto al año anterior (volumen encadenado)",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1992,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1996,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB (cuentas nacionales anuales)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Crecimiento del PIB real. También: crecimiento económico, crecimiento del PIB, cuánto creció la economía, recesión, GDP growth. % respecto al año anterior (volumen encadenado). España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Crecimiento del PIB real (Eurostat). También: crecimiento económico, crecimiento del PIB, cuánto creció la economía, recesión, GDP growth. Unidad: % respecto al año anterior (volumen encadenado). Medida: tasa. Frecuencia anual, 1975–2025. Territorios: España (desde 1996), Zona euro (20 países, Eurostat) (desde 1996), Unión Europea (27 países, Eurostat) (desde 1996), Alemania (desde 1992), Francia, Italia (desde 1996), Portugal (desde 1996), Grecia (desde 1996), Irlanda (desde 1996). Fuente: PIB (cuentas nacionales anuales) (eurostat:nama_10_gdp:CLV_PCH_PRE)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_gdp:CP_MEUR",
+  "nombre": "PIB nominal",
+  "sinonimos": [
+   "PIB nominal",
+   "PIB a precios corrientes en euros",
+   "nominal GDP"
+  ],
+  "unidad": "Millones de euros a precios corrientes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB (cuentas nacionales anuales)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB nominal. También: PIB nominal, PIB a precios corrientes en euros, nominal GDP. Millones de euros a precios corrientes. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB nominal (Eurostat). También: PIB nominal, PIB a precios corrientes en euros, nominal GDP. Unidad: Millones de euros a precios corrientes. Medida: nivel. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB (cuentas nacionales anuales) (eurostat:nama_10_gdp:CP_MEUR)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_gdp:CP_MPPS_EU27_2020",
+  "nombre": "PIB nominal en paridad de poder de compra",
+  "sinonimos": [
+   "PIB en paridad de poder de compra",
+   "PIB en PPA",
+   "PIB en PPS"
+  ],
+  "unidad": "Millones de PPS (UE27 desde 2020), precios corrientes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1995,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB (cuentas nacionales anuales)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB nominal en paridad de poder de compra. También: PIB en paridad de poder de compra, PIB en PPA, PIB en PPS. Millones de PPS (UE27 desde 2020), precios corrientes. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB nominal en paridad de poder de compra (Eurostat). También: PIB en paridad de poder de compra, PIB en PPA, PIB en PPS. Unidad: Millones de PPS (UE27 desde 2020), precios corrientes. Medida: nivel. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: PIB (cuentas nacionales anuales) (eurostat:nama_10_gdp:CP_MPPS_EU27_2020)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_pc:CLV20_EUR_HAB",
+  "nombre": "PIB real por habitante",
+  "sinonimos": [
+   "PIB real por habitante",
+   "PIB per cápita real",
+   "renta real por habitante",
+   "nivel de vida"
+  ],
+  "unidad": "Euros por habitante, volumen encadenado",
+  "medida": "nivel",
+  "anio_base": "2020",
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB por habitante",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real por habitante. También: PIB real por habitante, PIB per cápita real, renta real por habitante, nivel de vida. Euros por habitante, volumen encadenado. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real por habitante (Eurostat). También: PIB real por habitante, PIB per cápita real, renta real por habitante, nivel de vida. Unidad: Euros por habitante, volumen encadenado. Medida: nivel. Año base: 2020. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB por habitante (eurostat:nama_10_pc:CLV20_EUR_HAB)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_pc:CLV_I20_HAB",
+  "nombre": "PIB real por habitante (índice)",
+  "sinonimos": [
+   "índice del PIB por habitante",
+   "evolución del PIB per cápita"
+  ],
+  "unidad": "Índice de volumen encadenado por habitante, 2020=100",
+  "medida": "indice",
+  "anio_base": "2020=100",
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB por habitante",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real por habitante (índice). También: índice del PIB por habitante, evolución del PIB per cápita. Índice de volumen encadenado por habitante, 2020=100. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real por habitante (índice) (Eurostat). También: índice del PIB por habitante, evolución del PIB per cápita. Unidad: Índice de volumen encadenado por habitante, 2020=100. Medida: indice. Año base: 2020=100. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB por habitante (eurostat:nama_10_pc:CLV_I20_HAB)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_pc:CLV_PCH_PRE_HAB",
+  "nombre": "Crecimiento del PIB real por habitante",
+  "sinonimos": [
+   "crecimiento del PIB per cápita",
+   "crecimiento de la renta por habitante"
+  ],
+  "unidad": "% respecto al año anterior (volumen encadenado)",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1992,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1996,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB por habitante",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Crecimiento del PIB real por habitante. También: crecimiento del PIB per cápita, crecimiento de la renta por habitante. % respecto al año anterior (volumen encadenado). España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Crecimiento del PIB real por habitante (Eurostat). También: crecimiento del PIB per cápita, crecimiento de la renta por habitante. Unidad: % respecto al año anterior (volumen encadenado). Medida: tasa. Frecuencia anual, 1975–2025. Territorios: España (desde 1996), Zona euro (20 países, Eurostat) (desde 1996), Unión Europea (27 países, Eurostat) (desde 1996), Alemania (desde 1992), Francia, Italia (desde 1996), Portugal (desde 1996), Grecia (desde 1996), Irlanda (desde 1996). Fuente: PIB por habitante (eurostat:nama_10_pc:CLV_PCH_PRE_HAB)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_pc:CP_EUR_HAB",
+  "nombre": "PIB nominal por habitante",
+  "sinonimos": [
+   "PIB per cápita nominal",
+   "PIB por habitante a precios corrientes"
+  ],
+  "unidad": "Euros por habitante a precios corrientes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1975,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1975,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB por habitante",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB nominal por habitante. También: PIB per cápita nominal, PIB por habitante a precios corrientes. Euros por habitante a precios corrientes. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB nominal por habitante (Eurostat). También: PIB per cápita nominal, PIB por habitante a precios corrientes. Unidad: Euros por habitante a precios corrientes. Medida: nivel. Frecuencia anual, 1975–2025. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1995), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB por habitante (eurostat:nama_10_pc:CP_EUR_HAB)."
+ },
+ {
+  "indicador_id": "eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB",
+  "nombre": "PIB por habitante en paridad de poder de compra",
+  "sinonimos": [
+   "PIB per cápita en paridad de poder de compra",
+   "renta por habitante en PPA",
+   "convergencia con Europa"
+  ],
+  "unidad": "PPS (UE27 desde 2020) por habitante, precios corrientes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1995,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB por habitante",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB por habitante en paridad de poder de compra. También: PIB per cápita en paridad de poder de compra, renta por habitante en PPA, convergencia con Europa. PPS (UE27 desde 2020) por habitante, precios corrientes. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB por habitante en paridad de poder de compra (Eurostat). También: PIB per cápita en paridad de poder de compra, renta por habitante en PPA, convergencia con Europa. Unidad: PPS (UE27 desde 2020) por habitante, precios corrientes. Medida: nivel. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: PIB por habitante (eurostat:nama_10_pc:CP_PPS_EU27_2020_HAB)."
+ },
+ {
+  "indicador_id": "eurostat:namq_10_gdp:CLV20_MEUR",
+  "nombre": "PIB real trimestral",
+  "sinonimos": [
+   "PIB trimestral",
+   "PIB real por trimestres"
+  ],
+  "unidad": "Millones de euros, volumen encadenado (desestacionalizado)",
+  "medida": "nivel",
+  "anio_base": "2020",
+  "frecuencia": "trimestral",
+  "desde": 1980,
+  "hasta": 2026,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2026
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1980,
+    "hasta": 2026
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB trimestral (desestacionalizado y corregido de calendario)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&s_adj=SCA&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real trimestral. También: PIB trimestral, PIB real por trimestres. Millones de euros, volumen encadenado (desestacionalizado). España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real trimestral (Eurostat). También: PIB trimestral, PIB real por trimestres. Unidad: Millones de euros, volumen encadenado (desestacionalizado). Medida: nivel. Año base: 2020. Frecuencia trimestral, 1980–2026. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1996), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB trimestral (desestacionalizado y corregido de calendario) (eurostat:namq_10_gdp:CLV20_MEUR)."
+ },
+ {
+  "indicador_id": "eurostat:namq_10_gdp:CLV_I20",
+  "nombre": "PIB real trimestral (índice)",
+  "sinonimos": [
+   "índice del PIB trimestral",
+   "recuperación trimestral del PIB"
+  ],
+  "unidad": "Índice de volumen encadenado, 2020=100 (desestacionalizado)",
+  "medida": "indice",
+  "anio_base": "2020=100",
+  "frecuencia": "trimestral",
+  "desde": 1980,
+  "hasta": 2026,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2026
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1980,
+    "hasta": 2026
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB trimestral (desestacionalizado y corregido de calendario)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&s_adj=SCA&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "PIB real trimestral (índice). También: índice del PIB trimestral, recuperación trimestral del PIB. Índice de volumen encadenado, 2020=100 (desestacionalizado). España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "PIB real trimestral (índice) (Eurostat). También: índice del PIB trimestral, recuperación trimestral del PIB. Unidad: Índice de volumen encadenado, 2020=100 (desestacionalizado). Medida: indice. Año base: 2020=100. Frecuencia trimestral, 1980–2026. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1996), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB trimestral (desestacionalizado y corregido de calendario) (eurostat:namq_10_gdp:CLV_I20)."
+ },
+ {
+  "indicador_id": "eurostat:namq_10_gdp:CLV_PCH_PRE",
+  "nombre": "Crecimiento trimestral del PIB real",
+  "sinonimos": [
+   "crecimiento trimestral",
+   "crecimiento intertrimestral del PIB",
+   "caída del PIB en un trimestre"
+  ],
+  "unidad": "% respecto al trimestre anterior (desestacionalizado)",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "trimestral",
+  "desde": 1980,
+  "hasta": 2026,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1991,
+    "hasta": 2026
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1980,
+    "hasta": 2026
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1995,
+    "hasta": 2026
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1995,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB trimestral (desestacionalizado y corregido de calendario)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&s_adj=SCA&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Crecimiento trimestral del PIB real. También: crecimiento trimestral, crecimiento intertrimestral del PIB, caída del PIB en un trimestre. % respecto al trimestre anterior (desestacionalizado). España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Crecimiento trimestral del PIB real (Eurostat). También: crecimiento trimestral, crecimiento intertrimestral del PIB, caída del PIB en un trimestre. Unidad: % respecto al trimestre anterior (desestacionalizado). Medida: tasa. Frecuencia trimestral, 1980–2026. Territorios: España (desde 1995), Zona euro (20 países, Eurostat) (desde 1995), Unión Europea (27 países, Eurostat) (desde 1995), Alemania (desde 1991), Francia, Italia (desde 1996), Portugal (desde 1995), Grecia (desde 1995), Irlanda (desde 1995). Fuente: PIB trimestral (desestacionalizado y corregido de calendario) (eurostat:namq_10_gdp:CLV_PCH_PRE)."
+ },
+ {
+  "indicador_id": "eurostat:namq_10_gdp:CLV_PCH_SM",
+  "nombre": "Crecimiento interanual del PIB real (trimestral)",
+  "sinonimos": [
+   "crecimiento interanual trimestral",
+   "PIB interanual por trimestres"
+  ],
+  "unidad": "% respecto al mismo trimestre del año anterior",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "trimestral",
+  "desde": 1981,
+  "hasta": 2026,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1992,
+    "hasta": 2026
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1981,
+    "hasta": 2026
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1997,
+    "hasta": 2026
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1996,
+    "hasta": 2026
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1996,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "PIB trimestral (desestacionalizado y corregido de calendario)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&s_adj=SCA&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Crecimiento interanual del PIB real (trimestral). También: crecimiento interanual trimestral, PIB interanual por trimestres. % respecto al mismo trimestre del año anterior. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Crecimiento interanual del PIB real (trimestral) (Eurostat). También: crecimiento interanual trimestral, PIB interanual por trimestres. Unidad: % respecto al mismo trimestre del año anterior. Medida: tasa. Frecuencia trimestral, 1981–2026. Territorios: España (desde 1996), Zona euro (20 países, Eurostat) (desde 1996), Unión Europea (27 países, Eurostat) (desde 1996), Alemania (desde 1992), Francia, Italia (desde 1997), Portugal (desde 1996), Grecia (desde 1996), Irlanda (desde 1996). Fuente: PIB trimestral (desestacionalizado y corregido de calendario) (eurostat:namq_10_gdp:CLV_PCH_SM)."
+ },
+ {
+  "indicador_id": "eurostat:prc_hicp_aind:RCH_A_AVG",
+  "nombre": "Inflación (IPCA)",
+  "sinonimos": [
+   "inflación",
+   "subida de precios",
+   "IPCA",
+   "IPC armonizado",
+   "inflation"
+  ],
+  "unidad": "% tasa media anual del índice armonizado de precios de consumo",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1996,
+  "hasta": 2025,
+  "n_territorios": 9,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "EA20",
+    "nombre": "Zona euro (20 países, Eurostat)",
+    "desde": 2001,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 2001,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 1996,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 1996,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "IPCA, índice general",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=EN&coicop=CP00&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Inflación (IPCA). También: inflación, subida de precios, IPCA, IPC armonizado, inflation. % tasa media anual del índice armonizado de precios de consumo. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Inflación (IPCA) (Eurostat). También: inflación, subida de precios, IPCA, IPC armonizado, inflation. Unidad: % tasa media anual del índice armonizado de precios de consumo. Medida: tasa. Frecuencia anual, 1996–2025. Territorios: España, Zona euro (20 países, Eurostat) (desde 2001), Unión Europea (27 países, Eurostat) (desde 2001), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: IPCA, índice general (eurostat:prc_hicp_aind:RCH_A_AVG)."
+ },
+ {
+  "indicador_id": "eurostat:une_rt_a:PC_ACT",
+  "nombre": "Tasa de desempleo",
+  "sinonimos": [
+   "paro",
+   "desempleo",
+   "tasa de paro",
+   "desocupación",
+   "unemployment rate"
+  ],
+  "unidad": "% de la población activa de 15 a 74 años",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 2003,
+  "hasta": 2025,
+  "n_territorios": 8,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 2003,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 2009,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "Tasa de desempleo anual (15–74 años)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?format=JSON&lang=EN&age=Y15-74&sex=T&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Tasa de desempleo. También: paro, desempleo, tasa de paro, desocupación, unemployment rate. % de la población activa de 15 a 74 años. España, Unión Europea (27 países, Eurostat), Alemania y 5 más.",
+  "ficha": "Tasa de desempleo (Eurostat). También: paro, desempleo, tasa de paro, desocupación, unemployment rate. Unidad: % de la población activa de 15 a 74 años. Medida: ratio. Frecuencia anual, 2003–2025. Territorios: España (desde 2009), Unión Europea (27 países, Eurostat) (desde 2009), Alemania (desde 2009), Francia, Italia (desde 2009), Portugal (desde 2009), Grecia (desde 2009), Irlanda (desde 2009). Fuente: Tasa de desempleo anual (15–74 años) (eurostat:une_rt_a:PC_ACT)."
+ },
+ {
+  "indicador_id": "eurostat:une_rt_a:THS_PER",
+  "nombre": "Personas desempleadas",
+  "sinonimos": [
+   "número de parados",
+   "personas en paro",
+   "cuántos desempleados",
+   "unemployed persons"
+  ],
+  "unidad": "Miles de personas de 15 a 74 años",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 2003,
+  "hasta": 2025,
+  "n_territorios": 8,
+  "territorios": [
+   {
+    "id": "ESP",
+    "nombre": "España",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "EU27_2020",
+    "nombre": "Unión Europea (27 países, Eurostat)",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "DEU",
+    "nombre": "Alemania",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "FRA",
+    "nombre": "Francia",
+    "desde": 2003,
+    "hasta": 2025
+   },
+   {
+    "id": "ITA",
+    "nombre": "Italia",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "PRT",
+    "nombre": "Portugal",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "GRC",
+    "nombre": "Grecia",
+    "desde": 2009,
+    "hasta": 2025
+   },
+   {
+    "id": "IRL",
+    "nombre": "Irlanda",
+    "desde": 2009,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Eurostat",
+  "fuente": "Tasa de desempleo anual (15–74 años)",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?format=JSON&lang=EN&age=Y15-74&sex=T&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
+  "texto_indexado": "Personas desempleadas. También: número de parados, personas en paro, cuántos desempleados, unemployed persons. Miles de personas de 15 a 74 años. España, Unión Europea (27 países, Eurostat), Alemania y 5 más.",
+  "ficha": "Personas desempleadas (Eurostat). También: número de parados, personas en paro, cuántos desempleados, unemployed persons. Unidad: Miles de personas de 15 a 74 años. Medida: nivel. Frecuencia anual, 2003–2025. Territorios: España (desde 2009), Unión Europea (27 países, Eurostat) (desde 2009), Alemania (desde 2009), Francia, Italia (desde 2009), Portugal (desde 2009), Grecia (desde 2009), Irlanda (desde 2009). Fuente: Tasa de desempleo anual (15–74 años) (eurostat:une_rt_a:THS_PER)."
+ },
+ {
+  "indicador_id": "fred:A191RL1A225NBEA",
+  "nombre": "Crecimiento del PIB real de EE. UU.",
+  "sinonimos": [
+   "crecimiento económico de Estados Unidos",
+   "crecimiento del PIB de EE. UU.",
+   "recesión en Estados Unidos",
+   "US GDP growth"
+  ],
+  "unidad": "% anual",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1930,
+  "hasta": 2025,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1930,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Crecimiento del PIB real de EE. UU.",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A191RL1A225NBEA",
+  "texto_indexado": "Crecimiento del PIB real de EE. UU.. También: crecimiento económico de Estados Unidos, crecimiento del PIB de EE. UU., recesión en Estados Unidos, US GDP growth. % anual. Estados Unidos.",
+  "ficha": "Crecimiento del PIB real de EE. UU. (Federal Reserve Bank of St. Louis · FRED). También: crecimiento económico de Estados Unidos, crecimiento del PIB de EE. UU., recesión en Estados Unidos, US GDP growth. Unidad: % anual. Medida: tasa. Frecuencia anual, 1930–2025. Territorios: Estados Unidos. Fuente: Crecimiento del PIB real de EE. UU. (fred:A191RL1A225NBEA)."
+ },
+ {
+  "indicador_id": "fred:CPIAUCNS",
+  "nombre": "IPC de EE. UU. (consumidores urbanos, sin desestacionalizar)",
+  "sinonimos": [
+   "IPC de Estados Unidos",
+   "precios al consumo en EE. UU.",
+   "inflación en Estados Unidos",
+   "US CPI"
+  ],
+  "unidad": "Índice 1982-1984=100",
+  "medida": "indice",
+  "anio_base": "1982-1984=100",
+  "frecuencia": "mensual",
+  "desde": 1913,
+  "hasta": 2026,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1913,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "IPC de EE. UU. (consumidores urbanos, sin desestacionalizar)",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
+  "texto_indexado": "IPC de EE. UU. (consumidores urbanos, sin desestacionalizar). También: IPC de Estados Unidos, precios al consumo en EE. UU., inflación en Estados Unidos, US CPI. Índice 1982-1984=100. Estados Unidos.",
+  "ficha": "IPC de EE. UU. (consumidores urbanos, sin desestacionalizar) (Federal Reserve Bank of St. Louis · FRED). También: IPC de Estados Unidos, precios al consumo en EE. UU., inflación en Estados Unidos, US CPI. Unidad: Índice 1982-1984=100. Medida: indice. Año base: 1982-1984=100. Frecuencia mensual, 1913–2026. Territorios: Estados Unidos. Fuente: IPC de EE. UU. (consumidores urbanos, sin desestacionalizar) (fred:CPIAUCNS)."
+ },
+ {
+  "indicador_id": "fred:FEDFUNDS",
+  "nombre": "Tipo efectivo de los fondos federales",
+  "sinonimos": [
+   "tipos de interés de la Reserva Federal",
+   "tipo de interés oficial de EE. UU.",
+   "política monetaria de la Fed",
+   "federal funds rate"
+  ],
+  "unidad": "%",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "mensual",
+  "desde": 1954,
+  "hasta": 2026,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1954,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Tipo efectivo de los fondos federales",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS",
+  "texto_indexado": "Tipo efectivo de los fondos federales. También: tipos de interés de la Reserva Federal, tipo de interés oficial de EE. UU., política monetaria de la Fed, federal funds rate. %. Estados Unidos.",
+  "ficha": "Tipo efectivo de los fondos federales (Federal Reserve Bank of St. Louis · FRED). También: tipos de interés de la Reserva Federal, tipo de interés oficial de EE. UU., política monetaria de la Fed, federal funds rate. Unidad: %. Medida: ratio. Frecuencia mensual, 1954–2026. Territorios: Estados Unidos. Fuente: Tipo efectivo de los fondos federales (fred:FEDFUNDS)."
+ },
+ {
+  "indicador_id": "fred:GDPCA",
+  "nombre": "PIB real de EE. UU.",
+  "sinonimos": [
+   "PIB real de Estados Unidos",
+   "tamaño de la economía estadounidense",
+   "US real GDP"
+  ],
+  "unidad": "Miles de millones de USD encadenados de 2017",
+  "medida": "nivel",
+  "anio_base": "2017 (dólares encadenados)",
+  "frecuencia": "anual",
+  "desde": 1929,
+  "hasta": 2025,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1929,
+    "hasta": 2025
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "PIB real de EE. UU.",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPCA",
+  "texto_indexado": "PIB real de EE. UU.. También: PIB real de Estados Unidos, tamaño de la economía estadounidense, US real GDP. Miles de millones de USD encadenados de 2017. Estados Unidos.",
+  "ficha": "PIB real de EE. UU. (Federal Reserve Bank of St. Louis · FRED). También: PIB real de Estados Unidos, tamaño de la economía estadounidense, US real GDP. Unidad: Miles de millones de USD encadenados de 2017. Medida: nivel. Año base: 2017 (dólares encadenados). Frecuencia anual, 1929–2025. Territorios: Estados Unidos. Fuente: PIB real de EE. UU. (fred:GDPCA)."
+ },
+ {
+  "indicador_id": "fred:GFDEGDQ188S",
+  "nombre": "Deuda pública federal de EE. UU.",
+  "sinonimos": [
+   "deuda pública de Estados Unidos",
+   "deuda federal",
+   "US federal debt"
+  ],
+  "unidad": "% del PIB",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "trimestral",
+  "desde": 1966,
+  "hasta": 2026,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1966,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Deuda pública federal de EE. UU.",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GFDEGDQ188S",
+  "texto_indexado": "Deuda pública federal de EE. UU.. También: deuda pública de Estados Unidos, deuda federal, US federal debt. % del PIB. Estados Unidos.",
+  "ficha": "Deuda pública federal de EE. UU. (Federal Reserve Bank of St. Louis · FRED). También: deuda pública de Estados Unidos, deuda federal, US federal debt. Unidad: % del PIB. Medida: ratio. Frecuencia trimestral, 1966–2026. Territorios: Estados Unidos. Fuente: Deuda pública federal de EE. UU. (fred:GFDEGDQ188S)."
+ },
+ {
+  "indicador_id": "fred:M0892AUSM156SNBR",
+  "nombre": "Tasa de desempleo de EE. UU. (NBER, 1929–1942)",
+  "sinonimos": [
+   "paro en Estados Unidos en la Gran Depresión",
+   "desempleo en los años treinta",
+   "paro de 1929 a 1942"
+  ],
+  "unidad": "%",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "mensual",
+  "desde": 1929,
+  "hasta": 1942,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1929,
+    "hasta": 1942
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Tasa de desempleo de EE. UU. (NBER, 1929–1942)",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M0892AUSM156SNBR",
+  "texto_indexado": "Tasa de desempleo de EE. UU. (NBER, 1929–1942). También: paro en Estados Unidos en la Gran Depresión, desempleo en los años treinta, paro de 1929 a 1942. %. Estados Unidos.",
+  "ficha": "Tasa de desempleo de EE. UU. (NBER, 1929–1942) (Federal Reserve Bank of St. Louis · FRED). También: paro en Estados Unidos en la Gran Depresión, desempleo en los años treinta, paro de 1929 a 1942. Unidad: %. Medida: ratio. Frecuencia mensual, 1929–1942. Territorios: Estados Unidos. Fuente: Tasa de desempleo de EE. UU. (NBER, 1929–1942) (fred:M0892AUSM156SNBR)."
+ },
+ {
+  "indicador_id": "fred:UNRATE",
+  "nombre": "Tasa de desempleo de EE. UU.",
+  "sinonimos": [
+   "paro en Estados Unidos",
+   "desempleo en EE. UU.",
+   "US unemployment rate"
+  ],
+  "unidad": "%",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "mensual",
+  "desde": 1948,
+  "hasta": 2026,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1948,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Tasa de desempleo de EE. UU.",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
+  "texto_indexado": "Tasa de desempleo de EE. UU.. También: paro en Estados Unidos, desempleo en EE. UU., US unemployment rate. %. Estados Unidos.",
+  "ficha": "Tasa de desempleo de EE. UU. (Federal Reserve Bank of St. Louis · FRED). También: paro en Estados Unidos, desempleo en EE. UU., US unemployment rate. Unidad: %. Medida: ratio. Frecuencia mensual, 1948–2026. Territorios: Estados Unidos. Fuente: Tasa de desempleo de EE. UU. (fred:UNRATE)."
+ },
+ {
+  "indicador_id": "fred:WTISPLC",
+  "nombre": "Precio spot del petróleo WTI",
+  "sinonimos": [
+   "precio del petróleo",
+   "precio del barril",
+   "crudo WTI",
+   "oil price"
+  ],
+  "unidad": "USD por barril",
+  "medida": "nivel",
+  "anio_base": "USD corrientes",
+  "frecuencia": "mensual",
+  "desde": 1946,
+  "hasta": 2026,
+  "n_territorios": 1,
+  "territorios": [
+   {
+    "id": "USA",
+    "nombre": "Estados Unidos",
+    "desde": 1946,
+    "hasta": 2026
+   }
+  ],
+  "institucion": "Federal Reserve Bank of St. Louis · FRED",
+  "fuente": "Precio spot del petróleo WTI",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WTISPLC",
+  "texto_indexado": "Precio spot del petróleo WTI. También: precio del petróleo, precio del barril, crudo WTI, oil price. USD por barril. Estados Unidos.",
+  "ficha": "Precio spot del petróleo WTI (Federal Reserve Bank of St. Louis · FRED). También: precio del petróleo, precio del barril, crudo WTI, oil price. Unidad: USD por barril. Medida: nivel. Año base: USD corrientes. Frecuencia mensual, 1946–2026. Territorios: Estados Unidos. Fuente: Precio spot del petróleo WTI (fred:WTISPLC)."
+ },
+ {
+  "indicador_id": "maddison:gdppc",
+  "nombre": "PIB real por habitante (Maddison)",
+  "sinonimos": [
+   "PIB per cápita histórico",
+   "renta por habitante a largo plazo",
+   "nivel de vida antes de 1960",
+   "riqueza de los países en la historia"
+  ],
+  "unidad": "USD internacionales de 2011 por habitante",
+  "medida": "nivel",
+  "anio_base": "2011",
+  "frecuencia": "anual",
+  "desde": 1,
+  "hasta": 2022,
+  "n_territorios": 169,
+  "territorios": null,
+  "institucion": "Groningen Growth and Development Centre · Maddison Project",
+  "fuente": "Maddison Project Database 2023 (PIB por habitante y población, año 1–2022)",
+  "url": "https://dataverse.nl/api/access/datafile/421302",
+  "texto_indexado": "PIB real por habitante (Maddison). También: PIB per cápita histórico, renta por habitante a largo plazo, nivel de vida antes de 1960, riqueza de los países en la historia. USD internacionales de 2011 por habitante. 169 países y agregados.",
+  "ficha": "PIB real por habitante (Maddison) (Groningen Growth and Development Centre · Maddison Project). También: PIB per cápita histórico, renta por habitante a largo plazo, nivel de vida antes de 1960, riqueza de los países en la historia. Unidad: USD internacionales de 2011 por habitante. Medida: nivel. Año base: 2011. Frecuencia anual, 1–2022. Territorios: 169 países y agregados. Fuente: Maddison Project Database 2023 (PIB por habitante y población, año 1–2022) (maddison:gdppc)."
+ },
+ {
+  "indicador_id": "maddison:pop",
+  "nombre": "Población (Maddison)",
+  "sinonimos": [
+   "población histórica",
+   "habitantes a largo plazo",
+   "población antes de 1960"
+  ],
+  "unidad": "Miles de habitantes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1,
+  "hasta": 2022,
+  "n_territorios": 169,
+  "territorios": null,
+  "institucion": "Groningen Growth and Development Centre · Maddison Project",
+  "fuente": "Maddison Project Database 2023 (PIB por habitante y población, año 1–2022)",
+  "url": "https://dataverse.nl/api/access/datafile/421302",
+  "texto_indexado": "Población (Maddison). También: población histórica, habitantes a largo plazo, población antes de 1960. Miles de habitantes. 169 países y agregados.",
+  "ficha": "Población (Maddison) (Groningen Growth and Development Centre · Maddison Project). También: población histórica, habitantes a largo plazo, población antes de 1960. Unidad: Miles de habitantes. Medida: nivel. Frecuencia anual, 1–2022. Territorios: 169 países y agregados. Fuente: Maddison Project Database 2023 (PIB por habitante y población, año 1–2022) (maddison:pop)."
+ },
+ {
+  "indicador_id": "wb:FP.CPI.TOTL.ZG",
+  "nombre": "Inflación (IPC)",
+  "sinonimos": [
+   "inflación",
+   "subida de precios",
+   "IPC",
+   "coste de la vida",
+   "inflation"
+  ],
+  "unidad": "% anual, media del año",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 237,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Inflación (IPC)",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Inflación (IPC). También: inflación, subida de precios, IPC, coste de la vida, inflation. % anual, media del año. 237 países y agregados.",
+  "ficha": "Inflación (IPC) (Banco Mundial · World Development Indicators). También: inflación, subida de precios, IPC, coste de la vida, inflation. Unidad: % anual, media del año. Medida: tasa. Frecuencia anual, 1960–2025. Territorios: 237 países y agregados. Fuente: Inflación (IPC) (wb:FP.CPI.TOTL.ZG)."
+ },
+ {
+  "indicador_id": "wb:GC.DOD.TOTL.GD.ZS",
+  "nombre": "Deuda del gobierno central",
+  "sinonimos": [
+   "deuda pública",
+   "deuda del Estado",
+   "endeudamiento público",
+   "government debt"
+  ],
+  "unidad": "% del PIB",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1970,
+  "hasta": 2024,
+  "n_territorios": 120,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Deuda del gobierno central",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Deuda del gobierno central. También: deuda pública, deuda del Estado, endeudamiento público, government debt. % del PIB. 120 países y agregados.",
+  "ficha": "Deuda del gobierno central (Banco Mundial · World Development Indicators). También: deuda pública, deuda del Estado, endeudamiento público, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1970–2024. Territorios: 120 países y agregados. Fuente: Deuda del gobierno central (wb:GC.DOD.TOTL.GD.ZS)."
+ },
+ {
+  "indicador_id": "wb:NE.TRD.GNFS.ZS",
+  "nombre": "Comercio exterior (exportaciones + importaciones)",
+  "sinonimos": [
+   "apertura comercial",
+   "comercio internacional",
+   "globalización comercial",
+   "exportaciones e importaciones",
+   "trade openness"
+  ],
+  "unidad": "% del PIB",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 235,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Comercio exterior (exportaciones + importaciones)",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Comercio exterior (exportaciones + importaciones). También: apertura comercial, comercio internacional, globalización comercial, exportaciones e importaciones, trade openness. % del PIB. 235 países y agregados.",
+  "ficha": "Comercio exterior (exportaciones + importaciones) (Banco Mundial · World Development Indicators). También: apertura comercial, comercio internacional, globalización comercial, exportaciones e importaciones, trade openness. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1960–2025. Territorios: 235 países y agregados. Fuente: Comercio exterior (exportaciones + importaciones) (wb:NE.TRD.GNFS.ZS)."
+ },
+ {
+  "indicador_id": "wb:NY.GDP.MKTP.CD",
+  "nombre": "PIB nominal",
+  "sinonimos": [
+   "PIB nominal en dólares",
+   "PIB a precios corrientes",
+   "tamaño de la economía en dólares",
+   "nominal GDP"
+  ],
+  "unidad": "USD corrientes",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 258,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "PIB nominal",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "PIB nominal. También: PIB nominal en dólares, PIB a precios corrientes, tamaño de la economía en dólares, nominal GDP. USD corrientes. 258 países y agregados.",
+  "ficha": "PIB nominal (Banco Mundial · World Development Indicators). También: PIB nominal en dólares, PIB a precios corrientes, tamaño de la economía en dólares, nominal GDP. Unidad: USD corrientes. Medida: nivel. Frecuencia anual, 1960–2025. Territorios: 258 países y agregados. Fuente: PIB nominal (wb:NY.GDP.MKTP.CD)."
+ },
+ {
+  "indicador_id": "wb:NY.GDP.MKTP.KD",
+  "nombre": "PIB real",
+  "sinonimos": [
+   "PIB real",
+   "producto interior bruto en términos reales",
+   "tamaño de la economía",
+   "real GDP"
+  ],
+  "unidad": "USD constantes de 2015",
+  "medida": "nivel",
+  "anio_base": "2015",
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 257,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "PIB real",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "PIB real. También: PIB real, producto interior bruto en términos reales, tamaño de la economía, real GDP. USD constantes de 2015. 257 países y agregados.",
+  "ficha": "PIB real (Banco Mundial · World Development Indicators). También: PIB real, producto interior bruto en términos reales, tamaño de la economía, real GDP. Unidad: USD constantes de 2015. Medida: nivel. Año base: 2015. Frecuencia anual, 1960–2025. Territorios: 257 países y agregados. Fuente: PIB real (wb:NY.GDP.MKTP.KD)."
+ },
+ {
+  "indicador_id": "wb:NY.GDP.MKTP.KD.ZG",
+  "nombre": "Crecimiento del PIB real",
+  "sinonimos": [
+   "crecimiento económico",
+   "crecimiento del PIB",
+   "cuánto creció la economía",
+   "recesión",
+   "GDP growth"
+  ],
+  "unidad": "% anual",
+  "medida": "tasa",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1961,
+  "hasta": 2025,
+  "n_territorios": 258,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Crecimiento del PIB real",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Crecimiento del PIB real. También: crecimiento económico, crecimiento del PIB, cuánto creció la economía, recesión, GDP growth. % anual. 258 países y agregados.",
+  "ficha": "Crecimiento del PIB real (Banco Mundial · World Development Indicators). También: crecimiento económico, crecimiento del PIB, cuánto creció la economía, recesión, GDP growth. Unidad: % anual. Medida: tasa. Frecuencia anual, 1961–2025. Territorios: 258 países y agregados. Fuente: Crecimiento del PIB real (wb:NY.GDP.MKTP.KD.ZG)."
+ },
+ {
+  "indicador_id": "wb:NY.GDP.PCAP.KD",
+  "nombre": "PIB real por habitante",
+  "sinonimos": [
+   "PIB per cápita",
+   "renta por habitante",
+   "nivel de vida",
+   "GDP per capita"
+  ],
+  "unidad": "USD constantes de 2015",
+  "medida": "nivel",
+  "anio_base": "2015",
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 257,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "PIB real por habitante",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.KD?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "PIB real por habitante. También: PIB per cápita, renta por habitante, nivel de vida, GDP per capita. USD constantes de 2015. 257 países y agregados.",
+  "ficha": "PIB real por habitante (Banco Mundial · World Development Indicators). También: PIB per cápita, renta por habitante, nivel de vida, GDP per capita. Unidad: USD constantes de 2015. Medida: nivel. Año base: 2015. Frecuencia anual, 1960–2025. Territorios: 257 países y agregados. Fuente: PIB real por habitante (wb:NY.GDP.PCAP.KD)."
+ },
+ {
+  "indicador_id": "wb:SL.UEM.TOTL.ZS",
+  "nombre": "Tasa de desempleo (estimación modelizada OIT)",
+  "sinonimos": [
+   "paro",
+   "desempleo",
+   "tasa de paro",
+   "desocupación",
+   "unemployment rate"
+  ],
+  "unidad": "% de la población activa",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1991,
+  "hasta": 2025,
+  "n_territorios": 231,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Tasa de desempleo (estimación modelizada OIT)",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Tasa de desempleo (estimación modelizada OIT). También: paro, desempleo, tasa de paro, desocupación, unemployment rate. % de la población activa. 231 países y agregados.",
+  "ficha": "Tasa de desempleo (estimación modelizada OIT) (Banco Mundial · World Development Indicators). También: paro, desempleo, tasa de paro, desocupación, unemployment rate. Unidad: % de la población activa. Medida: ratio. Frecuencia anual, 1991–2025. Territorios: 231 países y agregados. Fuente: Tasa de desempleo (estimación modelizada OIT) (wb:SL.UEM.TOTL.ZS)."
+ },
+ {
+  "indicador_id": "wb:SP.POP.TOTL",
+  "nombre": "Población",
+  "sinonimos": [
+   "población",
+   "número de habitantes",
+   "habitantes",
+   "population"
+  ],
+  "unidad": "Personas",
+  "medida": "nivel",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1960,
+  "hasta": 2025,
+  "n_territorios": 261,
+  "territorios": null,
+  "institucion": "Banco Mundial · World Development Indicators",
+  "fuente": "Población",
+  "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000&date=1960%3A2025",
+  "texto_indexado": "Población. También: población, número de habitantes, habitantes, population. Personas. 261 países y agregados.",
+  "ficha": "Población (Banco Mundial · World Development Indicators). También: población, número de habitantes, habitantes, population. Unidad: Personas. Medida: nivel. Frecuencia anual, 1960–2025. Territorios: 261 países y agregados. Fuente: Población (wb:SP.POP.TOTL)."
+ }
+]
