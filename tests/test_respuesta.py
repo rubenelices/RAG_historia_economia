@@ -61,6 +61,33 @@ def test_una_cifra_inventada_hace_que_se_descarte_y_responda_el_plan_b():
     assert "[1]" in r.respuesta and "26,1 %" in r.respuesta      # frase literal de la fuente, con su cita
 
 
+class LLMQueCorrige(LLMFalso):
+    """Primero inventa una cifra; al pedirle la corrección, la quita."""
+    def __init__(self, textos):
+        super().__init__()
+        self.textos, self.mensajes = textos, []
+
+    def completar(self, instrucciones, mensaje, esquema=None):
+        self.mensajes.append(mensaje)
+        self.llamadas += 1
+        return self.textos[self.llamadas - 1]
+
+
+def test_si_el_llm_corrige_su_cifra_inventada_se_muestra_su_segunda_redaccion():
+    llm = LLMQueCorrige(["La crisis empezó en 2007 [2] y el paro llegó al 27,5 % [1].",
+                         "La crisis empezó en 2007 [2] y el paro llegó al 26,1 % en 2013 [1]."])
+    r = responder("¿Qué pasó en la crisis?", OrquestadorFalso("texto"), llm)
+    assert llm.llamadas == 2 and "27,5" in llm.mensajes[1]          # se le dijo qué cifra quitar
+    assert r.modo == "llm" and "26,1 %" in r.respuesta and r.verificacion.correcta
+    assert "27,5" in r.correccion and r.aviso is None
+
+
+def test_si_la_redaccion_es_correcta_no_hay_segundo_intento():
+    llm = LLMFalso("La crisis comenzó en 2007 en Estados Unidos [2].")
+    r = responder("¿Qué pasó en la crisis?", OrquestadorFalso("texto"), llm)
+    assert llm.llamadas == 1 and r.modo == "llm" and r.correccion is None
+
+
 def test_si_el_llm_falla_la_demo_sigue_con_el_plan_b():
     r = responder("¿Qué pasó en la crisis?", OrquestadorFalso("texto"), LLMFalso(error=TimeoutError("30 s")))
     assert r.modo == "sin_llm" and "TimeoutError" in r.aviso and r.respuesta

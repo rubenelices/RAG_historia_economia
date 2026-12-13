@@ -7,8 +7,11 @@ midan exactamente lo mismo:
     2. El código calcula las cifras (y agregados y contrastes entre fuentes).
     3. Sin evidencia suficiente → abstención literal, sin llamar al LLM.
     4. Con evidencia → se construye el paquete y el LLM redacta (si hay LLM).
-    5. La redacción se comprueba: si tiene cifras sin respaldo o citas que no
-       existen, no se muestra y se usa la respuesta sin LLM (plan B).
+    5. La redacción se comprueba. Si tiene cifras sin respaldo o citas que no
+       existen, se le devuelve al LLM una vez diciéndole qué quitar (segundo
+       intento). Si tampoco pasa, no se muestra y se usa la respuesta sin LLM
+       (plan B). El segundo intento solo puede quitar información, nunca
+       añadirla: vuelve a pasar la misma comprobación.
 """
 
 import time
@@ -31,7 +34,27 @@ class Resultado:
     verificacion: object = None
     aviso: str | None = None              # por qué no se usó el LLM, si lo había
     respuesta_llm_descartada: str | None = None
+    correccion: str | None = None         # si el LLM tuvo que reescribir su primera redacción, por qué
     milisegundos: dict = field(default_factory=dict)
+
+
+def mensaje_de_correccion(mensaje, texto, comprobacion):
+    """El mismo paquete de evidencias, más la redacción rechazada y qué hay que quitar.
+
+    >>> from types import SimpleNamespace as N
+    >>> m = mensaje_de_correccion("EVIDENCIAS", "Fue en 1930 [1].", N(cifras_sin_respaldo=["1930"], citas_invalidas=[]))
+    >>> "1930" in m and m.startswith("EVIDENCIAS")
+    True
+    """
+    problemas = []
+    if comprobacion.cifras_sin_respaldo:
+        problemas.append("cifras o años que no aparecen en las evidencias: " + ", ".join(comprobacion.cifras_sin_respaldo))
+    if comprobacion.citas_invalidas:
+        problemas.append("citas que no existen: " + ", ".join(comprobacion.citas_invalidas))
+    return (f"{mensaje}\n\nTu respuesta anterior fue:\n«{texto}»\n\n"
+            f"No se puede mostrar porque contiene {'; '.join(problemas)}. Reescríbela quitando esos datos "
+            "o sustituyéndolos por lo que sí digan las evidencias. No añadas nada que no esté en las evidencias; "
+            "si sin esos datos no puedes responder alguna parte, dilo.")
 
 
 def responder(pregunta, orquestador, cliente=None):
@@ -55,12 +78,19 @@ def responder(pregunta, orquestador, cliente=None):
         try:
             texto = cliente.completar(r.paquete.instrucciones, r.paquete.mensaje).strip()
             comprobacion = verificar(texto, r.paquete, pregunta)
+            if not comprobacion.correcta:        # segundo intento: se le dice qué quitar
+                primera = comprobacion.resumen()
+                mensaje = mensaje_de_correccion(r.paquete.mensaje, texto, comprobacion)
+                texto = cliente.completar(r.paquete.instrucciones, mensaje).strip()
+                comprobacion = verificar(texto, r.paquete, pregunta)
+                r.correccion = (f"La primera redacción del LLM no superó la comprobación automática ({primera}); "
+                                "se le pidió que la corrigiera sin esos datos.")
             if comprobacion.correcta:
                 r.respuesta, r.modo = texto, "llm"
             else:
                 r.respuesta_llm_descartada = texto
-                r.aviso = (f"La redacción del LLM no superó la comprobación automática ({comprobacion.resumen()}) "
-                           "y se muestra la respuesta sin LLM.")
+                r.aviso = (f"La redacción del LLM no superó la comprobación automática ni tras pedirle que la corrigiera "
+                           f"({comprobacion.resumen()}) y se muestra la respuesta sin LLM.")
         except Exception as error:   # API caída, sin saldo, tiempo agotado…: la demo no se para
             r.aviso = f"El LLM no respondió ({type(error).__name__}: {error}); se muestra la respuesta sin LLM."
     if r.respuesta is None:

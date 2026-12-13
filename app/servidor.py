@@ -215,6 +215,7 @@ def consulta(c: Consulta):
         "modo": r.modo,
         "aviso": r.aviso,
         "respuesta_llm_descartada": r.respuesta_llm_descartada,
+        "correccion": r.correccion,
         "periodo": plan.intervalos,
         "origen_periodo": plan.origen_periodo,
         "territorios": plan.grupos_territorio,

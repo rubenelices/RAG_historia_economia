@@ -167,7 +167,9 @@ Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo s
 - se cuentan las frases sin cita;
 - la abstención tiene que ser la frase literal.
 
-Si la redacción del LLM no supera la comprobación, o el LLM falla o tarda demasiado, se muestra la **respuesta sin LLM** (`sin_llm.py`): cifras del bloque [C] con una plantilla fija y frases literales de las fuentes elegidas por parecido con la pregunta. Es menos fluida, pero no puede inventar. La redacción descartada queda visible en «Cómo se preparó».
+**Segundo intento.** Si la redacción no supera la comprobación, se le devuelve al LLM una vez con la lista de lo que falla (por ejemplo, «cifras o años que no aparecen en las evidencias: 1930») y la orden de quitarlo o sustituirlo por lo que digan las evidencias, sin añadir nada. La nueva redacción pasa la misma comprobación, así que solo puede tener menos información, nunca más. Suele ocurrir cuando el modelo completa con lo que sabe de memoria: en «¿Qué anunció Nixon el 15 de agosto de 1971?» escribió los 90 días de congelación de precios, que es cierto pero no está en las fuentes, y en el segundo intento lo dejó en «una congelación de precios y salarios». Cuesta una llamada más (unos 4–8 s) solo en esas preguntas, y la web lo indica bajo la respuesta.
+
+Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda demasiado, se muestra la **respuesta sin LLM** (`sin_llm.py`): cifras del bloque [C] con una plantilla fija y frases literales de las fuentes elegidas por parecido con la pregunta. Es menos fluida, pero no puede inventar. La redacción descartada queda visible en «Cómo se preparó».
 
 **De dónde sale cada evidencia** (pregunta de control): cada [n] lleva título, fecha, sección y páginas, y enlaza al original. Cada [C] lleva institución, indicador, unidad, URL y fecha de descarga, y la consulta SQL que lo obtiene. El fichero original está en `data/raw/` y su huella SHA-256 en `fuentes/inventario.csv`.
 
