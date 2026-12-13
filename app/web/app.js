@@ -231,8 +231,7 @@ function pintarTexto(d) {
       : "No hay documentos en el archivo que traten lo que preguntas.";
     return `<div class="texto"><p>${esc(d.respuesta)}</p><p class="nota">${motivo}</p></div>`;
   }
-  if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, docs)}${
-    d.correccion ? `<p class="nota">${esc(d.correccion)}</p>` : ""}</div>`;
+  if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, docs)}</div>`;
   if (d.modo === "sin_llm") {
     const origen = d.cifras && d.tipo !== "texto"
       ? "las cifras salen de la base de datos y las frases son citas literales de las fuentes"
