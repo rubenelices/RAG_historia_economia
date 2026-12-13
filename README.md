@@ -30,7 +30,7 @@ Desde la carpeta del repositorio:
 python -m venv .venv --system-site-packages   # entorno propio del proyecto (reutiliza torch si ya está instalado)
 source .venv/bin/activate                     # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~3 h con Qwen3; se puede cortar y reanudar)
+# solo la primera vez: descargar y procesar los datos (ver «Reconstruir el corpus»)
 python app/servidor.py             # la aplicación: abre http://localhost:8000
 python -m pytest tests             # pruebas automáticas
 python eval/calibrar_umbral.py     # calibración del umbral de evidencia
@@ -43,7 +43,7 @@ python eval/evaluar_respuestas.py  # 26 preguntas de punta a punta: métricas, E
 
 ## Reconstruir el corpus
 
-Los datos ya están en el repositorio. Para volver a descargarlos desde cero (fase de ingesta, nunca durante una consulta):
+El repositorio no incluye datos, solo la lista de fuentes (`fuentes/`) y los scripts. Para descargarlos y procesarlos (fase de ingesta, nunca durante una consulta):
 
 ```bash
 python scripts/descargar_series.py      # series: Banco Mundial, FRED, Eurostat, Maddison, Jordà-Schularick-Taylor (y FMI, ver abajo)
@@ -61,7 +61,7 @@ Cada fichero queda registrado en `fuentes/inventario.csv` con su URL, fecha de d
 
 Algunos sitios (FMI, CEPAL, ONU, Universidad de Pittsburgh) bloquean las descargas automáticas. Esos documentos llevan `"manual": true` en `fuentes/documentos.json`: `descargar_documentos.py` indica la URL y la ruta donde guardar cada uno desde el navegador y, al volver a ejecutarlo, los registra en el inventario. Los documentos muy largos se trocean solo en parte: el campo `paginas` de `fuentes/documentos.json` indica qué páginas y por qué.
 
-El índice vectorial (`data/processed/indice/`, unos 480 MB) no se sube al repositorio: se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
+Nada de `data/` se sube al repositorio: documentos originales (1,3 GB, muchos con licencia de uso personal), series, `corpus.db`, `economia.db` e índice vectorial (unos 480 MB). El índice se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
 
 ## Requisitos del enunciado
 
