@@ -1,0 +1,21 @@
+{
+  "modelo_embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "solo_local": true,
+  "fragmentos": {
+    "ventana_palabras": 60,
+    "paso_palabras": 48,
+    "minimo_palabras": 25
+  },
+  "busqueda": {
+    "k": 5,
+    "candidatos": 200,
+    "max_por_documento": 2,
+    "umbral_evidencia": 0.5,
+    "candidatos_ficha": 8,
+    "umbral_ficha": 0.5,
+    "margen_ficha": 0.08,
+    "min_no_enciclopedicos": 2,
+    "margen_no_enciclopedicos": 0.1,
+    "piso_no_enciclopedicos": 0.72
+  }
+}

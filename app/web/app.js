@@ -1,13 +1,15 @@
 // La memoria económica · cliente del chat (JavaScript sin dependencias)
 //
 // Cada respuesta llega de /api/consulta con: tipo, respuesta (texto o null),
-// modo (llm | cifras_sin_llm | pendiente_llm | abstencion), documentos (fuentes),
-// cifras (serie calculada), motivos y tiempo. El texto admite citas [n] que
-// apuntan a la fuente n: cuando se conecte el LLM, las pintará igual.
+// modo (llm | sin_llm | solo_fuentes | abstencion), documentos (fuentes),
+// cifras (serie calculada, agregados y contraste entre fuentes), motivos y
+// tiempo. El texto lleva citas [n] (fuente n) y [C] (cifras calculadas), tanto
+// si lo redacta el LLM como si es la respuesta sin LLM (plan B).
 
 const CLAVE_HISTORIAL = "memoria-economica:conversaciones";
 const CLAVE_PLEGADA = "memoria-economica:lateral-plegado";
-const COLORES = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)"];
+const CLAVE_BORRADAS = "memoria-economica:borradas";
+const COLORES = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)", "var(--serie-5)"];
 const TIPOS = { texto: "Explicación", numeros: "Cifras", mixta: "Explicación y cifras", sin_evidencia: "Sin evidencia" };
 const TIPOS_DOC = { enciclopedico: "Enciclopedia", institucional: "Institucional", primario: "Fuente primaria", academico: "Académico" };
 
@@ -27,6 +29,7 @@ const zona = $("#zona");
 const campo = $("#pregunta");
 const enviar = $("#enviar");
 let conversaciones = leer(CLAVE_HISTORIAL, []);
+let borradas = leer(CLAVE_BORRADAS, []);   // ids de chats borrados: que otro navegador no los resucite
 let actual = null;      // id de la conversación abierta
 let ocupado = false;
 
@@ -36,6 +39,35 @@ function leer(clave, porDefecto) {
 }
 function escribir(clave, valor) {
   try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* sin almacenamiento: se pierde al recargar */ }
+}
+
+// ── historial: en el navegador y, además, en el servidor (data/conversaciones.json) ──
+// El navegador guarda los datos por dirección (localhost:8000 ≠ localhost:8001), así que
+// solo con localStorage los chats «desaparecen» al cambiar de puerto o de navegador.
+function guardarHistorial() {
+  escribir(CLAVE_HISTORIAL, conversaciones);
+  escribir(CLAVE_BORRADAS, borradas);
+  fetch("/api/conversaciones", { method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ conversaciones, borradas }) }).catch(() => {});
+}
+
+async function cargarHistorial() {
+  let servidor;
+  try { servidor = await (await fetch("/api/conversaciones")).json(); } catch { return; }
+  borradas = [...new Set([...(servidor.borradas || []), ...borradas])];
+  const fuera = new Set(borradas);
+  // Se juntan los del servidor y los de este navegador: de cada chat, la versión con más turnos.
+  const porId = new Map();
+  for (const c of [...(servidor.conversaciones || []), ...conversaciones]) {
+    if (fuera.has(c.id)) continue;
+    const previa = porId.get(c.id);
+    if (!previa || (c.turnos?.length || 0) > (previa.turnos?.length || 0)) porId.set(c.id, c);
+  }
+  conversaciones = [...porId.values()].sort((a, b) => parseInt(b.id, 36) - parseInt(a.id, 36));
+  const cambia = JSON.stringify({ conversaciones, borradas })
+    !== JSON.stringify({ conversaciones: servidor.conversaciones || [], borradas: servidor.borradas || [] });
+  if (cambia) guardarHistorial(); else escribir(CLAVE_HISTORIAL, conversaciones);
+  pintarHistorial();
 }
 
 // ── marca ──────────────────────────────────────────────────────────────────
@@ -111,7 +143,8 @@ function nueva() {
 
 function borrar(id) {
   conversaciones = conversaciones.filter((c) => c.id !== id);
-  escribir(CLAVE_HISTORIAL, conversaciones);
+  if (!borradas.includes(id)) borradas.push(id);
+  guardarHistorial();
   if (id === actual) nueva(); else pintarHistorial();
 }
 
@@ -150,7 +183,7 @@ async function preguntar(texto) {
 
   conv.turnos.push({ pregunta: texto, datos });
   conversaciones = [conv, ...conversaciones.filter((c) => c.id !== conv.id)];
-  escribir(CLAVE_HISTORIAL, conversaciones);
+  guardarHistorial();
   pintarHistorial();
 
   turno.outerHTML = pintarTurno(texto, datos, conv.turnos.length - 1);
@@ -184,6 +217,7 @@ function enriquecer(texto, fuentes = []) {
   return texto.split(/\n{2,}/).map((parrafo) => {
     let h = esc(parrafo).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     h = h.replace(/\[(\d+)\]/g, (m, n) => (+n >= 1 && +n <= nFuentes ? `<button type="button" class="cita" data-cita="${n}" title="${esc(fuentes[n - 1].titulo)}" aria-label="Ver fuente ${n}: ${esc(fuentes[n - 1].titulo)}">${n}</button>` : m));
+    h = h.replace(/\s?\[C\]/g, ' <button type="button" class="cita cita-c" data-cita="C" title="Cifras calculadas por código a partir de la serie" aria-label="Ver las cifras calculadas">C</button>');
     return `<p>${h}</p>`;
   }).join("");
 }
@@ -198,16 +232,20 @@ function pintarTexto(d) {
     return `<div class="texto"><p>${esc(d.respuesta)}</p><p class="nota">${motivo}</p></div>`;
   }
   if (d.modo === "llm") return `<div class="texto">${enriquecer(d.respuesta, docs)}</div>`;
-  if (d.modo === "cifras_sin_llm") {
+  if (d.modo === "sin_llm") {
+    const origen = d.cifras && d.tipo !== "texto"
+      ? "las cifras salen de la base de datos y las frases son citas literales de las fuentes"
+      : "son frases copiadas literalmente de las fuentes, elegidas por su parecido con la pregunta";
     return `<div class="texto">${enriquecer(d.respuesta, docs)}
-      <p class="nota">Resumen automático de las cifras. La explicación redactada aparecerá cuando se conecte la IA.</p></div>`;
+      <p class="nota">Respuesta automática sin IA: ${origen}.${d.aviso ? ` ${esc(d.aviso)}` : ""}</p></div>`;
   }
-  return `<div class="texto"><p class="nota">La explicación redactada aparecerá cuando se conecte la IA. Mientras tanto, estas son las ${n} fuentes del archivo con las que respondería.</p></div>`;
+  return `<div class="texto"><p class="nota">${d.aviso ? `${esc(d.aviso)} ` : ""}Estas son las ${n} fuentes del archivo que tratan lo que preguntas.</p></div>`;
 }
 
 function textoVariacion(t) {
   const v = t.variacion;
   if ("variacion_pp" in v) return `${signo(v.variacion_pp)}${fmt(v.variacion_pp)} puntos desde ${t.inicio.periodo}`;
+  if ("factor_texto" in v) return `× ${v.factor_texto} desde ${t.inicio.periodo}`;
   if ("variacion_pct" in v) return `${signo(v.variacion_pct)}${pct(v.variacion_pct)} desde ${t.inicio.periodo}`;
   if ("acumulado_pct" in v) return `Acumulado ${signo(v.acumulado_pct)}${pct(v.acumulado_pct)}`;
   if ("media" in v) return `Media ${pct(v.media)}`;
@@ -230,16 +268,23 @@ function pintarCifras(c) {
     ${periodos.map((p) => `<tr><td>${p}</td>${ts.map((t) => `<td>${fmt(t.serie.find((o) => o.periodo === p)?.valor)}</td>`).join("")}</tr>`).join("")}
     </tbody></table>`;
   const notas = [...c.comparaciones, ...c.notas];
+  const enPuntos = (x) => `${fmt(Math.abs(x.diferencia), 2)} ${x.en_puntos ? "puntos" : "%"}`;
+  const contraste = (c.contrastes || []).map((x) => `<li class="${x.coinciden ? "coincide" : "discrepa"}">
+      <strong>${esc(x.institucion)}</strong> (${esc(x.territorio)}): ${x.coinciden
+        ? `coincide, diferencia máxima ${enPuntos(x)}`
+        : `discrepa en ${x.anio_mayor_diferencia}: ${fmt(x.valor_otra)} frente a ${fmt(x.valor_principal)} (${enPuntos(x)})`}
+      <span>${esc(x.nombre)} · ${esc(x.unidad)}</span></li>`).join("");
   return `<section class="tarjeta">
     <div class="tarjeta-cabeza"><p class="tarjeta-titulo">${esc(c.nombre)}</p>
       <p class="tarjeta-unidad">${esc(c.unidad)}${c.anio_base ? ` · base ${esc(c.anio_base)}` : ""}</p></div>
     <div class="tarjeta-grafico"><svg class="grafico" viewBox="0 0 640 220" role="img"
-      data-cifras='${esc(JSON.stringify({ medida: c.medida, territorios: ts }))}'
+      data-cifras='${esc(JSON.stringify({ medida: c.medida, territorios: ts, agregados: (c.agregados || []).map((a) => a.id) }))}'
       aria-label="${esc(`${c.nombre}, ${c.unidad}: ${ts.map((t) => t.nombre).join(", ")}`)}"></svg></div>
-    ${ts.length > 1 ? `<ul class="leyenda">${ts.map((t, i) => `<li><i style="background:${COLORES[i % 4]}"></i>${esc(t.nombre)}</li>`).join("")}</ul>` : ""}
+    ${ts.length > 1 ? `<ul class="leyenda">${ts.map((t, i) => `<li><i style="background:${COLORES[i % COLORES.length]}"></i>${esc(t.nombre)}</li>`).join("")}</ul>` : ""}
     <div class="claves" style="--columnas:${ts.length === 4 ? 2 : Math.min(ts.length, 3)}">${claves}</div>
     <div class="tarjeta-pie"><span>Fuente: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.fuente)}</a>, descargado el ${esc(c.fecha_descarga)}</span>
       <span>${esc(c.indicador_id)}</span>${notas.length ? `<ul>${notas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+    ${contraste ? `<div class="contraste"><p class="contraste-titulo">Contraste con otras fuentes</p><ul>${contraste}</ul></div>` : ""}
     <details><summary>Ver los datos</summary><div class="tabla">${tabla}</div></details>
   </section>`;
 }
@@ -248,7 +293,7 @@ function pintarAcciones(d) {
   const docs = d.modo === "abstencion" ? [] : d.documentos || [];
   const periodo = (d.periodo || []).map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(", ");
   const meta = [TIPOS[d.tipo], periodo, `${fmt(d.milisegundos / 1000, 2)} s`].filter(Boolean).join(" · ");
-  const abiertas = d.modo === "pendiente_llm";   // sin redacción, las fuentes son la respuesta
+  const abiertas = d.modo === "solo_fuentes";   // sin redacción, las fuentes son la respuesta
   const fuentes = docs.map((f, i) => {
     let lugar = f.seccion || "";
     if (f.pagina_inicio) lugar = `${lugar} ${f.pagina_inicio === f.pagina_fin ? `p. ${f.pagina_inicio}` : `pp. ${f.pagina_inicio}–${f.pagina_fin}`}`.trim();
@@ -279,7 +324,17 @@ function pintarAcciones(d) {
     <div class="panel" data-contenido="traza" hidden><div class="traza">
       <h4>Decisiones del sistema</h4><ol>${d.motivos.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>
       ${d.cifras ? `<h4>Consulta a la base de datos</h4><pre>${esc(d.cifras.sql)}</pre>` : ""}
-      ${d.cifras_texto ? `<h4>Cifras que recibe el modelo</h4><pre>${esc(d.cifras_texto)}</pre>` : ""}
+      ${d.verificacion ? `<h4>Comprobación automática</h4>
+        <p class="comprobacion ${d.verificacion.correcta ? "bien" : "mal"}">${esc(d.verificacion.resumen)}</p>` : ""}
+      ${d.respuesta_llm_descartada ? `<h4>Redacción del LLM descartada</h4>
+        <p class="traza-nota">${esc(d.aviso || "")}</p><pre>${esc(d.respuesta_llm_descartada)}</pre>` : ""}
+      ${d.tiempos ? `<h4>Tiempos</h4><p class="traza-nota">Evidencias y cálculo: ${fmt(d.tiempos.evidencias, 0)} ms${d.tiempos.redaccion != null ? ` · redacción: ${fmt(d.tiempos.redaccion, 0)} ms` : ""} · total: ${fmt(d.tiempos.total, 0)} ms</p>` : ""}
+      ${d.paquete_llm ? `<h4>Lo que recibe el LLM</h4>
+        <p class="traza-nota">Unos ${fmt(d.paquete_llm.tokens_aproximados, 0)} tokens: las instrucciones fijas, la pregunta, las evidencias numeradas${d.cifras_texto ? " y las cifras calculadas [C]" : ""}. El modelo no busca ni calcula nada más.</p>
+        <details><summary>Instrucciones (las mismas en todas las preguntas)</summary><pre>${esc(d.paquete_llm.instrucciones)}</pre></details>
+        <details><summary>Mensaje de esta pregunta</summary><pre>${esc(d.paquete_llm.mensaje)}</pre></details>
+        <button type="button" class="leer" data-copiar-paquete>Copiar lo que recibe el LLM</button>`
+        : d.modo === "abstencion" ? `<h4>Lo que recibe el LLM</h4><p class="traza-nota">Nada: sin evidencia suficiente, el sistema se abstiene antes de llamar al modelo.</p>` : ""}
     </div></div>`;
 }
 
@@ -292,7 +347,7 @@ async function valorar(boton) {
   const valor = +boton.dataset.valorar;
   turno.datos.valoracion = turno.datos.valoracion === valor ? null : valor;
   turnoEl.querySelectorAll("[data-valorar]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.valorar === turno.datos.valoracion)));
-  escribir(CLAVE_HISTORIAL, conversaciones);
+  guardarHistorial();
   if (turno.datos.valoracion) {
     fetch("/api/valoracion", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pregunta: turno.pregunta, valoracion: valor, tipo: turno.datos.tipo }) }).catch(() => {});
@@ -341,7 +396,7 @@ function pasoRedondo(bruto) {
 }
 
 function dibujarGrafico(svg) {
-  const { medida, territorios } = JSON.parse(svg.dataset.cifras);
+  const { medida, territorios, agregados } = JSON.parse(svg.dataset.cifras);
   // el ancho del dibujo sigue al real, para que el texto mida siempre lo mismo
   const W = Math.max(300, Math.round(svg.clientWidth || 640)), H = Math.round(Math.min(220, W * 0.5)), m = { l: 44, r: 10, t: 10, b: 26 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -365,8 +420,9 @@ function dibujarGrafico(svg) {
   const cada = Math.max(1, Math.ceil(periodos.length / Math.max(3, Math.floor(W / 80))));
   periodos.forEach((p, i) => { if (i % cada === 0 || i === periodos.length - 1) s += `<text x="${x(p)}" y="${H - 6}" text-anchor="middle">${p}</text>`; });
   territorios.forEach((t, i) => {
-    const color = COLORES[i % 4];
-    s += `<polyline class="linea" stroke="${color}" points="${t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ")}"/>`;
+    const color = COLORES[i % COLORES.length];
+    const calculado = (agregados || []).includes(t.id);   // agregado calculado por el sistema: línea discontinua
+    s += `<polyline class="linea" stroke="${color}"${calculado ? ' stroke-dasharray="6 4"' : ""} points="${t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ")}"/>`;
     t.serie.forEach((o) => {
       const clave = [t.maximo.periodo, t.minimo.periodo, t.fin.periodo].includes(o.periodo);
       if (t.serie.length <= 40 || clave) s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${clave ? 4.5 : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
@@ -389,10 +445,10 @@ function activarGlobo(svg, { periodos, territorios, x, y, W, m }) {
     const alto = 22 + filas.length * 17;
     const gx = x(periodo) + 12 + ancho > W ? x(periodo) - 12 - ancho : x(periodo) + 12;
     capa.innerHTML = `<line class="guia" x1="${x(periodo)}" x2="${x(periodo)}" y1="${m.t}" y2="${svg.viewBox.baseVal.height - m.b}"/>
-      ${filas.map((f) => `<circle cx="${x(periodo)}" cy="${y(f.o.valor)}" r="5" fill="${COLORES[f.i % 4]}" stroke="var(--panel)" stroke-width="2"/>`).join("")}
+      ${filas.map((f) => `<circle cx="${x(periodo)}" cy="${y(f.o.valor)}" r="5" fill="${COLORES[f.i % COLORES.length]}" stroke="var(--panel)" stroke-width="2"/>`).join("")}
       <g class="globo" transform="translate(${gx},${m.t})"><rect width="${ancho}" height="${alto}" rx="7"/>
         <text x="10" y="16" font-weight="600">${periodo}</text>
-        ${filas.map((f, k) => `<circle cx="14" cy="${30 + k * 17}" r="4" fill="${COLORES[f.i % 4]}"/><text x="24" y="${34 + k * 17}">${esc(f.t.nombre)}: ${fmt(f.o.valor)}</text>`).join("")}</g>`;
+        ${filas.map((f, k) => `<circle cx="14" cy="${30 + k * 17}" r="4" fill="${COLORES[f.i % COLORES.length]}"/><text x="24" y="${34 + k * 17}">${esc(f.t.nombre)}: ${fmt(f.o.valor)}</text>`).join("")}</g>`;
   };
   captura.addEventListener("pointermove", mover);
   captura.addEventListener("pointerleave", () => (capa.innerHTML = ""));
@@ -413,7 +469,7 @@ $("#redactor").addEventListener("submit", (e) => {
 });
 
 document.addEventListener("click", async (e) => {
-  const el = e.target.closest("[data-pregunta], [data-abrir], [data-borrar], [data-panel], [data-cita], [data-leer], [data-copiar], [data-valorar], [data-repetir]");
+  const el = e.target.closest("[data-pregunta], [data-abrir], [data-borrar], [data-panel], [data-cita], [data-leer], [data-copiar], [data-copiar-paquete], [data-valorar], [data-repetir]");
   if (!el) return;
   if (el.dataset.pregunta) return preguntar(el.dataset.pregunta);
   if (el.dataset.abrir) { e.preventDefault(); return abrir(el.dataset.abrir); }
@@ -427,6 +483,19 @@ document.addEventListener("click", async (e) => {
     const abrirlo = panel.hidden;
     panel.hidden = !abrirlo;
     el.setAttribute("aria-expanded", String(abrirlo));
+  } else if (el.dataset.cita === "C") {
+    const tarjeta = $(".tarjeta", cuerpo);
+    if (!tarjeta) return;
+    tarjeta.classList.add("resaltada");
+    tarjeta.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setTimeout(() => tarjeta.classList.remove("resaltada"), 1600);
+  } else if (el.hasAttribute("data-copiar-paquete")) {
+    const turno = conversaciones.find((c) => c.id === actual)?.turnos[+el.closest(".turno").dataset.turno];
+    const p = turno?.datos.paquete_llm;
+    if (!p) return;
+    try { await navigator.clipboard.writeText(`INSTRUCCIONES\n${p.instrucciones}\n\nMENSAJE\n${p.mensaje}`); el.textContent = "Copiado"; }
+    catch { el.textContent = "No se pudo copiar"; }
+    setTimeout(() => (el.textContent = "Copiar lo que recibe el LLM"), 1500);
   } else if (el.dataset.cita) {
     const panel = $('[data-contenido="fuentes"]', cuerpo);
     panel.hidden = false;
@@ -482,5 +551,6 @@ alFinal.addEventListener("click", () => zona.scrollTo({ top: zona.scrollHeight, 
 
 dibujarRosetas();
 pintarHistorial();
+cargarHistorial();
 cargarEstado();
 campo.focus();

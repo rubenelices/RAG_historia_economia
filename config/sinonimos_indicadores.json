@@ -7,7 +7,7 @@
   "wb:NY.GDP.PCAP.KD": ["PIB per cápita", "renta por habitante", "nivel de vida", "GDP per capita"],
   "wb:FP.CPI.TOTL.ZG": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"],
   "wb:SL.UEM.TOTL.ZS": ["paro", "desempleo", "tasa de paro", "desocupación", "unemployment rate"],
-  "wb:GC.DOD.TOTL.GD.ZS": ["deuda pública", "deuda del Estado", "endeudamiento público", "government debt"],
+  "wb:GC.DOD.TOTL.GD.ZS": ["deuda pública", "deuda del Estado", "deuda sobre el PIB", "endeudamiento público", "deuda soberana", "government debt"],
   "wb:NE.TRD.GNFS.ZS": ["apertura comercial", "comercio internacional", "globalización comercial", "exportaciones e importaciones", "trade openness"],
   "wb:SP.POP.TOTL": ["población", "número de habitantes", "habitantes", "population"],
 
@@ -27,8 +27,8 @@
   "eurostat:namq_10_gdp:CLV_PCH_SM": ["crecimiento interanual trimestral", "PIB interanual por trimestres"],
   "eurostat:une_rt_a:PC_ACT": ["paro", "desempleo", "tasa de paro", "desocupación", "unemployment rate"],
   "eurostat:une_rt_a:THS_PER": ["número de parados", "personas en paro", "cuántos desempleados", "unemployed persons"],
-  "eurostat:prc_hicp_aind:RCH_A_AVG": ["inflación", "subida de precios", "IPCA", "IPC armonizado", "inflation"],
-  "eurostat:gov_10dd_edpt1:PC_GDP": ["deuda pública", "deuda del Estado sobre el PIB", "deuda soberana", "government debt"],
+  "eurostat:prc_hicp_aind:RCH_A_AVG": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"],
+  "eurostat:gov_10dd_edpt1:PC_GDP": ["deuda pública", "deuda del Estado", "deuda sobre el PIB", "endeudamiento público", "deuda soberana", "government debt"],
   "eurostat:gov_10dd_edpt1:MIO_EUR": ["deuda pública en euros", "volumen de deuda del Estado"],
 
   "fred:A191RL1A225NBEA": ["crecimiento económico de Estados Unidos", "crecimiento del PIB de EE. UU.", "recesión en Estados Unidos", "US GDP growth"],
@@ -41,5 +41,9 @@
   "fred:GFDEGDQ188S": ["deuda pública de Estados Unidos", "deuda federal", "US federal debt"],
 
   "maddison:gdppc": ["PIB per cápita histórico", "renta por habitante a largo plazo", "nivel de vida antes de 1960", "riqueza de los países en la historia"],
-  "maddison:pop": ["población histórica", "habitantes a largo plazo", "población antes de 1960"]
+  "maddison:pop": ["población histórica", "habitantes a largo plazo", "población antes de 1960"],
+
+  "jst:unemp": ["paro", "desempleo", "tasa de paro", "desocupación", "unemployment rate"],
+  "jst:debtgdp": ["deuda pública", "deuda del Estado", "deuda sobre el PIB", "endeudamiento público", "deuda soberana", "government debt"],
+  "jst:cpi": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"]
 }

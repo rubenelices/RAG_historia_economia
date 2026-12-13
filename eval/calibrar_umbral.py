@@ -1,8 +1,8 @@
 """Calibra el umbral de evidencia con preguntas etiquetadas.
 
-Para cada pregunta de eval/preguntas_calibracion.json guarda la puntuación del
+Para cada pregunta de eval/preguntas/calibracion.json guarda la puntuación del
 mejor fragmento y cuántos documentos distintos hay en los resultados con y sin
-diversidad. Después prueba umbrales entre 0,40 y 0,65 y cuenta:
+diversidad. Después prueba umbrales entre 0,20 y 0,70 y cuenta:
     - dentro abstenidas: preguntas con respuesta en el corpus que se rechazarían (error grave),
     - fuera detectadas: preguntas ajenas al tema que se rechazarían (acierto),
     - cercanas detectadas: preguntas de economía sin evidencia que se rechazarían.
@@ -28,7 +28,7 @@ GRUPOS = ("dentro", "fuera", "cercana")
 
 
 def main():
-    preguntas = json.loads((RAIZ / "eval" / "preguntas_calibracion.json").read_text(encoding="utf-8"))
+    preguntas = json.loads((RAIZ / "eval" / "preguntas" / "calibracion.json").read_text(encoding="utf-8"))
     recuperador = Recuperador()
     p = recuperador.parametros
     filas = []
@@ -64,8 +64,13 @@ def main():
         con = np.mean([f["docs_con_diversidad"] for f in filas if f["grupo"] == g])
         print(f"  {g:8} sin diversidad {sin:.1f}  →  con diversidad {con:.1f}")
 
+    # La escala depende del modelo de embeddings: lo que importa es el hueco entre grupos.
+    hueco = puntuaciones["dentro"].min() - np.sort(puntuaciones["fuera"])[-2]
+    print(f"\nHueco entre la peor pregunta «dentro» y la segunda mejor «fuera»: {hueco:+.3f} "
+          "(positivo = se pueden separar con un umbral, dejando fuera solo la más difícil)")
+
     print(f"\n{'umbral':>7} {'dentro abstenidas':>18} {'fuera detectadas':>17} {'cercanas detectadas':>20}")
-    for umbral in np.arange(0.40, 0.651, 0.05):
+    for umbral in np.arange(0.20, 0.701, 0.025):
         d, fu, c = ((puntuaciones[g] < umbral).sum() for g in GRUPOS)
         marca = "  ← configurado" if abs(umbral - p["umbral_evidencia"]) < 1e-9 else ""
         print(f"{umbral:7.2f} {d:>11}/{len(puntuaciones['dentro'])} {fu:>13}/{len(puntuaciones['fuera'])}"

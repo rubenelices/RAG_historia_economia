@@ -22,6 +22,56 @@ RE_SECCION = re.compile(r"^(=+)\s*(.+?)\s*\1$")   # == Causas ==, === Estados Un
 RE_PAGINA = re.compile(r"^\[página (\d+)\]$")      # marcas que ponemos al extraer PDF
 
 
+# Encabezados que abren la bibliografía de un paper o informe (línea sola, quizá numerada).
+RE_BIBLIOGRAFIA = re.compile(
+    r"^\s*(\d+\.?\s*)?(references|bibliography|works cited|literature cited|"
+    r"referencias( bibliogr[aá]ficas)?|bibliograf[ií]a)\s*$",
+    re.IGNORECASE,
+)
+
+
+def quitar_bibliografia(texto, desde=0.5):
+    """Corta el texto en el primer encabezado de bibliografía de su segunda mitad.
+
+    Solo se mira la segunda mitad para no cortar un índice que mencione
+    «Referencias» al principio. Lo que va detrás (anexos) también se descarta.
+
+    >>> quitar_bibliografia("Intro\\n" + "texto " * 20 + "\\nReferences\\nSmith (1999)").split()[-1]
+    'texto'
+    >>> quitar_bibliografia("References\\nuno\\n" + "texto " * 20)[:10]
+    'References'
+    """
+    posicion, total = 0, len(texto)
+    for linea in texto.split("\n"):
+        if posicion >= total * desde and RE_BIBLIOGRAFIA.match(linea):
+            return texto[:posicion]
+        posicion += len(linea) + 1
+    return texto
+
+
+def quitar_paginas_ilegibles(texto, minimo_letras=0.6, minimo_palabras=40):
+    """Quita las páginas de un PDF que son casi solo cifras (tablas) o están casi vacías.
+
+    Las páginas van marcadas con «[página n]». Una página se queda si tiene al
+    menos `minimo_palabras` palabras y al menos `minimo_letras` de sus
+    caracteres (sin espacios) son letras.
+
+    >>> t = "[página 1]\\n" + "texto normal " * 30 + "\\n[página 2]\\n" + "1.2 3.4 5,6 7 8 9 " * 30
+    >>> quitar_paginas_ilegibles(t).count("[página")
+    1
+    """
+    if "[página" not in texto:
+        return texto
+    paginas = re.split(r"(?m)^(?=\[página \d+\]$)", texto)
+    buenas = []
+    for pagina in paginas:
+        sin_espacios = re.sub(r"\s", "", RE_PAGINA.sub("", pagina.split("\n", 1)[0]) + pagina.split("\n", 1)[-1])
+        letras = sum(c.isalpha() for c in sin_espacios)
+        if len(pagina.split()) >= minimo_palabras and sin_espacios and letras / len(sin_espacios) >= minimo_letras:
+            buenas.append(pagina)
+    return "".join(buenas)
+
+
 @dataclass
 class Palabra:
     texto: str

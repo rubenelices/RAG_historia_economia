@@ -60,5 +60,5 @@ class BuscadorIndicadores:
         self.indice = construir(vectorizar([f["texto_indexado"] for f in self.fichas]))
 
     def buscar(self, pregunta, k=3):
-        puntuaciones, ids = self.indice.search(vectorizar(pregunta), k)
+        puntuaciones, ids = self.indice.search(vectorizar(pregunta, consulta=True, clave_prompt="prompt_consulta_fichas"), k)
         return [{"puntuacion": float(s), **self.fichas[i]} for s, i in zip(puntuaciones[0], ids[0]) if i >= 0]

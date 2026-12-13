@@ -7,19 +7,20 @@ Asistente conversacional que responde preguntas de historia económica citando l
 ## Estructura
 
 ```text
-app/                 Aplicación: servidor (FastAPI) y web del chat (HTML, CSS y JavaScript)
-config/              Configuración del único LLM y de los parámetros de recuperación
+app/                    La aplicación: servidor (FastAPI) y web del chat
+src/memoria_economica/  El código del sistema: recuperación, orquestador, cálculo, LLM, comprobación
+config/                 Ajustes del sistema: LLM, recuperación, agregados («Asia») y sinónimos de indicadores
+fuentes/                Qué fuentes se usan y de dónde salen (documentos, Wikipedia, series) e inventario de lo descargado
 data/
-  fuentes.csv        Inventario de fuentes: URL, fecha de descarga, licencia, ruta
-  raw/documentos/    PDF y TXT originales (informes, artículos, discursos)
-  raw/series/        CSV y Excel descargados (Banco Mundial, FRED, Eurostat, Maddison…)
-  processed/         Series normalizadas, catálogo de indicadores e índice vectorial
-docs/                Arquitectura, decisiones, ingesta, recuperación, generación, pruebas y limitaciones
-eval/                Batería de preguntas, resultados y plantilla Excel de la demo
-scripts/             Descarga, ingesta e indexación
-src/memoria_economica/  Código del sistema
-tests/               Pruebas automáticas
+  raw/                  Los ficheros descargados tal cual: PDF, TXT, HTML, CSV, JSON y Excel
+  processed/            Lo que se construye a partir de ellos: corpus.db, economia.db, fichas e índice vectorial
+scripts/                Descarga, ingesta e indexación (se ejecutan una vez, nunca durante una consulta)
+eval/                   Evaluación: preguntas/, los scripts que las pasan y resultados/
+tests/                  Pruebas automáticas
+docs/                   Documentación técnica
 ```
+
+Cada carpeta con varias piezas (`fuentes/`, `eval/`) tiene su propio README.
 
 ## Puesta en marcha
 
@@ -29,33 +30,38 @@ Desde la carpeta del repositorio:
 python -m venv .venv --system-site-packages   # entorno propio del proyecto (reutiliza torch si ya está instalado)
 source .venv/bin/activate                     # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~1 min)
+python scripts/indexar.py          # solo la primera vez: crea el índice vectorial (~3 h con Qwen3; se puede cortar y reanudar)
 python app/servidor.py             # la aplicación: abre http://localhost:8000
 python -m pytest tests             # pruebas automáticas
 python eval/calibrar_umbral.py     # calibración del umbral de evidencia
 python eval/evaluar_fichas.py      # ¿las fichas llevan cada pregunta al indicador correcto?
 python eval/probar_orquestador.py  # plan (rutas, serie, tipo y motivos) de las preguntas de ejemplo
+python eval/evaluar_respuestas.py  # 26 preguntas de punta a punta: métricas, Excel de auditoría y tokens que recibiría el LLM
 ```
+
+**LLM:** NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA (`config/llm.json`; OpenRouter queda como alternativa). Para usarlo, copia `.env.ejemplo` como `.env` y pon tu clave de NVIDIA (build.nvidia.com); `python eval/probar_llm.py` comprueba la conexión con una sola pregunta. Sin clave, la aplicación responde sin LLM: abstención literal si no hay evidencia y, si la hay, las cifras calculadas por código y frases literales de las fuentes, todo con cita. Esa misma respuesta es el plan B cuando el LLM falla o su texto no supera la comprobación automática de cifras y citas. La documentación técnica está en [`docs/documentacion_tecnica.md`](docs/documentacion_tecnica.md). El historial de chats de la web se guarda en `data/conversaciones.json` (no se sube al repositorio), así que no se pierde al cambiar de puerto o de navegador.
 
 ## Reconstruir el corpus
 
 Los datos ya están en el repositorio. Para volver a descargarlos desde cero (fase de ingesta, nunca durante una consulta):
 
 ```bash
-python scripts/descargar_series.py      # 33 series: Banco Mundial, FRED, Eurostat, Maddison
-python scripts/descargar_wikipedia.py   # 69 artículos de Wikipedia en español, con revisión fija
-python scripts/descargar_documentos.py  # 36 documentos institucionales, académicos y fuentes primarias
+python scripts/descargar_series.py      # series: Banco Mundial, FRED, Eurostat, Maddison, Jordà-Schularick-Taylor (y FMI, ver abajo)
+python scripts/descargar_wikipedia.py   # 254 artículos de Wikipedia en español, con revisión fija
+python scripts/descargar_documentos.py  # 807 documentos institucionales, académicos y fuentes primarias (algunos a mano, ver abajo)
 python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere poppler y tesseract)
 python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
 python scripts/generar_fichas.py        # una ficha de texto por indicador (data/processed/fichas_indicadores.json)
-python scripts/fragmentar.py            # trocea los documentos en data/processed/corpus.db
+python scripts/fragmentar.py            # limpia y trocea los documentos en data/processed/corpus.db (116.673 fragmentos)
 python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
-python scripts/indexar.py               # vectoriza los fragmentos y crea el índice FAISS (~1 min)
+python scripts/indexar.py               # vectoriza los fragmentos con Qwen3-Embedding y crea el índice FAISS (~3 h desde cero, reanudable e incremental)
 ```
 
-Cada fichero queda registrado en `data/fuentes.csv` con su URL, fecha de descarga, licencia y huella SHA-256.
+Cada fichero queda registrado en `fuentes/inventario.csv` con su URL, fecha de descarga, licencia y huella SHA-256. `python scripts/listar_fuentes.py` lo resume en `fuentes/lista_fuentes.txt`.
 
-El índice vectorial (`data/processed/indice/`, 25 MB) no se sube al repositorio: se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
+Algunos sitios (FMI, CEPAL, ONU, Universidad de Pittsburgh) bloquean las descargas automáticas. Esos documentos llevan `"manual": true` en `fuentes/documentos.json`: `descargar_documentos.py` indica la URL y la ruta donde guardar cada uno desde el navegador y, al volver a ejecutarlo, los registra en el inventario. Los documentos muy largos se trocean solo en parte: el campo `paginas` de `fuentes/documentos.json` indica qué páginas y por qué.
+
+El índice vectorial (`data/processed/indice/`, unos 480 MB) no se sube al repositorio: se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
 
 ## Requisitos del enunciado
 

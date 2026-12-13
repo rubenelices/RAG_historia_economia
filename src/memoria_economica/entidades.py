@@ -5,9 +5,12 @@ Alemania), así que se resuelve con reglas y con la tabla de alias de
 economia.db, sin LLM. Cada regla se puede probar con un test.
 """
 
+import json
 import re
 import sqlite3
 from datetime import date
+from functools import lru_cache
+from pathlib import Path
 
 from .texto import clave
 
@@ -40,6 +43,8 @@ PERIODOS_CON_NOMBRE = {
 
 DECADAS = {"veinte": 1920, "treinta": 1930, "cuarenta": 1940, "cincuenta": 1950, "sesenta": 1960,
            "setenta": 1970, "ochenta": 1980, "noventa": 1990}
+
+MANDATOS = Path(__file__).resolve().parents[2] / "config" / "mandatos.json"
 
 ANIO = r"(1[89]\d\d|20[0-3]\d)"
 ULTIMO_ANIO = date.today().year - 1   # último año completo: hasta donde llega «después de 2008»
@@ -94,10 +99,35 @@ def periodos(pregunta):
             usados.add(m.group(1))
     if intervalos:
         return sorted(set(intervalos)), "explicito"
+    encontrados = mandatos(pregunta)
+    if encontrados:
+        return sorted({tuple(i) for m in encontrados for i in m["intervalos"]}), "mandato"
     for nombre, intervalo in PERIODOS_CON_NOMBRE.items():
         if nombre in texto:
             return [intervalo], "nombrado"
     return [], None
+
+
+@lru_cache(maxsize=None)
+def leer_mandatos(ruta=MANDATOS):
+    return json.loads(ruta.read_text(encoding="utf-8"))["mandatos"] if ruta.exists() else []
+
+
+def mandatos(pregunta):
+    """Gobernantes o responsables económicos que nombra la pregunta, con el periodo de su mandato.
+
+    >>> [(m["persona"], m["intervalos"]) for m in mandatos("¿Cómo influyó Zapatero en el PIB de España?")]
+    [('José Luis Rodríguez Zapatero', [(2004, 2011)])]
+    >>> mandatos("¿Qué fue el franco suizo?")
+    []
+    """
+    texto = f" {clave(pregunta)} "
+    encontrados = []
+    for m in leer_mandatos():
+        if any(f" {nombre} " in texto for nombre in m["nombres"]):
+            intervalos = [(a, b if b is not None else ULTIMO_ANIO) for a, b in m["periodos"]]
+            encontrados.append({**m, "intervalos": intervalos})
+    return encontrados
 
 
 def cargar_alias(ruta):

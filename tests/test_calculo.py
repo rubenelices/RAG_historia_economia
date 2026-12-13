@@ -6,19 +6,20 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from memoria_economica.calculo import a_texto, calcular, crecimiento_acumulado  # noqa: E402
+from memoria_economica.calculo import a_texto, calcular, contrastar, crecimiento_acumulado  # noqa: E402
 
 
 def base(indicadores, observaciones):
     """Base en memoria con el mismo esquema que economia.db (solo las columnas que se usan)."""
     con = sqlite3.connect(":memory:")
     con.executescript("""
-        CREATE TABLE fuentes (fuente_id, titulo, url, fecha_descarga, ruta);
+        CREATE TABLE fuentes (fuente_id, titulo, url, fecha_descarga, ruta, institucion);
         CREATE TABLE indicadores (indicador_id, nombre, unidad, medida, anio_base, frecuencia, fuente_id);
         CREATE TABLE territorios (territorio_id, nombre);
         CREATE TABLE observaciones (indicador_id, territorio_id, periodo, anio, valor, estado, ubicacion);
-        INSERT INTO fuentes VALUES ('f', 'Fuente de prueba', 'https://ejemplo', '2026-11-25', 'data/raw/x.json');
-        INSERT INTO territorios VALUES ('ESP', 'España'), ('EA20', 'Zona euro');
+        INSERT INTO fuentes VALUES ('f', 'Fuente de prueba', 'https://ejemplo', '2026-11-25', 'data/raw/x.json', 'Instituto · Base');
+        INSERT INTO territorios VALUES ('ESP', 'España'), ('EA20', 'Zona euro'),
+            ('EAS', 'Asia oriental y el Pacífico'), ('SAS', 'Asia meridional'), ('DEU', 'Alemania');
     """)
     con.executemany("INSERT INTO indicadores VALUES (?,?,?,?,?,?,'f')", indicadores)
     con.executemany("INSERT INTO observaciones VALUES (?,?,?,?,?,?,?)", observaciones)
@@ -73,3 +74,67 @@ def test_valores_provisionales_quedan_anotados():
     con = base([("paro", "Paro", "%", "ratio", None, "anual")], obs("paro", "ESP", {2024: 11.4, 2025: 10.4}, "p"))
     e = calcular("paro", ["ESP"], [(2024, 2025)], con)
     assert any("provisional" in n for n in e.notas)
+
+
+# ── agregados, factor y contraste entre fuentes ────────────────────────────
+CRECIMIENTO, PIB_REAL = "wb:NY.GDP.MKTP.KD.ZG", "wb:NY.GDP.MKTP.KD"
+
+
+def test_asia_se_agrega_con_el_crecimiento_de_la_suma_del_pib():
+    niveles = {"EAS": {2019: 100.0, 2020: 99.0, 2021: 105.0}, "SAS": {2019: 50.0, 2020: 47.0, 2021: 51.0}}
+    tasas = {t: {a: (v[a] / v[a - 1] - 1) * 100 for a in (2020, 2021)} for t, v in niveles.items()}
+    con = base([(CRECIMIENTO, "Crecimiento", "% anual", "tasa", None, "anual"),
+                (PIB_REAL, "PIB real", "USD constantes de 2015", "nivel", None, "anual")],
+               [o for t in niveles for o in obs(CRECIMIENTO, t, tasas[t]) + obs(PIB_REAL, t, niveles[t])])
+    e = calcular(CRECIMIENTO, ["EAS", "SAS"], [(2020, 2021)], con)
+    asia = e.resumenes[-1]
+    assert asia.territorio_id == "ASIA"
+    # 2020: (99 + 47) / (100 + 50) − 1 = −2,67 %: no es la media simple de −1 % y −6 %
+    assert asia.observaciones[0].valor == pytest.approx((146 / 150 - 1) * 100)
+    assert e.agregados[0]["componentes"] == ["EAS", "SAS"]
+    assert any("incluye" in n and "Método" in n for n in e.notas)
+
+
+def test_sin_metodo_de_agregacion_se_muestran_las_regiones_y_se_explica():
+    con = base([("wb:SL.UEM.TOTL.ZS", "Paro", "% de la población activa", "ratio", None, "anual")],
+               obs("wb:SL.UEM.TOTL.ZS", "EAS", {2020: 4.3}) + obs("wb:SL.UEM.TOTL.ZS", "SAS", {2020: 7.6}))
+    e = calcular("wb:SL.UEM.TOTL.ZS", ["EAS", "SAS"], [(2020, 2020)], con)
+    assert [r.territorio_id for r in e.resumenes] == ["EAS", "SAS"]
+    assert any("no se agrega" in n for n in e.notas)
+
+
+def test_cambios_enormes_se_expresan_como_factor():
+    con = base([("ipc", "IPC", "Índice, 1990 = 100", "indice", "1990", "anual")],
+               obs("ipc", "DEU", {1918: 4.7e-11, 1923: 2.388}))
+    e = calcular("ipc", ["DEU"], [(1918, 1923)], con)
+    assert "50.800 millones veces" in a_texto(e)
+
+
+def test_el_contraste_detecta_si_dos_fuentes_discrepan_y_las_atribuye():
+    con = base([("a", "Paro A", "% de la población activa", "ratio", None, "anual"),
+                ("b", "Paro B", "% de la población activa", "ratio", None, "anual"),
+                ("c", "Paro C", "% de la población activa", "ratio", None, "anual")],
+               obs("a", "ESP", {2012: 24.8, 2013: 26.1}) + obs("b", "ESP", {2012: 24.9, 2013: 26.0})
+               + obs("c", "ESP", {2012: 25.0, 2013: 27.5}))
+    a, b, c = (calcular(i, ["ESP"], [(2012, 2013)], con) for i in "abc")
+    assert contrastar(a, b)[0]["coinciden"]
+    discrepancia = contrastar(a, c)[0]
+    assert not discrepancia["coinciden"] and discrepancia["anio_mayor_diferencia"] == 2013
+    assert discrepancia["diferencia"] == pytest.approx(1.4)
+
+
+def test_niveles_e_indices_anuales_cortos_dan_la_variacion_de_cada_anio():
+    con = base([("pib", "PIB real (índice)", "Índice, 2020 = 100", "indice", "2020", "anual")],
+               obs("pib", "ESP", {2019: 112.2, 2020: 100.0, 2021: 106.7}))
+    e = calcular("pib", ["ESP"], [(2019, 2021)], con)
+    anuales = dict(e.resumenes[0].variacion["anuales"])
+    assert anuales["2020"] == pytest.approx(-10.87, abs=0.01) and anuales["2021"] == pytest.approx(6.7)
+    assert "2020: -10,9 %" in a_texto(e)
+
+
+def test_la_variacion_del_primer_anio_usa_el_anio_anterior_y_lo_muestra():
+    con = base([("pib", "PIB real (índice)", "Índice, 2020 = 100", "indice", "2020", "anual")],
+               obs("pib", "ESP", {2019: 112.2, 2020: 100.0, 2021: 106.7, 2022: 113.5}))
+    e = calcular("pib", ["ESP"], [(2020, 2022)], con)
+    texto = a_texto(e)
+    assert "punto de partida, 2019: 112" in texto and "2020: -10,9 %" in texto

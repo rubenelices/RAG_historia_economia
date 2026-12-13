@@ -236,3 +236,21 @@ data/processed/observaciones.csv
 # Herramientas internas de depuración (no se entregan)
 herramientas/
 .streamlit/
+
+# Historial de chats de la web (personal, no se entrega)
+data/conversaciones.json
+data/conversaciones.tmp
+
+# Copia del índice con el modelo anterior (MiniLM), regenerable
+data/processed/indice_minilm/
+data/processed/indice_parcial/
+
+# Documentos originales y corpus troceado: no se suben (1,3 GB y 120 MB, y muchas
+# licencias solo permiten uso personal). Se regeneran con los scripts a partir de
+# fuentes/documentos.json y wikipedia.json; fuentes/inventario.csv guarda la URL,
+# la fecha y la huella SHA-256 de cada fichero para comprobar que es el mismo.
+data/raw/documentos/
+data/processed/corpus.db
+
+# Descargas temporales de los agentes de búsqueda
+dl/

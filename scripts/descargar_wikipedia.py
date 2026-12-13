@@ -1,8 +1,8 @@
-"""Descarga como TXT los artículos de config/wikipedia.json y registra su revisión exacta.
+"""Descarga como TXT los artículos de fuentes/wikipedia.json y registra su revisión exacta.
 
 Cada artículo se guarda en data/raw/documentos/wikipedia/<hito>/<titulo>.txt
 con el texto plano que devuelve la API de MediaWiki (extensión TextExtracts).
-En data/fuentes.csv se anota el enlace permanente a la revisión descargada
+En fuentes/inventario.csv se anota el enlace permanente a la revisión descargada
 (…/index.php?oldid=N), de modo que la cita apunte siempre al mismo texto
 aunque el artículo cambie después.
 
@@ -25,7 +25,7 @@ from urllib.parse import quote, urlencode
 
 from inventario import RAIZ, bajar, guardar_inventario, leer_inventario
 
-CONFIG = RAIZ / "config" / "wikipedia.json"
+CONFIG = RAIZ / "fuentes" / "wikipedia.json"
 DESTINO = RAIZ / "data" / "raw" / "documentos" / "wikipedia"
 MIN_PALABRAS = 150
 

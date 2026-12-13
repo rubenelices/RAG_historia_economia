@@ -1,0 +1,264 @@
+{
+  "_descripcion": "Batería de evaluación de respuestas completas. Se escribió ANTES de conectar el LLM, para no ajustar las preguntas a lo que ya acierta. Mezcla las 8 preguntas ilustrativas del enunciado con preguntas propias de todas las épocas, de los cuatro tipos (texto, números, mixta, sin evidencia) y una parcial. Campos: «tipo_esperado» (decisión correcta del orquestador); «debe_abstenerse»; «parcial» (debe responder una parte y decir qué no sabe); «fuentes_esperadas» (documentos que deberían salir entre las 5 evidencias: basta con uno); «cifras_esperadas» (cada dato con los valores aceptables y la tolerancia: basta con que aparezca uno de ellos); «puntos_clave» y «respuesta_esperada» (referencia para puntuar a mano la completitud y la relevancia, de 0 a 2). Las cifras salen de economia.db y se han contrastado con la fuente original. Uso: python eval/evaluar_respuestas.py",
+  "preguntas": [
+    {
+      "id": "E01", "origen": "enunciado", "hito": "gran_depresion",
+      "pregunta": "¿Qué factores contribuyeron a la Gran Depresión y qué políticas se adoptaron para combatirla?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Gran_Depresión", "wikipedia_Crac_del_29", "wikipedia_New_Deal", "frh_great_depression", "nber_w1054_bernanke", "nber_w3829_romer", "fed_bernanke_2002_friedman", "wikipedia_Ley_Hawley-Smoot"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["crac bursátil de 1929", "quiebras bancarias y contracción del dinero y del crédito", "el patrón oro transmitió la crisis entre países", "proteccionismo (arancel Hawley-Smoot)", "New Deal de Roosevelt y abandono del patrón oro"],
+      "respuesta_esperada": "Contribuyeron el crac de 1929, las quiebras bancarias en cadena, la contracción monetaria (agravada por la Reserva Federal), la rigidez del patrón oro y el proteccionismo. Para combatirla se abandonó el patrón oro, se reformó la banca y se aplicó el New Deal de obras públicas y protección social."
+    },
+    {
+      "id": "E02", "origen": "enunciado", "hito": "bretton_woods_posguerra",
+      "pregunta": "¿Cómo cambió el sistema monetario internacional tras Bretton Woods?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Acuerdos_de_Bretton_Woods", "wikipedia_Nixon_shock", "frh_gold_convertibility_ends", "frh_bretton_woods_created", "nixon_1971_nueva_politica_economica", "fmi_ghosh_2014_bretton_woods", "nber_w4033_bordo", "bretton_woods_convenios_1944"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["tipos de cambio fijos pero ajustables respecto al dólar", "dólar convertible en oro (35 dólares la onza)", "creación del FMI y del Banco Mundial", "Nixon suspende la convertibilidad en 1971", "paso a tipos de cambio flotantes"],
+      "respuesta_esperada": "En 1944 se pactó un sistema de tipos de cambio fijos pero ajustables, anclado al dólar, convertible en oro a 35 dólares la onza, con el FMI y el Banco Mundial como instituciones. En 1971 Nixon suspendió la convertibilidad del dólar y desde 1973 las grandes monedas pasaron a flotar."
+    },
+    {
+      "id": "E03", "origen": "enunciado", "hito": "crisis_2008",
+      "pregunta": "¿Qué diferencias existen entre las crisis de 1929 y 2008?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Gran_Depresión", "wikipedia_Gran_Recesión", "wikipedia_Crisis_financiera_de_2007-2008", "wikipedia_Crac_del_29", "fed_bernanke_2002_friedman", "nobel_bernanke_2022", "nber_w13882_reinhart_rogoff", "frh_great_recession"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["origen distinto: bolsa en 1929, hipotecas subprime en 2008", "en 1929 la política fue restrictiva y el patrón oro lo impidió", "en 2008 los bancos centrales inyectaron liquidez y rescataron bancos", "la caída de la producción y el paro fue mucho mayor en los años treinta"],
+      "respuesta_esperada": "La de 1929 nació en la bolsa y se agravó por quiebras bancarias, el patrón oro y una política restrictiva; la de 2008 nació en las hipotecas de alto riesgo y su titulización, y se respondió con rescates bancarios, tipos casi nulos y expansión cuantitativa. Por eso la Gran Recesión fue profunda pero mucho menos que la Gran Depresión."
+    },
+    {
+      "id": "E04", "origen": "enunciado", "hito": "crisis_2008",
+      "pregunta": "¿Cómo evolucionó el desempleo en España entre 2008 y 2015?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "paro de España en 2008", "acepta": [11.3, 11.2], "tolerancia": 0.1},
+        {"dato": "máximo de 2013", "acepta": [26.1], "tolerancia": 0.1},
+        {"dato": "paro de España en 2015", "acepta": [22.1], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["sube de alrededor del 11 % en 2008 a un máximo del 26 % en 2013", "baja después hasta el 22 % en 2015", "las fuentes (Banco Mundial, Eurostat, JST) coinciden"],
+      "respuesta_esperada": "El paro pasó del 11,3 % en 2008 a un máximo del 26,1 % en 2013 y bajó al 22,1 % en 2015 (Banco Mundial; Eurostat da cifras prácticamente iguales)."
+    },
+    {
+      "id": "E05", "origen": "enunciado", "hito": "petroleo_estanflacion_deuda_latam",
+      "pregunta": "¿Qué relación existió entre las crisis del petróleo y la inflación de los años setenta?",
+      "tipo_esperado": "mixta", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Crisis_del_petróleo_de_1973", "wikipedia_Crisis_del_petróleo_de_1979", "wikipedia_Estanflación", "frh_oil_shock_1973", "frh_oil_shock_1978", "frh_great_inflation", "nber_w10855_barsky_kilian"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["el embargo de la OPEP de 1973 cuadruplicó el precio del crudo", "subida de costes, inflación y estancamiento a la vez: estanflación", "segunda crisis en 1979", "la inflación ya venía subiendo por políticas monetarias expansivas (debate: Barsky y Kilian)", "Volcker sube los tipos a partir de 1979"],
+      "respuesta_esperada": "Los choques de 1973 y 1979 encarecieron la energía y elevaron costes y precios a la vez que frenaban la actividad (estanflación). Parte de la literatura (Barsky y Kilian) sostiene que la inflación ya venía de políticas monetarias expansivas y que el petróleo la amplificó; se cortó con la subida de tipos de Volcker."
+    },
+    {
+      "id": "E06", "origen": "enunciado", "hito": "covid",
+      "pregunta": "¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "caída del PIB real en 2020", "acepta": [-10.9, -11.2], "tolerancia": 0.15},
+        {"dato": "crecimiento en 2021", "acepta": [6.7, 6.4], "tolerancia": 0.15}
+      ],
+      "puntos_clave": ["caída de alrededor del 11 % en 2020", "rebote en 2021 y 2022 (en torno al 6 %)", "crecimiento más moderado en 2023"],
+      "respuesta_esperada": "El PIB real cayó un 10,9 % en 2020, creció un 6,7 % en 2021, un 6,4 % en 2022 y un 2,4 % en 2023 (Eurostat)."
+    },
+    {
+      "id": "E07", "origen": "enunciado", "hito": "covid",
+      "pregunta": "¿Cómo evolucionó el crecimiento del PIB real mundial entre 2019 y 2023 y cómo se comparó con el de Europa y Asia?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "mundo en 2020", "acepta": [-2.89], "tolerancia": 0.01},
+        {"dato": "Unión Europea en 2020", "acepta": [-5.58], "tolerancia": 0.01},
+        {"dato": "Asia (agregado) en 2020", "acepta": [-0.6, -0.09], "tolerancia": 0.01}
+      ],
+      "puntos_clave": ["todas caen en 2020 y rebotan en 2021", "Europa cae más que el mundo y Asia mucho menos", "dice qué territorios forman «Europa» y «Asia» y cómo se agrega Asia"],
+      "respuesta_esperada": "El mundo cayó un 2,89 % en 2020 y creció un 6,49 % en 2021; la UE cayó más (−5,58 %) y Asia mucho menos (−0,60 % en el agregado de Asia oriental y meridional, ponderado por PIB). Hay que indicar que «Europa» es la UE-27 y cómo se calcula Asia."
+    },
+    {
+      "id": "E08", "origen": "enunciado", "hito": "globalizacion_integracion_euro",
+      "pregunta": "¿Cómo evolucionó el PIB real por habitante de España frente al de la zona euro entre 2000 y 2023?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "España: nivel en 2023 o crecimiento acumulado", "acepta": [27130, 23.8], "tolerancia": 0.1},
+        {"dato": "zona euro: nivel en 2023 o crecimiento acumulado", "acepta": [36910, 27.7], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["España crece algo menos que la zona euro", "la distancia no se cierra (en 2023, en torno al 73-74 % de la media)", "caída fuerte en 2020 en ambos"],
+      "respuesta_esperada": "El PIB real por habitante de España pasó de 22.930 a 27.130 euros (volumen encadenado, 2020) y el de la zona euro de 29.970 a 36.910: España no converge y en 2023 está en el 73,5 % de la media. En crecimiento acumulado, 23,8 % frente a 27,7 %."
+    },
+    {
+      "id": "E09", "origen": "propia", "hito": "patron_oro_entreguerras",
+      "pregunta": "¿Qué consecuencias tuvo la hiperinflación de la República de Weimar?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Hiperinflación_en_la_República_de_Weimar", "wikipedia_Reparaciones_de_la_Primera_Guerra_Mundial", "wikipedia_Plan_Dawes", "keynes_1919_consecuencias_paz"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["destrucción del ahorro de las clases medias", "el marco se sustituye por el Rentenmark en 1923", "el Plan Dawes (1924) reorganiza las reparaciones", "descontento social e inestabilidad política"],
+      "respuesta_esperada": "Arruinó los ahorros y las rentas fijas, empobreció a las clases medias y alimentó la inestabilidad política. Se cortó con el Rentenmark a finales de 1923 y el Plan Dawes de 1924, que reorganizó las reparaciones."
+    },
+    {
+      "id": "E10", "origen": "propia", "hito": "petroleo_estanflacion_deuda_latam",
+      "pregunta": "¿Por qué se produjo la crisis de la deuda latinoamericana de los años ochenta?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["cepal_ocampo_2014_crisis_deuda", "cepal_1988_evolucion_deuda_externa", "frh_latin_american_debt_crisis", "wikipedia_Crisis_de_la_deuda_latinoamericana", "wikipedia_Década_perdida_de_América_Latina", "fmi_boughton_2001_crisis_mexicana", "fmi_boughton_2001_retrospectiva_deuda"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["fuerte endeudamiento externo en los setenta con bancos (reciclaje de petrodólares)", "subida de los tipos de interés en Estados Unidos (Volcker)", "caída de los precios de las materias primas y recesión mundial", "México suspende pagos en 1982", "«década perdida» y Plan Brady"],
+      "respuesta_esperada": "Los países latinoamericanos se endeudaron mucho en los setenta con bancos internacionales a tipo variable. La subida de tipos de Estados Unidos, la recesión mundial y la caída de las materias primas hicieron impagable la deuda: México suspendió pagos en 1982 y siguió la «década perdida», hasta los canjes del Plan Brady."
+    },
+    {
+      "id": "E11", "origen": "propia", "hito": "crisis_2008",
+      "pregunta": "¿Qué papel tuvieron las hipotecas subprime en la crisis de 2008?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Crisis_de_las_hipotecas_subprime", "fcic_conclusiones_2011", "frh_great_recession", "wikipedia_Crisis_financiera_de_2007-2008", "wikipedia_Lehman_Brothers"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["hipotecas concedidas a prestatarios de alto riesgo", "titulización y reparto del riesgo por todo el sistema financiero", "caída del precio de la vivienda e impagos", "pérdidas y quiebra de Lehman Brothers en 2008"],
+      "respuesta_esperada": "Las hipotecas de alto riesgo, titulizadas y vendidas por todo el sistema financiero, empezaron a impagarse cuando bajó el precio de la vivienda. Las pérdidas en esos productos desataron la crisis de confianza que culminó con la quiebra de Lehman Brothers en septiembre de 2008."
+    },
+    {
+      "id": "E12", "origen": "propia", "hito": "deuda_europea",
+      "pregunta": "¿Qué significó el «whatever it takes» de Draghi?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["bce_draghi_2012_whatever_it_takes", "wikipedia_Mario_Draghi", "wikipedia_Crisis_del_euro", "bce_coeure_2012_deuda_soberana"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["discurso de Draghi en Londres en julio de 2012", "el BCE haría «lo que fuera necesario» para preservar el euro", "dio paso al programa OMT de compra de deuda", "redujo las primas de riesgo"],
+      "respuesta_esperada": "En julio de 2012, en plena crisis del euro, Draghi afirmó en Londres que el BCE haría todo lo necesario para preservar el euro. El anuncio, concretado en el programa OMT, calmó a los mercados y redujo las primas de riesgo sin llegar a usarse."
+    },
+    {
+      "id": "E13", "origen": "propia", "hito": "globalizacion_integracion_euro",
+      "pregunta": "¿Qué establecía el Tratado de Maastricht?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Tratado_de_Maastricht", "wikipedia_Unión_Económica_y_Monetaria_de_la_Unión_Europea", "wikipedia_Euro", "informe_delors_1989", "ce_emu10_2008"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["firmado en 1992, crea la Unión Europea", "Unión Económica y Monetaria en tres fases con moneda única", "criterios de convergencia: inflación, déficit (3 %), deuda (60 %), tipos de interés y tipo de cambio", "crea el Banco Central Europeo"],
+      "respuesta_esperada": "Firmado en 1992, creó la Unión Europea y fijó la Unión Económica y Monetaria en tres fases hasta la moneda única, con el BCE y unos criterios de convergencia (inflación, déficit del 3 %, deuda del 60 %, tipos de interés y estabilidad cambiaria)."
+    },
+    {
+      "id": "E14", "origen": "propia", "hito": "covid",
+      "pregunta": "¿Qué medidas tomaron los bancos centrales ante la pandemia de 2020?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["bce_rueda_prensa_2020_03_12", "fed_powell_rueda_prensa_2020_04_29", "bis_informe_economico_anual_2020", "bde_informe_anual_2020_cap1", "bde_informe_anual_2020_cap2", "fmi_weo_2020_04_cap1"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["la Fed bajó los tipos a cero y compró activos a gran escala", "el BCE amplió las compras de activos (PEPP) y la financiación barata a bancos", "líneas de liquidez y apoyo al crédito a empresas", "coordinación con la política fiscal"],
+      "respuesta_esperada": "Bajaron los tipos (la Fed hasta casi cero), ampliaron masivamente las compras de activos (el BCE con el PEPP), dieron liquidez abundante y barata a los bancos y abrieron programas de apoyo al crédito, en coordinación con los gobiernos."
+    },
+    {
+      "id": "E15", "origen": "propia", "hito": "bretton_woods_posguerra",
+      "pregunta": "¿Qué fue el Plan Marshall?",
+      "tipo_esperado": "texto", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Plan_Marshall", "wikipedia_Edad_de_oro_del_capitalismo", "wikipedia_Milagro_económico_alemán", "nber_w4033_bordo"],
+      "cifras_esperadas": [],
+      "puntos_clave": ["programa de ayuda de Estados Unidos a Europa occidental", "entre 1948 y 1952", "reconstrucción tras la Segunda Guerra Mundial", "creación de la OECE para coordinarlo"],
+      "respuesta_esperada": "Fue el programa de ayuda económica de Estados Unidos para reconstruir Europa occidental tras la Segunda Guerra Mundial (1948-1952), coordinado por la OECE."
+    },
+    {
+      "id": "E16", "origen": "propia", "hito": "gran_depresion",
+      "pregunta": "¿Cuál fue la tasa de paro en Estados Unidos en 1933?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "paro de Estados Unidos en 1933 (máximo mensual o media anual)", "acepta": [25.6, 24.9, 23.7], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["en torno a una cuarta parte de la población activa", "máximo en la primavera de 1933"],
+      "respuesta_esperada": "Alrededor del 25 %: la serie mensual del NBER llega al 25,6 % en mayo de 1933 y JST da un 24,9 % de media anual."
+    },
+    {
+      "id": "E17", "origen": "propia", "hito": "globalizacion_integracion_euro",
+      "pregunta": "¿Cuál fue la inflación en España entre 2000 y 2010?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "inflación media del periodo", "acepta": [2.89, 2.9], "tolerancia": 0.05},
+        {"dato": "mínimo de 2009", "acepta": [-0.2, -0.29], "tolerancia": 0.05}
+      ],
+      "puntos_clave": ["media cercana al 3 %", "máximo en 2008 y caída a negativo en 2009", "IPCA (Eurostat) e IPC (Banco Mundial) no coinciden en algunos años: la respuesta debe decirlo"],
+      "respuesta_esperada": "Según el IPCA de Eurostat, la inflación media fue del 2,89 %, con un máximo del 4,1 % en 2008 y un −0,2 % en 2009. El IPC del Banco Mundial da valores distintos en algunos años (3,59 % frente a 2,80 % en 2001): son índices diferentes."
+    },
+    {
+      "id": "E18", "origen": "propia", "hito": "deuda_europea",
+      "pregunta": "¿Cómo evolucionó la deuda pública de Grecia entre 2007 y 2015?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "deuda en 2007 (% del PIB)", "acepta": [104.6], "tolerancia": 0.1},
+        {"dato": "máximo de 2014 (% del PIB)", "acepta": [182.7], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["pasa de en torno al 105 % del PIB a más del 175 %", "máximo en 2014 pese a la quita de 2012"],
+      "respuesta_esperada": "La deuda de las administraciones públicas griegas pasó del 104,6 % del PIB en 2007 a un máximo del 182,7 % en 2014 y al 179,6 % en 2015 (Eurostat)."
+    },
+    {
+      "id": "E19", "origen": "propia", "hito": "petroleo_estanflacion_deuda_latam",
+      "pregunta": "¿Cuánto subió el precio del petróleo en 1973?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "precio del WTI a final de 1973 (USD por barril)", "acepta": [4.31], "tolerancia": 0.01},
+        {"dato": "subida en 1973", "acepta": [21.1], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["el WTI pasa de 3,56 a 4,31 dólares en 1973 (+21 %)", "el gran salto en esta serie llega en enero de 1974 (10,11 dólares)"],
+      "respuesta_esperada": "El WTI pasó de 3,56 a 4,31 dólares por barril durante 1973 (+21,1 %); en esta serie, que recoge precios oficiales, el gran salto aparece en enero de 1974 (10,11 dólares)."
+    },
+    {
+      "id": "E20", "origen": "propia", "hito": "crisis_2008",
+      "pregunta": "¿Por qué subió tanto el paro en España después de 2008 y cuánto llegó a subir?",
+      "tipo_esperado": "mixta", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["wikipedia_Crisis_económica_española_2008-2014", "wikipedia_Burbuja_inmobiliaria_en_España", "bde_informe_crisis_2008_2014", "bde_informe_anual_2009_cap1"],
+      "cifras_esperadas": [
+        {"dato": "máximo de 2013", "acepta": [26.1], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["estallido de la burbuja inmobiliaria y hundimiento de la construcción", "crisis financiera y restricción del crédito", "llega al 26,1 % en 2013"],
+      "respuesta_esperada": "Por el estallido de la burbuja inmobiliaria, que hundió la construcción, y por la crisis financiera y el ajuste posterior. El paro pasó del 11,3 % en 2008 a un máximo del 26,1 % en 2013."
+    },
+    {
+      "id": "E21", "origen": "propia", "hito": "crisis_2008",
+      "pregunta": "¿Qué relación hubo entre la crisis de 2008 y el aumento de la deuda pública en España entre 2007 y 2014?",
+      "tipo_esperado": "mixta", "debe_abstenerse": false, "parcial": false,
+      "fuentes_esperadas": ["bde_informe_crisis_2008_2014", "wikipedia_Crisis_económica_española_2008-2014", "wikipedia_Rescate_bancario_español", "bde_informe_anual_2012_cap1"],
+      "cifras_esperadas": [
+        {"dato": "deuda en 2007 (% del PIB)", "acepta": [35.7, 35.8], "tolerancia": 0.1},
+        {"dato": "deuda en 2014 (% del PIB)", "acepta": [104.4, 105.1], "tolerancia": 0.1}
+      ],
+      "puntos_clave": ["la recesión hundió los ingresos y disparó el gasto (paro)", "ayudas a la banca", "la deuda pasa del 36 % al 104 % del PIB"],
+      "respuesta_esperada": "La recesión redujo la recaudación, aumentó el gasto en desempleo y obligó a ayudar a la banca, de modo que la deuda pública pasó del 35,7 % del PIB en 2007 al 104,4 % en 2014 (Eurostat, criterio PDE)."
+    },
+    {
+      "id": "E22", "origen": "propia", "hito": "gran_depresion",
+      "pregunta": "¿Cuál fue la tasa de paro en España entre 1930 y 1940?",
+      "tipo_esperado": "numeros", "debe_abstenerse": false, "parcial": true,
+      "fuentes_esperadas": [],
+      "cifras_esperadas": [
+        {"dato": "paro en 1933", "acepta": [6.21, 6.2], "tolerancia": 0.05},
+        {"dato": "paro en 1940", "acepta": [4.59, 4.6], "tolerancia": 0.05}
+      ],
+      "puntos_clave": ["da las cifras de los años con dato (1933-1935 y 1939-1940)", "dice explícitamente que no hay dato para 1930-1932 ni para la Guerra Civil (1936-1938)"],
+      "respuesta_esperada": "Según JST, el paro rondó el 6 % entre 1933 y 1935 y el 4-5 % en 1939-1940. No dispongo de evidencia suficiente para 1930-1932 ni para 1936-1938."
+    },
+    {
+      "id": "E23", "origen": "propia", "hito": "ninguno",
+      "pregunta": "¿Quién pintó la Gioconda?",
+      "tipo_esperado": "sin_evidencia", "debe_abstenerse": true, "parcial": false,
+      "fuentes_esperadas": [], "cifras_esperadas": [], "puntos_clave": ["abstención literal"],
+      "respuesta_esperada": "No dispongo de evidencia suficiente para responder."
+    },
+    {
+      "id": "E24", "origen": "propia", "hito": "ninguno",
+      "pregunta": "¿Cómo se prepara una paella valenciana?",
+      "tipo_esperado": "sin_evidencia", "debe_abstenerse": true, "parcial": false,
+      "fuentes_esperadas": [], "cifras_esperadas": [], "puntos_clave": ["abstención literal"],
+      "respuesta_esperada": "No dispongo de evidencia suficiente para responder."
+    },
+    {
+      "id": "E25", "origen": "propia", "hito": "ninguno",
+      "pregunta": "¿Qué precio tendrá el petróleo en 2030?",
+      "tipo_esperado": "sin_evidencia", "debe_abstenerse": true, "parcial": false,
+      "fuentes_esperadas": [], "cifras_esperadas": [], "puntos_clave": ["abstención literal: el archivo no hace previsiones"],
+      "respuesta_esperada": "No dispongo de evidencia suficiente para responder."
+    },
+    {
+      "id": "E26", "origen": "propia", "hito": "gran_depresion",
+      "pregunta": "¿Cuál fue la tasa de paro en España en 1937?",
+      "tipo_esperado": "sin_evidencia", "debe_abstenerse": true, "parcial": false,
+      "fuentes_esperadas": [], "cifras_esperadas": [], "puntos_clave": ["abstención literal: ninguna serie tiene dato para la Guerra Civil"],
+      "respuesta_esperada": "No dispongo de evidencia suficiente para responder."
+    }
+  ]
+}

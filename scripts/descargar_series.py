@@ -1,7 +1,7 @@
-"""Descarga las series de config/series.json y registra su procedencia.
+"""Descarga las series de fuentes/series.json y registra su procedencia.
 
 Los ficheros se guardan tal como los sirve cada organismo en
-data/raw/series/<fuente>/ y cada descarga se anota en data/fuentes.csv
+data/raw/series/<fuente>/ y cada descarga se anota en fuentes/inventario.csv
 con su URL, fecha, licencia y huella SHA-256. La normalización se hace
 después, en otro paso, sin tocar estos originales.
 
@@ -11,7 +11,7 @@ estas APIs al responder una pregunta: solo lee los ficheros guardados.
 Uso:
     python scripts/descargar_series.py --listar          # muestra las URL, no descarga
     python scripts/descargar_series.py                   # descarga lo que falte
-    python scripts/descargar_series.py --fuente fred     # solo una fuente
+    python scripts/descargar_series.py --fuente fmi      # solo una fuente
     python scripts/descargar_series.py --forzar          # vuelve a descargar todo
 """
 
@@ -25,9 +25,10 @@ from urllib.parse import urlencode
 
 from inventario import RAIZ, bajar, guardar_inventario, leer_inventario
 
-CONFIG = RAIZ / "config" / "series.json"
+CONFIG = RAIZ / "fuentes" / "series.json"
 DESTINO = RAIZ / "data" / "raw" / "series"
 EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+FMI = "https://www.imf.org/external/datamapper/api/v1/"
 
 
 def descargas(config):
@@ -73,6 +74,16 @@ def descargas(config):
             "url": EUROSTAT + s["codigo"] + "?" + urlencode(parametros),
         }
 
+    fmi = config["fmi"]
+    for s in fmi["series"]:
+        yield {
+            "fuente": "fmi", "codigo": s["codigo"], "institucion": fmi["institucion"],
+            "licencia": fmi["licencia"], "periodo": s["periodo"], "titulo": s["nombre"],
+            "unidad": s["unidad"], "formato": "json",
+            "notas": f'Unidad: {s["unidad"]}. Base de datos: {s["dataset"]}. {s["notas"]} {fmi["notas"]}',
+            "url": FMI + s["codigo"],
+        }
+
     for s in config["directas"]["series"]:
         yield {
             "fuente": "directas", "codigo": s["codigo"], "institucion": s["institucion"],
@@ -100,6 +111,8 @@ def validar(item, contenido):
                 raise ValueError("la respuesta tiene varias páginas; aumenta per_page")
         if item["fuente"] == "eurostat" and "value" not in datos:
             raise ValueError(f"Eurostat no devolvió valores: {str(datos)[:200]}")
+        if item["fuente"] == "fmi" and not datos.get("values", {}).get(item["codigo"]):
+            raise ValueError(f"el FMI no devolvió valores: {str(datos)[:200]}")
     elif item["formato"] == "csv":
         cabecera = contenido[:200].decode("utf-8", "replace").lower()
         if "<html" in cabecera:
@@ -110,7 +123,7 @@ def validar(item, contenido):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--fuente", choices=("worldbank", "fred", "eurostat", "directas"))
+    parser.add_argument("--fuente", choices=("worldbank", "fred", "eurostat", "fmi", "directas"))
     parser.add_argument("--forzar", action="store_true", help="Vuelve a descargar aunque el fichero exista")
     parser.add_argument("--listar", action="store_true", help="Muestra las URL sin descargar nada")
     args = parser.parse_args()
@@ -160,7 +173,7 @@ def main():
         print(f"✓ descargado {relativa} ({len(contenido) / 1024:,.0f} KB)")
 
     if errores:
-        print(f"\n{len(errores)} descargas fallidas. Revisa los códigos en config/series.json.")
+        print(f"\n{len(errores)} descargas fallidas. Revisa los códigos en fuentes/series.json.")
         sys.exit(1)
 
 

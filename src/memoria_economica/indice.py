@@ -79,7 +79,7 @@ class Buscador:
 
     def buscar(self, pregunta, k=5):
         k = min(k, self.indice.ntotal)
-        puntuaciones, ids = self.indice.search(vectorizar(pregunta), k)
+        puntuaciones, ids = self.indice.search(vectorizar(pregunta, consulta=True), k)
         pares = [(int(i), float(s)) for i, s in zip(ids[0], puntuaciones[0]) if i >= 0]
         if not pares:
             return []

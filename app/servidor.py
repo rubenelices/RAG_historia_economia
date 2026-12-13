@@ -4,20 +4,27 @@
     POST /api/consulta   {"pregunta": "..."} → plan, evidencias, cifras y respuesta
     GET  /api/proyecto   datos de la página del proyecto (corpus, parámetros, evaluaciones)
     POST /api/valoracion valoración 👍/👎 de una respuesta → eval/resultados/valoraciones.jsonl
+    GET  /api/conversaciones  historial de chats guardado en data/conversaciones.json
+    PUT  /api/conversaciones  guarda el historial (lo envía la web tras cada pregunta)
     GET  /               la web (app/web/); /proyecto.html es la página del proyecto
 
-Mientras no haya LLM conectado, la respuesta es la abstención literal cuando
-no hay evidencia, un resumen automático de las cifras cuando las hay, y en
-todo caso las evidencias que recibiría el modelo.
+El recorrido de cada pregunta está en src/memoria_economica/respuesta.py. Sin
+evidencia suficiente, la respuesta es la abstención literal. Con evidencia,
+redacta el LLM si está configurado (config/llm.json); si no lo está, si falla
+o si su texto no supera la comprobación automática, responde el plan B sin
+LLM (src/memoria_economica/sin_llm.py): cifras calculadas por código y frases
+literales de las fuentes, todo con cita. Cada respuesta incluye el paquete
+exacto que se envía (o enviaría) al LLM y la comprobación de citas y cifras.
 
 Uso:
     python app/servidor.py            # abre http://localhost:8000
+    PORT=8001 python app/servidor.py  # en otro puerto, si el 8000 está ocupado
 """
 
 import json
+import os
 import sqlite3
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -28,13 +35,13 @@ from pydantic import BaseModel
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-from memoria_economica.calculo import a_texto, evidencia_de_plan, numero  # noqa: E402
+from memoria_economica import llm  # noqa: E402
+from memoria_economica.calculo import en_palabras  # noqa: E402
 from memoria_economica.orquestador import Orquestador  # noqa: E402
+from memoria_economica.respuesta import responder  # noqa: E402
 
 sys.path.insert(0, str(RAIZ / "app"))
 import datos_proyecto  # noqa: E402
-
-ABSTENCION = "No dispongo de evidencia suficiente para responder."
 
 EPOCAS = [
     {"id": "patron_oro_entreguerras", "nombre": "Patrón oro y entreguerras", "desde": 1900, "hasta": 1929,
@@ -53,10 +60,14 @@ EPOCAS = [
      "pregunta": "¿Qué significó el «whatever it takes» de Draghi?"},
     {"id": "covid", "nombre": "Pandemia", "desde": 2020, "hasta": 2023,
      "pregunta": "¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?"},
+    {"id": "reciente", "nombre": "Economía reciente", "desde": 2016, "hasta": 2025,
+     "pregunta": "¿Qué efectos económicos tuvo la guerra comercial entre China y Estados Unidos?"},
 ]
 
 app = FastAPI(title="La memoria económica")
 orquestador = None
+config_llm = llm.leer_config()
+cliente_llm = llm.cargar()     # None mientras no se elija el modelo: responde el plan B
 
 
 @app.middleware("http")
@@ -102,6 +113,39 @@ def valorar(v: Valoracion):
     return {"guardada": True}
 
 
+CONVERSACIONES = RAIZ / "data" / "conversaciones.json"
+
+
+@app.get("/api/conversaciones")
+def leer_conversaciones():
+    """El historial vive en el servidor, no solo en el navegador: así no se pierde al cambiar de puerto o de navegador.
+
+    Guarda también los identificadores de los chats borrados, para que otro navegador
+    que aún los tenga no los vuelva a subir.
+    """
+    vacio = {"conversaciones": [], "borradas": []}
+    if not CONVERSACIONES.exists():
+        return vacio
+    try:
+        datos = json.loads(CONVERSACIONES.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return vacio
+    return datos if isinstance(datos, dict) else {"conversaciones": datos, "borradas": []}
+
+
+class Historial(BaseModel):
+    conversaciones: list[dict]
+    borradas: list[str] = []
+
+
+@app.put("/api/conversaciones")
+def guardar_conversaciones(h: Historial):
+    temporal = CONVERSACIONES.with_suffix(".tmp")    # se escribe aparte y se sustituye: nunca queda a medias
+    temporal.write_text(json.dumps(h.model_dump(), ensure_ascii=False), encoding="utf-8")
+    temporal.replace(CONVERSACIONES)
+    return {"guardadas": len(h.conversaciones)}
+
+
 @app.get("/api/estado")
 def estado():
     corpus = sqlite3.connect(f"file:{RAIZ / 'data/processed/corpus.db'}?mode=ro", uri=True)
@@ -112,31 +156,8 @@ def estado():
         "indicadores": series.execute("SELECT COUNT(*) FROM indicadores").fetchone()[0],
         "observaciones": series.execute("SELECT COUNT(*) FROM observaciones").fetchone()[0],
         "epocas": EPOCAS,
-        "llm": {"conectado": False, "modelo": None},
+        "llm": {"conectado": config_llm.conectado, "modelo": config_llm.modelo},
     }
-
-
-def resumen_automatico(evidencia):
-    """Frase con las cifras principales, sin LLM (plantilla fija)."""
-    frases = []
-    for r in evidencia.resumenes:
-        if not r.observaciones:
-            continue
-        if evidencia.medida == "tasa":
-            v = r.variacion
-            frase = f"{r.nombre}: "
-            if "acumulado_pct" in v:
-                frase += f"crecimiento acumulado de {numero(v['acumulado_pct'])} % entre {r.inicio.periodo} y {r.fin.periodo}, "
-            frase += (f"con un mínimo de {numero(r.minimo.valor)} % en {r.minimo.periodo} "
-                      f"y un máximo de {numero(r.maximo.valor)} % en {r.maximo.periodo}")
-        else:
-            frase = (f"{r.nombre}: pasó de {numero(r.inicio.valor)} ({r.inicio.periodo}) a "
-                     f"{numero(r.fin.valor)} ({r.fin.periodo})")
-            if "hasta_maximo" in r.variacion:
-                periodo, cambio = r.variacion["hasta_maximo"]
-                frase += f", con un máximo de {numero(r.maximo.valor)} en {periodo}"
-        frases.append(frase + ".")
-    return " ".join(frases)
 
 
 def nombres_territorios(plan, evidencia):
@@ -168,9 +189,13 @@ def evidencia_json(e):
             "fin": r.fin and {"periodo": r.fin.periodo, "valor": r.fin.valor},
             "maximo": r.maximo and {"periodo": r.maximo.periodo, "valor": r.maximo.valor},
             "minimo": r.minimo and {"periodo": r.minimo.periodo, "valor": r.minimo.valor},
-            "variacion": {k: list(v) if isinstance(v, tuple) else v for k, v in r.variacion.items()},
+            "variacion": {**{k: list(v) if isinstance(v, tuple) else v for k, v in r.variacion.items()},
+                          **({"factor_texto": en_palabras(r.variacion["factor"])} if "factor" in r.variacion else {})},
             "anios_sin_dato": r.anios_sin_dato,
         } for r in e.resumenes],
+        "agregados": e.agregados,
+        "contrastes": e.contrastes,
+        "institucion": e.institucion,
     }
 
 
@@ -181,23 +206,15 @@ def consulta(c: Consulta):
         raise HTTPException(400, "Escribe una pregunta.")
     if len(pregunta) > 600:
         raise HTTPException(400, "La pregunta es demasiado larga: máximo 600 caracteres.")
-    inicio = time.perf_counter()
-    plan = obtener_orquestador().planificar(pregunta)
-    evidencia = evidencia_de_plan(plan)
-    ms = round((time.perf_counter() - inicio) * 1000)
-
-    if plan.tipo == "sin_evidencia":
-        respuesta, modo = ABSTENCION, "abstencion"
-    elif evidencia:
-        respuesta, modo = resumen_automatico(evidencia), "cifras_sin_llm"
-    else:
-        respuesta, modo = None, "pendiente_llm"
-
+    r = responder(pregunta, obtener_orquestador(), cliente_llm)
+    plan, evidencia, paquete, v = r.plan, r.evidencia, r.paquete, r.verificacion
     return {
         "pregunta": pregunta,
         "tipo": plan.tipo,
-        "respuesta": respuesta,
-        "modo": modo,
+        "respuesta": r.respuesta,
+        "modo": r.modo,
+        "aviso": r.aviso,
+        "respuesta_llm_descartada": r.respuesta_llm_descartada,
         "periodo": plan.intervalos,
         "origen_periodo": plan.origen_periodo,
         "territorios": plan.grupos_territorio,
@@ -206,8 +223,13 @@ def consulta(c: Consulta):
         "documentos": [fragmento_json(f) for f in plan.documentos.fragmentos],
         "mejor_puntuacion": plan.documentos.mejor_puntuacion,
         "cifras": evidencia_json(evidencia) if evidencia else None,
-        "cifras_texto": a_texto(evidencia) if evidencia else None,
-        "milisegundos": ms,
+        "cifras_texto": r.cifras_texto,
+        "paquete_llm": paquete and {"instrucciones": paquete.instrucciones, "mensaje": paquete.mensaje,
+                                    "caracteres": paquete.caracteres, "tokens_aproximados": paquete.tokens_aproximados},
+        "verificacion": v and {"correcta": v.correcta, "resumen": v.resumen(), "cifras_comprobadas": v.cifras_comprobadas,
+                               "cifras_sin_respaldo": v.cifras_sin_respaldo, "citas_invalidas": v.citas_invalidas},
+        "milisegundos": r.milisegundos["total"],
+        "tiempos": r.milisegundos,
     }
 
 
@@ -215,4 +237,4 @@ app.mount("/", StaticFiles(directory=RAIZ / "app" / "web", html=True), name="web
 
 if __name__ == "__main__":
     obtener_orquestador()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)))

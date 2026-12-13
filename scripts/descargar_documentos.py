@@ -1,11 +1,11 @@
-"""Descarga los documentos de config/documentos.json y registra su procedencia.
+"""Descarga los documentos de fuentes/documentos.json y registra su procedencia.
 
 - PDF: se guardan tal cual en data/raw/documentos/pdf/<hito>/<id>.pdf
 - HTML (ensayos, discursos, ruedas de prensa): se guarda el original en
   data/raw/documentos/html/<hito>/<id>.html y el texto principal extraído en
   data/raw/documentos/txt/<hito>/<id>.txt, que es lo que se indexa.
 
-Cada documento se anota en data/fuentes.csv con URL, fecha de descarga,
+Cada documento se anota en fuentes/inventario.csv con URL, fecha de descarga,
 licencia, tipo de fuente y huella SHA-256 del fichero original.
 
 Solo se usa en la fase de ingesta: la aplicación no descarga nada al responder.
@@ -28,7 +28,7 @@ from bs4 import BeautifulSoup
 
 from inventario import RAIZ, bajar, guardar_inventario, leer_inventario
 
-CONFIG = RAIZ / "config" / "documentos.json"
+CONFIG = RAIZ / "fuentes" / "documentos.json"
 DOCUMENTOS = RAIZ / "data" / "raw" / "documentos"
 MIN_PALABRAS = 200
 
@@ -92,21 +92,45 @@ def main():
     inventario = leer_inventario()
     fallos = []
 
+    pendientes = []
     for doc in config["documentos"]:
-        es_pdf = doc["url"].lower().endswith(".pdf")
+        formato = doc.get("formato") or ("pdf" if doc["url"].lower().endswith(".pdf") else "html")
+        es_pdf = formato == "pdf"
         if es_pdf:
             ruta = DOCUMENTOS / "pdf" / doc["hito"] / f'{doc["id"]}.pdf'
         else:
             ruta = DOCUMENTOS / "txt" / doc["hito"] / f'{doc["id"]}.txt'
-            ruta_html = DOCUMENTOS / "html" / doc["hito"] / f'{doc["id"]}.html'
+            carpeta_original = "html" if formato == "html" else "txt_original"
+            ruta_html = DOCUMENTOS / carpeta_original / doc["hito"] / f'{doc["id"]}.{formato}'
         relativa = ruta.relative_to(RAIZ).as_posix()
         if args.reextraer:
-            if not es_pdf and ruta_html.exists():
+            if formato == "html" and ruta_html.exists():
                 html = ruta_html.read_text(encoding="utf-8", errors="replace")
                 texto, _ = extraer_texto(html, doc["url"])
                 ruta.write_text(texto, encoding="utf-8")
                 print(f"↻ reextraído {relativa} ({len(texto.split()):,} palabras)")
             continue
+
+        if doc.get("manual"):
+            # El sitio bloquea las descargas automáticas: el PDF se baja desde el navegador.
+            if not ruta.exists():
+                pendientes.append((doc, relativa))
+                continue
+            if doc["id"] in inventario and not args.forzar:
+                print(f"· ya existe  {relativa}")
+                continue
+            original = ruta.read_bytes()
+            if es_pdf and not original.startswith(b"%PDF"):
+                fallos.append((doc["id"], "el fichero guardado no es un PDF"))
+                print(f"✗ error      {doc['id']}: el fichero guardado no es un PDF")
+                continue
+            fecha = date.fromtimestamp(ruta.stat().st_mtime).isoformat()
+            notas_extra = " Descargado manualmente desde el navegador: el sitio bloquea las descargas automáticas."
+            inventario[doc["id"]] = ficha_inventario(doc, licencias, formato, relativa, original, fecha, notas_extra)
+            guardar_inventario(inventario)
+            print(f"✓ registrado {relativa} ({len(original) / 1024:,.0f} KB, descarga manual)")
+            continue
+
         if ruta.exists() and not args.forzar:
             print(f"· ya existe  {relativa}")
             continue
@@ -117,6 +141,9 @@ def main():
                 if not original.startswith(b"%PDF"):
                     raise ValueError("la respuesta no es un PDF")
                 notas_extra = ""
+            elif formato == "txt":
+                texto = sin_cabecera_gutenberg(original.decode("utf-8", "replace"))
+                notas_extra = f' Texto plano sin la cabecera ni el pie de licencia de Project Gutenberg; original en {ruta_html.relative_to(RAIZ).as_posix()}.'
             else:
                 texto, selector = extraer_texto(original.decode("utf-8", "replace"), doc["url"])
                 notas_extra = f' Texto extraído del HTML (selector «{selector}»); original en {ruta_html.relative_to(RAIZ).as_posix()}.'
@@ -135,27 +162,44 @@ def main():
             ruta.write_text(texto, encoding="utf-8")
             tamano = f"{len(texto.split()):,} palabras"
 
-        inventario[doc["id"]] = {
-            "id": doc["id"],
-            "titulo": doc["titulo"],
-            "autor_institucion": doc["autor"],
-            "tipo": doc["tipo"],
-            "formato": "pdf" if es_pdf else "txt (desde html)",
-            "periodo": doc["fecha"],
-            "url": doc["url"],
-            "fecha_descarga": date.today().isoformat(),
-            "licencia": licencias[doc["licencia"]],
-            "ruta": relativa,
-            "sha256": hashlib.sha256(original).hexdigest(),
-            "notas": f'Hito: {doc["hito"]}. Idioma: {doc["idioma"]}.{notas_extra}',
-        }
+        inventario[doc["id"]] = ficha_inventario(doc, licencias, formato, relativa, original,
+                                                 date.today().isoformat(), notas_extra)
         guardar_inventario(inventario)
         print(f"✓ descargado {relativa} ({tamano})")
         time.sleep(1)
 
+    if pendientes:
+        print(f"\n{len(pendientes)} documentos pendientes de descarga manual (el sitio bloquea los scripts).")
+        print("Ábrelos en el navegador, guárdalos con este nombre y vuelve a ejecutar el script:")
+        for doc, relativa in pendientes:
+            print(f"  {doc['url']}\n    → {relativa}")
     if fallos:
         print(f"\n{len(fallos)} documentos sin descargar.")
         sys.exit(1)
+
+
+def sin_cabecera_gutenberg(texto):
+    """Quita la cabecera y el pie de licencia que Project Gutenberg añade a cada libro."""
+    inicio = re.search(r"\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n", texto)
+    fin = re.search(r"\*\*\* ?END OF (THE|THIS) PROJECT GUTENBERG EBOOK", texto)
+    return texto[inicio.end() if inicio else 0: fin.start() if fin else len(texto)].strip()
+
+
+def ficha_inventario(doc, licencias, formato, relativa, original, fecha, notas_extra):
+    return {
+        "id": doc["id"],
+        "titulo": doc["titulo"],
+        "autor_institucion": doc["autor"],
+        "tipo": doc["tipo"],
+        "formato": {"pdf": "pdf", "html": "txt (desde html)", "txt": "txt"}[formato],
+        "periodo": doc["fecha"],
+        "url": doc["url"],
+        "fecha_descarga": fecha,
+        "licencia": licencias[doc["licencia"]],
+        "ruta": relativa,
+        "sha256": hashlib.sha256(original).hexdigest(),
+        "notas": f'Hito: {doc["hito"]}. Idioma: {doc["idioma"]}.{notas_extra}',
+    }
 
 
 if __name__ == "__main__":

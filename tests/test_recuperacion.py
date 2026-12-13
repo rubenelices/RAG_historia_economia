@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from memoria_economica.recuperacion import Recuperacion, Recuperador, diversificar  # noqa: E402
+from memoria_economica.recuperacion import Recuperacion, Recuperador, diversificar, reservar_hueco  # noqa: E402
 
 
 def candidato(doc, puntuacion):
@@ -52,3 +52,28 @@ def test_pide_mas_candidatos_si_un_documento_los_copa():
     assert buscador.peticiones == [50, 200]
     assert [c["documento_id"] for c in r.fragmentos] == ["largo", "largo", "doc0", "doc1", "doc2"]
     assert r.suficiente
+
+
+def fragmento(doc, puntuacion, tipo):
+    return {"documento_id": doc, "puntuacion": puntuacion, "tipo": tipo}
+
+
+def test_reservar_hueco_sustituye_los_ultimos_de_wikipedia():
+    elegidos = [fragmento(f"w{i}", 0.80 - i / 100, "enciclopedico") for i in range(5)]
+    candidatos = elegidos + [fragmento("informe", 0.75, "institucional"), fragmento("discurso", 0.73, "primario")]
+    r = reservar_hueco(elegidos, candidatos, minimo=2, margen=0.10, piso=0.72, max_por_documento=2)
+    assert [c["documento_id"] for c in r] == ["w0", "w1", "w2", "informe", "discurso"]
+
+
+def test_reservar_hueco_no_mete_fuentes_lejanas_ni_flojas():
+    elegidos = [fragmento(f"w{i}", 0.80, "enciclopedico") for i in range(5)]
+    lejana = [fragmento("informe", 0.65, "institucional")]           # a más de 0,10 del mejor
+    assert reservar_hueco(elegidos, elegidos + lejana, 2, 0.10, 0.60, 2) == elegidos
+    floja = [fragmento("informe", 0.71, "institucional")]            # cerca, pero bajo el piso
+    assert reservar_hueco(elegidos, elegidos + floja, 2, 0.10, 0.72, 2) == elegidos
+
+
+def test_reservar_hueco_no_hace_nada_si_ya_hay_bastantes():
+    elegidos = [fragmento("a", 0.8, "academico"), fragmento("b", 0.79, "primario"), fragmento("w", 0.78, "enciclopedico")]
+    candidatos = elegidos + [fragmento("c", 0.77, "institucional")]
+    assert reservar_hueco(elegidos, candidatos, 2, 0.10, 0.72, 2) == elegidos

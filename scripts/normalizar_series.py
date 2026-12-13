@@ -1,7 +1,7 @@
 """Une las series descargadas en una base de datos SQLite normalizada.
 
 Lee los ficheros originales de data/raw/series (JSON del Banco Mundial,
-JSON-stat de Eurostat, CSV de FRED y Excel de Maddison) y los carga en
+JSON-stat de Eurostat, CSV de FRED y Excel de Maddison y de Jordà-Schularick-Taylor) y los carga en
 data/processed/economia.db con este modelo:
 
     fuentes(fuente_id PK, titulo, institucion, url, fecha_descarga, licencia, ruta, sha256)
@@ -38,7 +38,7 @@ from inventario import RAIZ, leer_inventario
 sys.path.insert(0, str(RAIZ / "src"))
 from memoria_economica.texto import clave  # noqa: E402
 
-CONFIG = RAIZ / "config" / "series.json"
+CONFIG = RAIZ / "fuentes" / "series.json"
 SERIES = RAIZ / "data" / "raw" / "series"
 BASE = RAIZ / "data" / "processed" / "economia.db"
 
@@ -273,6 +273,34 @@ def cargar_maddison(c, config):
     c.observaciones(lote)
 
 
+def cargar_jst(c, config):
+    """Jordà-Schularick-Taylor: solo las variables declaradas en fuentes/series.json."""
+    s = next(x for x in config["directas"]["series"] if x["codigo"] == "jst_macrohistory_r6")
+    fuente_id = "directas_jst_macrohistory_r6"
+    c.fuente(fuente_id)
+    nota = "Jordà-Schularick-Taylor Macrohistory Database, R6."
+    for variable, v in s["variables"].items():
+        c.indicador(f"jst:{variable}", v["nombre"], v["unidad"], v["medida"], v["anio_base"], "anual",
+                    f'{nota} {v["definicion"]}', f"Sheet1 · {variable}", fuente_id)
+    libro = load_workbook(SERIES / "directas" / "jst_macrohistory_r6.xlsx", read_only=True, data_only=True)
+    filas = libro["Sheet1"].iter_rows(values_only=True)
+    posicion = {nombre: i for i, nombre in enumerate(next(filas))}
+    lote = []
+    for numero, fila in enumerate(filas, 2):
+        tid, pais, anio = (fila[posicion[k]] for k in ("iso", "country", "year"))
+        if not tid or anio is None:
+            continue
+        if tid not in c.territorios:  # los 18 países de JST ya vienen del catálogo del Banco Mundial
+            c.territorio(tid, pais, pais)
+        for variable, v in s["variables"].items():
+            valor = fila[posicion[variable]]
+            if valor is not None:
+                lote.append((f"jst:{variable}", tid, str(int(anio)), int(anio), float(valor) * v["factor"], None,
+                             f"hoja Sheet1, fila {numero}, columna {variable}"))
+    libro.close()
+    c.observaciones(lote)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--csv", action="store_true", help="Exporta también data/processed/observaciones.csv")
@@ -288,7 +316,7 @@ def main():
 
     cargar_territorios_bm(c)
     for nombre, funcion in (("Banco Mundial", cargar_banco_mundial), ("Eurostat", cargar_eurostat),
-                            ("FRED", cargar_fred), ("Maddison", cargar_maddison)):
+                            ("FRED", cargar_fred), ("Maddison", cargar_maddison), ("JST", cargar_jst)):
         antes = c.n_obs
         funcion(c, config)
         print(f"✓ {nombre:14s} {c.n_obs - antes:>8,} observaciones")

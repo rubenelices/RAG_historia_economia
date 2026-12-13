@@ -80,7 +80,9 @@
   "nombre": "Deuda pública (criterio PDE)",
   "sinonimos": [
    "deuda pública",
-   "deuda del Estado sobre el PIB",
+   "deuda del Estado",
+   "deuda sobre el PIB",
+   "endeudamiento público",
    "deuda soberana",
    "government debt"
   ],
@@ -150,8 +152,8 @@
   "institucion": "Eurostat",
   "fuente": "Deuda de las administraciones públicas (PDE)",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&lang=EN&sector=S13&na_item=GD&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
-  "texto_indexado": "Deuda pública (criterio PDE). También: deuda pública, deuda del Estado sobre el PIB, deuda soberana, government debt. % del PIB. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
-  "ficha": "Deuda pública (criterio PDE) (Eurostat). También: deuda pública, deuda del Estado sobre el PIB, deuda soberana, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) (desde 2000), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: Deuda de las administraciones públicas (PDE) (eurostat:gov_10dd_edpt1:PC_GDP)."
+  "texto_indexado": "Deuda pública (criterio PDE). También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. % del PIB. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Deuda pública (criterio PDE) (Eurostat). También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1995–2025. Territorios: España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) (desde 2000), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: Deuda de las administraciones públicas (PDE) (eurostat:gov_10dd_edpt1:PC_GDP)."
  },
  {
   "indicador_id": "eurostat:nama_10_gdp:CLV20_MEUR",
@@ -1235,8 +1237,8 @@
   "sinonimos": [
    "inflación",
    "subida de precios",
-   "IPCA",
-   "IPC armonizado",
+   "IPC",
+   "coste de la vida",
    "inflation"
   ],
   "unidad": "% tasa media anual del índice armonizado de precios de consumo",
@@ -1305,8 +1307,8 @@
   "institucion": "Eurostat",
   "fuente": "IPCA, índice general",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=EN&coicop=CP00&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE",
-  "texto_indexado": "Inflación (IPCA). También: inflación, subida de precios, IPCA, IPC armonizado, inflation. % tasa media anual del índice armonizado de precios de consumo. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
-  "ficha": "Inflación (IPCA) (Eurostat). También: inflación, subida de precios, IPCA, IPC armonizado, inflation. Unidad: % tasa media anual del índice armonizado de precios de consumo. Medida: tasa. Frecuencia anual, 1996–2025. Territorios: España, Zona euro (20 países, Eurostat) (desde 2001), Unión Europea (27 países, Eurostat) (desde 2001), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: IPCA, índice general (eurostat:prc_hicp_aind:RCH_A_AVG)."
+  "texto_indexado": "Inflación (IPCA). También: inflación, subida de precios, IPC, coste de la vida, inflation. % tasa media anual del índice armonizado de precios de consumo. España, Zona euro (20 países, Eurostat), Unión Europea (27 países, Eurostat) y 6 más.",
+  "ficha": "Inflación (IPCA) (Eurostat). También: inflación, subida de precios, IPC, coste de la vida, inflation. Unidad: % tasa media anual del índice armonizado de precios de consumo. Medida: tasa. Frecuencia anual, 1996–2025. Territorios: España, Zona euro (20 países, Eurostat) (desde 2001), Unión Europea (27 países, Eurostat) (desde 2001), Alemania, Francia, Italia, Portugal, Grecia, Irlanda. Fuente: IPCA, índice general (eurostat:prc_hicp_aind:RCH_A_AVG)."
  },
  {
   "indicador_id": "eurostat:une_rt_a:PC_ACT",
@@ -1690,6 +1692,79 @@
   "ficha": "Precio spot del petróleo WTI (Federal Reserve Bank of St. Louis · FRED). También: precio del petróleo, precio del barril, crudo WTI, oil price. Unidad: USD por barril. Medida: nivel. Año base: USD corrientes. Frecuencia mensual, 1946–2026. Territorios: Estados Unidos. Fuente: Precio spot del petróleo WTI (fred:WTISPLC)."
  },
  {
+  "indicador_id": "jst:cpi",
+  "nombre": "Índice de precios de consumo (JST, serie histórica)",
+  "sinonimos": [
+   "inflación",
+   "subida de precios",
+   "IPC",
+   "coste de la vida",
+   "inflation"
+  ],
+  "unidad": "Índice, 1990 = 100",
+  "medida": "indice",
+  "anio_base": "1990",
+  "frecuencia": "anual",
+  "desde": 1870,
+  "hasta": 2020,
+  "n_territorios": 18,
+  "territorios": null,
+  "institucion": "Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab",
+  "fuente": "Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)",
+  "url": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
+  "texto_indexado": "Índice de precios de consumo (JST, serie histórica). También: inflación, subida de precios, IPC, coste de la vida, inflation. Índice, 1990 = 100. 18 países y agregados.",
+  "ficha": "Índice de precios de consumo (JST, serie histórica) (Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab). También: inflación, subida de precios, IPC, coste de la vida, inflation. Unidad: Índice, 1990 = 100. Medida: indice. Año base: 1990. Frecuencia anual, 1870–2020. Territorios: 18 países y agregados. Fuente: Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020) (jst:cpi)."
+ },
+ {
+  "indicador_id": "jst:debtgdp",
+  "nombre": "Deuda pública (% del PIB, JST, serie histórica)",
+  "sinonimos": [
+   "deuda pública",
+   "deuda del Estado",
+   "deuda sobre el PIB",
+   "endeudamiento público",
+   "deuda soberana",
+   "government debt"
+  ],
+  "unidad": "% del PIB",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1870,
+  "hasta": 2020,
+  "n_territorios": 18,
+  "territorios": null,
+  "institucion": "Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab",
+  "fuente": "Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)",
+  "url": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
+  "texto_indexado": "Deuda pública (% del PIB, JST, serie histórica). También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. % del PIB. 18 países y agregados.",
+  "ficha": "Deuda pública (% del PIB, JST, serie histórica) (Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab). También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1870–2020. Territorios: 18 países y agregados. Fuente: Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020) (jst:debtgdp)."
+ },
+ {
+  "indicador_id": "jst:unemp",
+  "nombre": "Tasa de desempleo (JST, serie histórica)",
+  "sinonimos": [
+   "paro",
+   "desempleo",
+   "tasa de paro",
+   "desocupación",
+   "unemployment rate"
+  ],
+  "unidad": "% de la población activa",
+  "medida": "ratio",
+  "anio_base": null,
+  "frecuencia": "anual",
+  "desde": 1870,
+  "hasta": 2020,
+  "n_territorios": 18,
+  "territorios": null,
+  "institucion": "Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab",
+  "fuente": "Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)",
+  "url": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
+  "texto_indexado": "Tasa de desempleo (JST, serie histórica). También: paro, desempleo, tasa de paro, desocupación, unemployment rate. % de la población activa. 18 países y agregados.",
+  "ficha": "Tasa de desempleo (JST, serie histórica) (Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab). También: paro, desempleo, tasa de paro, desocupación, unemployment rate. Unidad: % de la población activa. Medida: ratio. Frecuencia anual, 1870–2020. Territorios: 18 países y agregados. Fuente: Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020) (jst:unemp)."
+ },
+ {
   "indicador_id": "maddison:gdppc",
   "nombre": "PIB real por habitante (Maddison)",
   "sinonimos": [
@@ -1764,7 +1839,9 @@
   "sinonimos": [
    "deuda pública",
    "deuda del Estado",
+   "deuda sobre el PIB",
    "endeudamiento público",
+   "deuda soberana",
    "government debt"
   ],
   "unidad": "% del PIB",
@@ -1778,8 +1855,8 @@
   "institucion": "Banco Mundial · World Development Indicators",
   "fuente": "Deuda del gobierno central",
   "url": "https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=20000&date=1960%3A2025",
-  "texto_indexado": "Deuda del gobierno central. También: deuda pública, deuda del Estado, endeudamiento público, government debt. % del PIB. 120 países y agregados.",
-  "ficha": "Deuda del gobierno central (Banco Mundial · World Development Indicators). También: deuda pública, deuda del Estado, endeudamiento público, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1970–2024. Territorios: 120 países y agregados. Fuente: Deuda del gobierno central (wb:GC.DOD.TOTL.GD.ZS)."
+  "texto_indexado": "Deuda del gobierno central. También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. % del PIB. 120 países y agregados.",
+  "ficha": "Deuda del gobierno central (Banco Mundial · World Development Indicators). También: deuda pública, deuda del Estado, deuda sobre el PIB, endeudamiento público, deuda soberana, government debt. Unidad: % del PIB. Medida: ratio. Frecuencia anual, 1970–2024. Territorios: 120 países y agregados. Fuente: Deuda del gobierno central (wb:GC.DOD.TOTL.GD.ZS)."
  },
  {
   "indicador_id": "wb:NE.TRD.GNFS.ZS",

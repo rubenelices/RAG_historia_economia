@@ -1,0 +1,15 @@
+{
+  "_descripcion": "Configuración del único LLM del flujo. Se usa para dos tareas: ordenar la pregunta en JSON (src/memoria_economica/interpretacion.py) y redactar a partir de las evidencias (src/memoria_economica/generacion.py). El conector habla el formato «chat completions» de OpenAI, que también usan NVIDIA, OpenRouter o DeepInfra: para cambiar de modelo basta con cambiar url_base, modelo y variable_clave. La clave de API nunca va aquí: se lee de la variable de entorno indicada en «variable_clave» o del fichero .env (fuera del repositorio). Sin clave, la aplicación responde sin LLM. Ahora: Nemotron 3 Ultra en la API de NVIDIA (build.nvidia.com), gratis para desarrollo y sin tarjeta, con límite de peticiones por minuto. «opciones_extra» desactiva el modo de razonamiento para que responda más rápido. Alternativa: OpenRouter, con url_base https://openrouter.ai/api/v1, modelo nvidia/nemotron-3-ultra-550b-a55b:free (el sufijo :free es el que no cobra), variable OPENROUTER_API_KEY y opciones_extra {\"reasoning\": {\"enabled\": false}}.",
+  "proveedor": "nvidia",
+  "modelo": "nvidia/nemotron-3-ultra-550b-a55b",
+  "url_base": "https://integrate.api.nvidia.com/v1",
+  "variable_clave": "NVIDIA_API_KEY",
+  "temperatura": 0,
+  "max_tokens_respuesta": 900,
+  "tiempo_maximo_segundos": 25,
+  "opciones_extra": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  }
+}

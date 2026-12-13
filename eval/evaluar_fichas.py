@@ -1,6 +1,6 @@
 """Mide si las fichas llevan cada pregunta cuantitativa al indicador correcto.
 
-Para cada pregunta de eval/preguntas_indicadores.json comprueba si hay un
+Para cada pregunta de eval/preguntas/indicadores.json comprueba si hay un
 indicador correcto en la primera posición (acierto@1) o entre los tres
 primeros (acierto@3), y lista los fallos. Escribe el detalle en
 eval/resultados/evaluacion_fichas.csv.
@@ -20,7 +20,7 @@ from memoria_economica.fichas import BuscadorIndicadores  # noqa: E402
 
 
 def main():
-    datos = json.loads((RAIZ / "eval" / "preguntas_indicadores.json").read_text(encoding="utf-8"))
+    datos = json.loads((RAIZ / "eval" / "preguntas" / "indicadores.json").read_text(encoding="utf-8"))
     buscador = BuscadorIndicadores()
     filas = []
     for p in datos["preguntas"]:

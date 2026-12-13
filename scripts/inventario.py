@@ -1,4 +1,4 @@
-"""Lectura y escritura del inventario de fuentes (data/fuentes.csv), común a los scripts de descarga."""
+"""Lectura y escritura del inventario de fuentes (fuentes/inventario.csv), común a los scripts de descarga."""
 
 import csv
 import time
@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 RAIZ = Path(__file__).resolve().parents[1]
-INVENTARIO = RAIZ / "data" / "fuentes.csv"
+INVENTARIO = RAIZ / "fuentes" / "inventario.csv"
 AGENTE = "memoria-economica-rag/0.1 (proyecto docente)"
 CAMPOS = [
     "id", "titulo", "autor_institucion", "tipo", "formato", "periodo", "url",

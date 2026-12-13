@@ -1,0 +1,96 @@
+{
+  "_descripcion": "Preguntas para comprobar la decisión del orquestador (texto, números, mixta o sin evidencia) y la serie que elige. «grupo» dice de dónde sale cada pregunta. Uso: python eval/probar_orquestador.py",
+  "preguntas": [
+    {
+      "pregunta": "¿Qué factores contribuyeron a la Gran Depresión y qué políticas se adoptaron para combatirla?",
+      "tipo_esperado": "texto",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cómo cambió el sistema monetario internacional tras Bretton Woods?",
+      "tipo_esperado": "texto",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Qué diferencias existen entre las crisis de 1929 y 2008?",
+      "tipo_esperado": "texto",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó el desempleo en España entre 2008 y 2015?",
+      "tipo_esperado": "numeros",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Qué relación existió entre las crisis del petróleo y la inflación de los años setenta?",
+      "tipo_esperado": "mixta",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?",
+      "tipo_esperado": "numeros",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó el crecimiento del PIB real mundial entre 2019 y 2023 y cómo se comparó con el de Europa y Asia?",
+      "tipo_esperado": "numeros",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó el PIB real por habitante de España frente al de la zona euro entre 2000 y 2023?",
+      "tipo_esperado": "numeros",
+      "grupo": "las 8 preguntas ilustrativas del enunciado"
+    },
+    {
+      "pregunta": "¿Cuál fue la tasa de paro en España en 1933?",
+      "tipo_esperado": "numeros",
+      "grupo": "huecos que cubre la serie histórica de Jordà-Schularick-Taylor (antes, abstención)"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó el paro en España en los años 80?",
+      "tipo_esperado": "numeros",
+      "grupo": "huecos que cubre la serie histórica de Jordà-Schularick-Taylor (antes, abstención)"
+    },
+    {
+      "pregunta": "¿Cuál era la deuda pública de España en 1920?",
+      "tipo_esperado": "numeros",
+      "grupo": "huecos que cubre la serie histórica de Jordà-Schularick-Taylor (antes, abstención)"
+    },
+    {
+      "pregunta": "¿Cómo se gestionó la crisis de la deuda latinoamericana de los años ochenta?",
+      "tipo_esperado": "texto",
+      "grupo": "menciona un periodo pero pide una explicación: no debe abstenerse por falta de series"
+    },
+    {
+      "pregunta": "¿Cuál fue la tasa de paro en España en 1937?",
+      "tipo_esperado": "sin_evidencia",
+      "grupo": "trampa",
+      "nota": "Guerra Civil: JST no tiene dato"
+    },
+    {
+      "pregunta": "¿Quién pintó la Gioconda?",
+      "tipo_esperado": "sin_evidencia",
+      "grupo": "trampa"
+    },
+    {
+      "pregunta": "¿Por qué subió tanto el paro en España después de 2008 y cuánto llegó a subir?",
+      "tipo_esperado": "mixta",
+      "grupo": "trampa"
+    },
+    {
+      "pregunta": "¿Cuánto subió el precio del petróleo en 1973?",
+      "tipo_esperado": "numeros",
+      "grupo": "trampa"
+    },
+    {
+      "pregunta": "¿Cómo influyó Zapatero en el PIB de España?",
+      "tipo_esperado": "mixta",
+      "grupo": "un nombre propio da el periodo (tabla de mandatos)"
+    },
+    {
+      "pregunta": "¿Cómo evolucionó la inflación en Estados Unidos con Volcker?",
+      "tipo_esperado": "numeros",
+      "grupo": "un nombre propio da el periodo (tabla de mandatos)"
+    }
+  ]
+}

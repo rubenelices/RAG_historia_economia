@@ -23,7 +23,10 @@ HITOS = [
     ("crisis_2008", "Crisis de 2008", 2007, 2014),
     ("deuda_europea", "Crisis de deuda europea", 2010, 2015),
     ("covid", "Pandemia", 2020, 2023),
+    ("reciente", "Economía reciente", 2016, 2025),
     ("espana", "España (transversal)", 1959, 2025),
+    ("pensamiento_economico", "Pensamiento económico (transversal)", 1900, 2025),
+    ("conceptos_basicos", "Conceptos básicos (transversal)", 1900, 2025),
 ]
 
 
@@ -88,7 +91,7 @@ def datos():
             "indicadores": series.execute("SELECT COUNT(*) FROM indicadores").fetchone()[0],
             "territorios": series.execute("SELECT COUNT(DISTINCT territorio_id) FROM observaciones").fetchone()[0],
             "observaciones": series.execute("SELECT COUNT(*) FROM observaciones").fetchone()[0],
-            "ficheros": sum(1 for _ in csv.DictReader((RAIZ / "data" / "fuentes.csv").open(encoding="utf-8"))),
+            "ficheros": sum(1 for _ in csv.DictReader((RAIZ / "fuentes" / "inventario.csv").open(encoding="utf-8"))),
         },
         "hitos": hitos,
         "por_tipo": agrupar("tipo"),

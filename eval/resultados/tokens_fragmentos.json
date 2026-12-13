@@ -3,38 +3,38 @@
  "grupos": [
   {
    "grupo": "total",
-   "fragmentos": 16035,
-   "mediana": 102,
-   "p95": 131,
-   "recortados": 0.05999376364203305
+   "fragmentos": 22036,
+   "mediana": 104,
+   "p95": 134,
+   "recortados": 0.07655654383735705
   },
   {
    "grupo": "es",
-   "fragmentos": 10827,
+   "fragmentos": 10399,
    "mediana": 101,
-   "p95": 125,
-   "recortados": 0.038053015609125336
+   "p95": 129,
+   "recortados": 0.05019713433984037
   },
   {
    "grupo": "en",
-   "fragmentos": 5208,
-   "mediana": 106,
-   "p95": 140,
-   "recortados": 0.10560675883256529
+   "fragmentos": 11637,
+   "mediana": 107,
+   "p95": 139,
+   "recortados": 0.10011171264071496
   },
   {
    "grupo": "txt",
-   "fragmentos": 7379,
-   "mediana": 100,
-   "p95": 124,
-   "recortados": 0.02425802954329855
+   "fragmentos": 8863,
+   "mediana": 99,
+   "p95": 123,
+   "recortados": 0.022904208507277445
   },
   {
    "grupo": "pdf",
-   "fragmentos": 7376,
-   "mediana": 103,
-   "p95": 140,
-   "recortados": 0.09449566160520607
+   "fragmentos": 11893,
+   "mediana": 107,
+   "p95": 143,
+   "recortados": 0.11754813755990919
   },
   {
    "grupo": "ocr",

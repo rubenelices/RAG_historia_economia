@@ -1,0 +1,437 @@
+{
+  "_descripcion": "Series que se descargan en la fase de ingesta (scripts/descargar_series.py). La aplicación no llama a estas APIs al responder: solo lee los ficheros guardados en data/raw/series.",
+  "worldbank": {
+    "institucion": "Banco Mundial · World Development Indicators",
+    "licencia": "CC BY 4.0",
+    "periodo": "1960:2025",
+    "notas": "Todos los países y agregados del Banco Mundial (WLD Mundo, EMU zona euro, EUU UE, EAS Asia oriental y Pacífico, SAS Asia meridional, ECS Europa y Asia central…). Se descargan también los metadatos del indicador para conservar la definición y el año base.",
+    "series": [
+      {
+        "codigo": "NY.GDP.MKTP.KD.ZG",
+        "nombre": "Crecimiento del PIB real",
+        "unidad": "% anual",
+        "medida": "tasa"
+      },
+      {
+        "codigo": "NY.GDP.MKTP.KD",
+        "nombre": "PIB real",
+        "unidad": "USD constantes (año base en metadatos)",
+        "medida": "nivel"
+      },
+      {
+        "codigo": "NY.GDP.MKTP.CD",
+        "nombre": "PIB nominal",
+        "unidad": "USD corrientes",
+        "medida": "nivel"
+      },
+      {
+        "codigo": "NY.GDP.PCAP.KD",
+        "nombre": "PIB real por habitante",
+        "unidad": "USD constantes (año base en metadatos)",
+        "medida": "nivel"
+      },
+      {
+        "codigo": "FP.CPI.TOTL.ZG",
+        "nombre": "Inflación (IPC)",
+        "unidad": "% anual, media del año",
+        "medida": "tasa"
+      },
+      {
+        "codigo": "SL.UEM.TOTL.ZS",
+        "nombre": "Tasa de desempleo (estimación modelizada OIT)",
+        "unidad": "% de la población activa",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "GC.DOD.TOTL.GD.ZS",
+        "nombre": "Deuda del gobierno central",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "NE.TRD.GNFS.ZS",
+        "nombre": "Comercio exterior (exportaciones + importaciones)",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "SP.POP.TOTL",
+        "nombre": "Población",
+        "unidad": "Personas",
+        "medida": "nivel"
+      }
+    ]
+  },
+  "fred": {
+    "institucion": "Federal Reserve Bank of St. Louis · FRED",
+    "licencia": "Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)",
+    "notas": "Series largas de EE. UU. para el periodo de entreguerras, la posguerra y las crisis del petróleo. Las unidades se verifican a mano en la ficha de cada serie, porque el CSV no las incluye.",
+    "series": [
+      {
+        "codigo": "A191RL1A225NBEA",
+        "nombre": "Crecimiento del PIB real de EE. UU.",
+        "unidad": "% anual",
+        "periodo": "1930–",
+        "medida": "tasa",
+        "frecuencia": "anual",
+        "anio_base": ""
+      },
+      {
+        "codigo": "GDPCA",
+        "nombre": "PIB real de EE. UU.",
+        "unidad": "Miles de millones de USD encadenados de 2017",
+        "periodo": "1929–",
+        "medida": "nivel",
+        "frecuencia": "anual",
+        "anio_base": "2017 (dólares encadenados)"
+      },
+      {
+        "codigo": "CPIAUCNS",
+        "nombre": "IPC de EE. UU. (consumidores urbanos, sin desestacionalizar)",
+        "unidad": "Índice 1982-1984=100",
+        "periodo": "1913– (mensual)",
+        "medida": "indice",
+        "frecuencia": "mensual",
+        "anio_base": "1982-1984=100"
+      },
+      {
+        "codigo": "M0892AUSM156SNBR",
+        "nombre": "Tasa de desempleo de EE. UU. (NBER, 1929–1942)",
+        "unidad": "%",
+        "periodo": "1929–1942 (mensual)",
+        "medida": "ratio",
+        "frecuencia": "mensual",
+        "anio_base": ""
+      },
+      {
+        "codigo": "UNRATE",
+        "nombre": "Tasa de desempleo de EE. UU.",
+        "unidad": "%",
+        "periodo": "1948– (mensual, desestacionalizada)",
+        "medida": "ratio",
+        "frecuencia": "mensual",
+        "anio_base": ""
+      },
+      {
+        "codigo": "WTISPLC",
+        "nombre": "Precio spot del petróleo WTI",
+        "unidad": "USD por barril",
+        "periodo": "1946– (mensual)",
+        "medida": "nivel",
+        "frecuencia": "mensual",
+        "anio_base": "USD corrientes"
+      },
+      {
+        "codigo": "FEDFUNDS",
+        "nombre": "Tipo efectivo de los fondos federales",
+        "unidad": "%",
+        "periodo": "1954– (mensual)",
+        "medida": "ratio",
+        "frecuencia": "mensual",
+        "anio_base": ""
+      },
+      {
+        "codigo": "GFDEGDQ188S",
+        "nombre": "Deuda pública federal de EE. UU.",
+        "unidad": "% del PIB",
+        "periodo": "1966– (trimestral)",
+        "medida": "ratio",
+        "frecuencia": "trimestral",
+        "anio_base": ""
+      }
+    ]
+  },
+  "eurostat": {
+    "institucion": "Eurostat",
+    "licencia": "CC BY 4.0 (política de reutilización de la Comisión Europea)",
+    "notas": "Se filtra por territorio y concepto, pero se descargan todas las unidades disponibles para elegir después la adecuada (volumen encadenado, precios corrientes, variación…).",
+    "geo": [
+      "ES",
+      "EA20",
+      "EU27_2020",
+      "DE",
+      "FR",
+      "IT",
+      "PT",
+      "EL",
+      "IE"
+    ],
+    "series": [
+      {
+        "codigo": "nama_10_gdp",
+        "nombre": "PIB (cuentas nacionales anuales)",
+        "unidad": "Varias (CLV, CP, variación)",
+        "filtros": {
+          "na_item": "B1GQ"
+        },
+        "unidades": {
+          "CLV_PCH_PRE": {
+            "nombre": "Crecimiento del PIB real",
+            "unidad": "% respecto al año anterior (volumen encadenado)",
+            "medida": "tasa",
+            "anio_base": ""
+          },
+          "CLV20_MEUR": {
+            "nombre": "PIB real",
+            "unidad": "Millones de euros, volumen encadenado",
+            "medida": "nivel",
+            "anio_base": "2020"
+          },
+          "CLV_I20": {
+            "nombre": "PIB real (índice)",
+            "unidad": "Índice de volumen encadenado, 2020=100",
+            "medida": "indice",
+            "anio_base": "2020=100"
+          },
+          "CP_MEUR": {
+            "nombre": "PIB nominal",
+            "unidad": "Millones de euros a precios corrientes",
+            "medida": "nivel",
+            "anio_base": ""
+          },
+          "CP_MPPS_EU27_2020": {
+            "nombre": "PIB nominal en paridad de poder de compra",
+            "unidad": "Millones de PPS (UE27 desde 2020), precios corrientes",
+            "medida": "nivel",
+            "anio_base": ""
+          }
+        },
+        "frecuencia": "anual"
+      },
+      {
+        "codigo": "nama_10_pc",
+        "nombre": "PIB por habitante",
+        "unidad": "Varias (EUR por habitante, PPS…)",
+        "filtros": {
+          "na_item": "B1GQ"
+        },
+        "unidades": {
+          "CLV20_EUR_HAB": {
+            "nombre": "PIB real por habitante",
+            "unidad": "Euros por habitante, volumen encadenado",
+            "medida": "nivel",
+            "anio_base": "2020"
+          },
+          "CLV_PCH_PRE_HAB": {
+            "nombre": "Crecimiento del PIB real por habitante",
+            "unidad": "% respecto al año anterior (volumen encadenado)",
+            "medida": "tasa",
+            "anio_base": ""
+          },
+          "CLV_I20_HAB": {
+            "nombre": "PIB real por habitante (índice)",
+            "unidad": "Índice de volumen encadenado por habitante, 2020=100",
+            "medida": "indice",
+            "anio_base": "2020=100"
+          },
+          "CP_EUR_HAB": {
+            "nombre": "PIB nominal por habitante",
+            "unidad": "Euros por habitante a precios corrientes",
+            "medida": "nivel",
+            "anio_base": ""
+          },
+          "CP_PPS_EU27_2020_HAB": {
+            "nombre": "PIB por habitante en paridad de poder de compra",
+            "unidad": "PPS (UE27 desde 2020) por habitante, precios corrientes",
+            "medida": "nivel",
+            "anio_base": ""
+          }
+        },
+        "frecuencia": "anual"
+      },
+      {
+        "codigo": "namq_10_gdp",
+        "nombre": "PIB trimestral (desestacionalizado y corregido de calendario)",
+        "unidad": "Varias",
+        "filtros": {
+          "na_item": "B1GQ",
+          "s_adj": "SCA"
+        },
+        "unidades": {
+          "CLV_PCH_PRE": {
+            "nombre": "Crecimiento trimestral del PIB real",
+            "unidad": "% respecto al trimestre anterior (desestacionalizado)",
+            "medida": "tasa",
+            "anio_base": ""
+          },
+          "CLV_PCH_SM": {
+            "nombre": "Crecimiento interanual del PIB real (trimestral)",
+            "unidad": "% respecto al mismo trimestre del año anterior",
+            "medida": "tasa",
+            "anio_base": ""
+          },
+          "CLV20_MEUR": {
+            "nombre": "PIB real trimestral",
+            "unidad": "Millones de euros, volumen encadenado (desestacionalizado)",
+            "medida": "nivel",
+            "anio_base": "2020"
+          },
+          "CLV_I20": {
+            "nombre": "PIB real trimestral (índice)",
+            "unidad": "Índice de volumen encadenado, 2020=100 (desestacionalizado)",
+            "medida": "indice",
+            "anio_base": "2020=100"
+          }
+        },
+        "frecuencia": "trimestral"
+      },
+      {
+        "codigo": "une_rt_a",
+        "nombre": "Tasa de desempleo anual (15–74 años)",
+        "unidad": "Varias (% población activa, miles)",
+        "filtros": {
+          "age": "Y15-74",
+          "sex": "T"
+        },
+        "unidades": {
+          "PC_ACT": {
+            "nombre": "Tasa de desempleo",
+            "unidad": "% de la población activa de 15 a 74 años",
+            "medida": "ratio",
+            "anio_base": ""
+          },
+          "THS_PER": {
+            "nombre": "Personas desempleadas",
+            "unidad": "Miles de personas de 15 a 74 años",
+            "medida": "nivel",
+            "anio_base": ""
+          }
+        },
+        "frecuencia": "anual"
+      },
+      {
+        "codigo": "prc_hicp_aind",
+        "nombre": "IPCA, índice general",
+        "unidad": "Varias (tasa media anual, índice)",
+        "filtros": {
+          "coicop": "CP00"
+        },
+        "unidades": {
+          "RCH_A_AVG": {
+            "nombre": "Inflación (IPCA)",
+            "unidad": "% tasa media anual del índice armonizado de precios de consumo",
+            "medida": "tasa",
+            "anio_base": ""
+          }
+        },
+        "frecuencia": "anual"
+      },
+      {
+        "codigo": "gov_10dd_edpt1",
+        "nombre": "Deuda de las administraciones públicas (PDE)",
+        "unidad": "Varias (% PIB, millones)",
+        "filtros": {
+          "sector": "S13",
+          "na_item": "GD"
+        },
+        "unidades": {
+          "PC_GDP": {
+            "nombre": "Deuda pública (criterio PDE)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": ""
+          },
+          "MIO_EUR": {
+            "nombre": "Deuda pública (criterio PDE)",
+            "unidad": "Millones de euros",
+            "medida": "nivel",
+            "anio_base": ""
+          }
+        },
+        "frecuencia": "anual"
+      }
+    ]
+  },
+  "fmi": {
+    "institucion": "Fondo Monetario Internacional · DataMapper",
+    "licencia": "Datos estadísticos del FMI: uso, copia y redistribución permitidos citando al FMI como fuente (IMF Copyright and Usage, términos especiales para datos)",
+    "notas": "API de DataMapper: un JSON por indicador con todos los países. Los indicadores del World Economic Outlook incluyen previsiones; al normalizar se descartan los años posteriores al último año cerrado.",
+    "series": [
+      {
+        "codigo": "d",
+        "nombre": "Deuda pública bruta (% del PIB), serie histórica",
+        "unidad": "% del PIB",
+        "periodo": "1800– (anual)",
+        "medida": "ratio",
+        "frecuencia": "anual",
+        "anio_base": "",
+        "dataset": "Public Finances in Modern History Database (FMI, diciembre de 2025)",
+        "notas": "Cubre la deuda pública desde el siglo XIX: España desde 1850, Alemania desde 1880, EE. UU. desde 1929. Sustituye a la deuda del Banco Mundial, que solo tiene gobierno central y huecos grandes."
+      },
+      {
+        "codigo": "LUR",
+        "nombre": "Tasa de desempleo (World Economic Outlook)",
+        "unidad": "% de la población activa",
+        "periodo": "1980– (anual)",
+        "medida": "ratio",
+        "frecuencia": "anual",
+        "anio_base": "",
+        "dataset": "World Economic Outlook (FMI, octubre de 2026)",
+        "notas": "Paro desde 1980 para 122 países (el Banco Mundial empieza en 1991). Incluye previsiones hasta 2031, que no se usan."
+      }
+    ]
+  },
+  "directas": {
+    "series": [
+      {
+        "codigo": "maddison_2023",
+        "nombre": "Maddison Project Database 2023 (PIB por habitante y población, año 1–2022)",
+        "institucion": "Groningen Growth and Development Centre · Maddison Project",
+        "unidad": "PIB por habitante en USD internacionales de 2011",
+        "licencia": "CC BY 4.0",
+        "url": "https://dataverse.nl/api/access/datafile/421302",
+        "formato": "xlsx",
+        "notas": "Única fuente de PIB comparable entre países antes de 1960. Bolt y van Zanden (2024). DataverseNL, doi:10.34894/INZBF2, fichero mpd2023_web.xlsx.",
+        "medida": "nivel",
+        "anio_base": "2011 (USD internacionales)"
+      },
+      {
+        "codigo": "worldbank_paises_es",
+        "nombre": "Banco Mundial: países y agregados con nombre en español",
+        "institucion": "Banco Mundial",
+        "unidad": "Metadatos",
+        "licencia": "CC BY 4.0",
+        "url": "https://api.worldbank.org/v2/es/country?format=json&per_page=400",
+        "formato": "json",
+        "notas": "Catálogo de territorios: código ISO3, nombre en español, región, nivel de ingreso y si es un agregado."
+      },
+      {
+        "codigo": "jst_macrohistory_r6",
+        "nombre": "Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)",
+        "institucion": "Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab",
+        "unidad": "Varias (paro, deuda/PIB, IPC, PIB real por habitante, tipos de interés, crisis)",
+        "licencia": "CC BY-NC-SA 4.0",
+        "url": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
+        "formato": "xlsx",
+        "notas": "Series anuales homogéneas de 18 economías avanzadas (España incluida) desde 1870. Cubre 1900–1960 para precios, paro y deuda, donde las demás fuentes solo tienen EE. UU. Jordà, Schularick y Taylor (2017), «Macrofinancial History and the New Business Cycle Facts», NBER Macroeconomics Annual 31. Documentación: https://www.macrohistory.net/database/",
+        "variables": {
+          "unemp": {
+            "nombre": "Tasa de desempleo (JST, serie histórica)",
+            "unidad": "% de la población activa",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 1,
+            "definicion": "Tasa de desempleo anual, empalmada a partir de fuentes históricas y oficiales de cada país."
+          },
+          "debtgdp": {
+            "nombre": "Deuda pública (% del PIB, JST, serie histórica)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Deuda pública bruta sobre PIB. En el fichero original es una proporción (0,60); se multiplica por 100 para expresarla en %."
+          },
+          "cpi": {
+            "nombre": "Índice de precios de consumo (JST, serie histórica)",
+            "unidad": "Índice, 1990 = 100",
+            "medida": "indice",
+            "anio_base": "1990",
+            "factor": 1,
+            "definicion": "Índice de precios de consumo con base 1990 = 100. La inflación de un periodo se calcula como variación porcentual del índice."
+          }
+        },
+        "notas_seleccion": "De las 59 variables se cargan las tres que cubren huecos de los indicadores del enunciado antes de 1960 (paro, deuda pública y precios). El PIB por habitante ya lo da Maddison; las magnitudes en moneda nacional, los rendimientos de activos y el crédito no se usan."
+      }
+    ]
+  }
+}

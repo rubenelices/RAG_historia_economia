@@ -20,6 +20,7 @@
   --serie-2: #C2832B;
   --serie-3: #2F8077;
   --serie-4: #B04A6A;
+  --serie-5: #6B5A9E;
   --sombra: 0 1px 2px rgba(30, 30, 28, .05), 0 4px 16px rgba(30, 30, 28, .06);
 
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -46,6 +47,7 @@
     --serie-2: #E0A85A;
     --serie-3: #5FB8AC;
     --serie-4: #E08AA4;
+    --serie-5: #B3A3E6;
     --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .35);
     color-scheme: dark;
   }
@@ -184,6 +186,13 @@ svg { display: block; }
 .clave-detalle { margin: 0; font-size: .76rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .tarjeta-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .6rem 1rem; border-top: 1px solid var(--borde); font-size: .76rem; color: var(--texto-2); }
 .tarjeta-pie ul { flex-basis: 100%; margin: 0; padding-left: 1rem; }
+.contraste { padding: .6rem 1rem; border-top: 1px solid var(--borde); font-size: .8rem; color: var(--texto-2); }
+.contraste-titulo { margin: 0 0 .35rem; font-weight: 600; color: var(--texto); }
+.contraste ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+.contraste li { position: relative; padding-left: 1rem; }
+.contraste li::before { content: ""; position: absolute; left: 0; top: .5em; width: .5rem; height: .5rem; border-radius: 50%; background: var(--serie-3); }
+.contraste li.discrepa::before { background: var(--serie-4); }
+.contraste li span { display: block; font-size: .74rem; }
 .tarjeta details { border-top: 1px solid var(--borde); }
 .tarjeta summary { padding: .55rem 1rem; font-size: .8rem; color: var(--texto-2); cursor: pointer; }
 .tabla { overflow-x: auto; padding: 0 1rem .75rem; }
@@ -220,6 +229,16 @@ svg { display: block; }
 .traza ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .2rem; }
 .traza pre { margin: 0; padding: .7rem; border-radius: 8px; background: var(--burbuja); font: 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
 .traza h4 { margin: 0; font-size: .76rem; font-weight: 600; color: var(--texto-2); }
+.traza details { border: 1px solid var(--borde); border-radius: 8px; }
+.traza details > summary { padding: .45rem .6rem; cursor: pointer; color: var(--texto); }
+.traza details > pre { border-radius: 0 0 8px 8px; max-height: 22rem; overflow: auto; }
+.traza .leer { justify-self: start; }
+.traza-nota { margin: 0; }
+.comprobacion { margin: 0; padding-left: 1.3rem; position: relative; color: var(--texto); }
+.comprobacion::before { content: ""; position: absolute; left: .2rem; top: .45em; width: .6rem; height: .6rem; border-radius: 50%; background: var(--serie-3); }
+.comprobacion.mal::before { background: var(--serie-4); }
+.cita-c { font-weight: 600; }
+.tarjeta.resaltada { outline: 2px solid var(--acento); outline-offset: 2px; transition: outline-color .3s; }
 
 .error { color: var(--serie-4); }
 

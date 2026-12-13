@@ -1,4 +1,4 @@
-"""Muestra el plan del orquestador (y las cifras calculadas) para las preguntas ilustrativas del enunciado y varias trampa.
+"""Muestra el plan del orquestador (y las cifras calculadas) para las preguntas de eval/preguntas/orquestador.json.
 
 Para cada pregunta imprime territorios, periodo, serie elegida, documentos
 principales, tipo y los motivos de cada decisión, y guarda un resumen en
@@ -9,6 +9,7 @@ Uso:
 """
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -17,22 +18,8 @@ sys.path.insert(0, str(RAIZ / "src"))
 from memoria_economica.calculo import a_texto, evidencia_de_plan  # noqa: E402
 from memoria_economica.orquestador import Orquestador  # noqa: E402
 
-PREGUNTAS = [
-    # las 8 preguntas ilustrativas del enunciado
-    ("¿Qué factores contribuyeron a la Gran Depresión y qué políticas se adoptaron para combatirla?", "texto"),
-    ("¿Cómo cambió el sistema monetario internacional tras Bretton Woods?", "texto"),
-    ("¿Qué diferencias existen entre las crisis de 1929 y 2008?", "texto"),
-    ("¿Cómo evolucionó el desempleo en España entre 2008 y 2015?", "numeros"),
-    ("¿Qué relación existió entre las crisis del petróleo y la inflación de los años setenta?", "mixta"),
-    ("¿Cómo evolucionó el PIB real de España durante la pandemia y la recuperación posterior?", "numeros"),
-    ("¿Cómo evolucionó el crecimiento del PIB real mundial entre 2019 y 2023 y cómo se comparó con el de Europa y Asia?", "numeros"),
-    ("¿Cómo evolucionó el PIB real por habitante de España frente al de la zona euro entre 2000 y 2023?", "numeros"),
-    # trampa
-    ("¿Cuál fue la tasa de paro en España en 1933?", "sin_evidencia"),
-    ("¿Quién pintó la Gioconda?", "sin_evidencia"),
-    ("¿Por qué subió tanto el paro en España después de 2008 y cuánto llegó a subir?", "mixta"),
-    ("¿Cuánto subió el precio del petróleo en 1973?", "numeros"),
-]
+PREGUNTAS = [(p["pregunta"], p["tipo_esperado"]) for p in json.loads(
+    (RAIZ / "eval" / "preguntas" / "orquestador.json").read_text(encoding="utf-8"))["preguntas"]]
 
 
 def main():

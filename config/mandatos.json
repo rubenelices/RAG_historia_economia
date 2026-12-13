@@ -1,0 +1,45 @@
+{
+  "_descripcion": "Mandatos de gobernantes y responsables económicos: traducen un nombre de la pregunta («¿Cómo influyó Zapatero en el PIB?») al periodo y al territorio de su mandato, para poder buscar las cifras de esos años. Solo se usan si la pregunta no trae años propios. «nombres» son las formas en que puede aparecer en la pregunta (sin tildes ni mayúsculas); se evitan los apellidos ambiguos sueltos (Sánchez, Bush). «periodos» admite varios mandatos separados. Los años son los del inicio y el fin del mandato; si empieza o acaba a mitad de año, ese año entero cuenta en las series anuales, y la nota lo dice. Fuente de las fechas: los artículos de Wikipedia de cada persona y las listas oficiales de presidentes.",
+  "mandatos": [
+    {"nombres": ["zapatero", "rodriguez zapatero"], "persona": "José Luis Rodríguez Zapatero", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[2004, 2011]], "fechas": "abril de 2004 – diciembre de 2011"},
+    {"nombres": ["aznar"], "persona": "José María Aznar", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[1996, 2004]], "fechas": "mayo de 1996 – abril de 2004"},
+    {"nombres": ["felipe gonzalez"], "persona": "Felipe González", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[1982, 1996]], "fechas": "diciembre de 1982 – mayo de 1996"},
+    {"nombres": ["adolfo suarez"], "persona": "Adolfo Suárez", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[1976, 1981]], "fechas": "julio de 1976 – febrero de 1981"},
+    {"nombres": ["calvo sotelo"], "persona": "Leopoldo Calvo-Sotelo", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[1981, 1982]], "fechas": "febrero de 1981 – diciembre de 1982"},
+    {"nombres": ["rajoy"], "persona": "Mariano Rajoy", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[2011, 2018]], "fechas": "diciembre de 2011 – junio de 2018"},
+    {"nombres": ["pedro sanchez"], "persona": "Pedro Sánchez", "cargo": "presidente del Gobierno de España", "territorio": "ESP", "periodos": [[2018, null]], "fechas": "desde junio de 2018"},
+    {"nombres": ["franquismo", "dictadura franquista", "general franco", "regimen franquista"], "persona": "Francisco Franco", "cargo": "jefe del Estado de España (dictadura)", "territorio": "ESP", "periodos": [[1939, 1975]], "fechas": "abril de 1939 – noviembre de 1975"},
+    {"nombres": ["primo de rivera"], "persona": "Miguel Primo de Rivera", "cargo": "dictador, presidente del Directorio en España", "territorio": "ESP", "periodos": [[1923, 1930]], "fechas": "septiembre de 1923 – enero de 1930"},
+    {"nombres": ["segunda republica"], "persona": "Segunda República", "cargo": "régimen político de España", "territorio": "ESP", "periodos": [[1931, 1939]], "fechas": "abril de 1931 – abril de 1939"},
+
+    {"nombres": ["franklin roosevelt", "franklin d roosevelt", "fdr"], "persona": "Franklin D. Roosevelt", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1933, 1945]], "fechas": "marzo de 1933 – abril de 1945"},
+    {"nombres": ["hoover"], "persona": "Herbert Hoover", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1929, 1933]], "fechas": "marzo de 1929 – marzo de 1933"},
+    {"nombres": ["eisenhower"], "persona": "Dwight D. Eisenhower", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1953, 1961]], "fechas": "enero de 1953 – enero de 1961"},
+    {"nombres": ["kennedy"], "persona": "John F. Kennedy", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1961, 1963]], "fechas": "enero de 1961 – noviembre de 1963"},
+    {"nombres": ["nixon"], "persona": "Richard Nixon", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1969, 1974]], "fechas": "enero de 1969 – agosto de 1974"},
+    {"nombres": ["carter"], "persona": "Jimmy Carter", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1977, 1981]], "fechas": "enero de 1977 – enero de 1981"},
+    {"nombres": ["reagan"], "persona": "Ronald Reagan", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1981, 1989]], "fechas": "enero de 1981 – enero de 1989"},
+    {"nombres": ["clinton", "bill clinton"], "persona": "Bill Clinton", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[1993, 2001]], "fechas": "enero de 1993 – enero de 2001"},
+    {"nombres": ["george w bush"], "persona": "George W. Bush", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[2001, 2009]], "fechas": "enero de 2001 – enero de 2009"},
+    {"nombres": ["obama"], "persona": "Barack Obama", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[2009, 2017]], "fechas": "enero de 2009 – enero de 2017"},
+    {"nombres": ["trump"], "persona": "Donald Trump", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[2017, 2021], [2025, null]], "fechas": "enero de 2017 – enero de 2021 y desde enero de 2025"},
+    {"nombres": ["biden"], "persona": "Joe Biden", "cargo": "presidente de Estados Unidos", "territorio": "USA", "periodos": [[2021, 2025]], "fechas": "enero de 2021 – enero de 2025"},
+
+    {"nombres": ["thatcher"], "persona": "Margaret Thatcher", "cargo": "primera ministra del Reino Unido", "territorio": "GBR", "periodos": [[1979, 1990]], "fechas": "mayo de 1979 – noviembre de 1990"},
+    {"nombres": ["tony blair", "blair"], "persona": "Tony Blair", "cargo": "primer ministro del Reino Unido", "territorio": "GBR", "periodos": [[1997, 2007]], "fechas": "mayo de 1997 – junio de 2007"},
+    {"nombres": ["kohl", "helmut kohl"], "persona": "Helmut Kohl", "cargo": "canciller de Alemania", "territorio": "DEU", "periodos": [[1982, 1998]], "fechas": "octubre de 1982 – octubre de 1998"},
+    {"nombres": ["merkel"], "persona": "Angela Merkel", "cargo": "canciller de Alemania", "territorio": "DEU", "periodos": [[2005, 2021]], "fechas": "noviembre de 2005 – diciembre de 2021"},
+    {"nombres": ["mitterrand"], "persona": "François Mitterrand", "cargo": "presidente de Francia", "territorio": "FRA", "periodos": [[1981, 1995]], "fechas": "mayo de 1981 – mayo de 1995"},
+    {"nombres": ["berlusconi"], "persona": "Silvio Berlusconi", "cargo": "presidente del Consejo de Ministros de Italia", "territorio": "ITA", "periodos": [[1994, 1995], [2001, 2006], [2008, 2011]], "fechas": "1994–1995, 2001–2006 y 2008–2011"},
+    {"nombres": ["menem"], "persona": "Carlos Menem", "cargo": "presidente de Argentina", "territorio": "ARG", "periodos": [[1989, 1999]], "fechas": "julio de 1989 – diciembre de 1999"},
+
+    {"nombres": ["volcker"], "persona": "Paul Volcker", "cargo": "presidente de la Reserva Federal", "territorio": "USA", "periodos": [[1979, 1987]], "fechas": "agosto de 1979 – agosto de 1987"},
+    {"nombres": ["greenspan"], "persona": "Alan Greenspan", "cargo": "presidente de la Reserva Federal", "territorio": "USA", "periodos": [[1987, 2006]], "fechas": "agosto de 1987 – enero de 2006"},
+    {"nombres": ["bernanke"], "persona": "Ben Bernanke", "cargo": "presidente de la Reserva Federal", "territorio": "USA", "periodos": [[2006, 2014]], "fechas": "febrero de 2006 – enero de 2014"},
+    {"nombres": ["yellen"], "persona": "Janet Yellen", "cargo": "presidenta de la Reserva Federal", "territorio": "USA", "periodos": [[2014, 2018]], "fechas": "febrero de 2014 – febrero de 2018"},
+    {"nombres": ["powell"], "persona": "Jerome Powell", "cargo": "presidente de la Reserva Federal", "territorio": "USA", "periodos": [[2018, null]], "fechas": "desde febrero de 2018"},
+    {"nombres": ["trichet"], "persona": "Jean-Claude Trichet", "cargo": "presidente del Banco Central Europeo", "territorio": "EA20", "periodos": [[2003, 2011]], "fechas": "noviembre de 2003 – octubre de 2011"},
+    {"nombres": ["draghi"], "persona": "Mario Draghi", "cargo": "presidente del Banco Central Europeo", "territorio": "EA20", "periodos": [[2011, 2019]], "fechas": "noviembre de 2011 – octubre de 2019"},
+    {"nombres": ["lagarde"], "persona": "Christine Lagarde", "cargo": "presidenta del Banco Central Europeo", "territorio": "EA20", "periodos": [[2019, null]], "fechas": "desde noviembre de 2019"}
+  ]
+}

@@ -90,3 +90,43 @@ def test_resolver_sin_pais_usa_el_unico_territorio_o_el_mundo():
     wti = ficha("wti", 0.6, [], territorios=[{"id": "USA"}], n=1)
     assert o.resolver(wti, [], [(1973, 1973)]).territorios == ["USA"]
     assert o.resolver(ficha("ipc", 0.6, []), [], [(1970, 1979)]).territorios == ["WLD"]
+
+
+# ── decisión del tipo de respuesta ─────────────────────────────────────────
+class RecuperadorFalso:
+    def __init__(self, puntuacion):
+        self.puntuacion = puntuacion
+
+    def recuperar(self, pregunta):
+        from memoria_economica.recuperacion import Recuperacion
+        return Recuperacion(pregunta, fragmentos=[], mejor_puntuacion=self.puntuacion, umbral=0.5)
+
+
+class BuscadorFichasFalso(Fichas):
+    def buscar(self, pregunta, k):
+        return self.fichas
+
+
+def planificador(puntuacion_documentos, datos=()):
+    o = orquestador(list(datos), fichas=[ficha("deuda", 0.7, ["deuda"])])
+    o.indicadores = BuscadorFichasFalso(o.indicadores.fichas)
+    o.parametros.update({"candidatos_ficha": 8, "umbral_evidencia": 0.5})
+    o.recuperador = RecuperadorFalso(puntuacion_documentos)
+    o.alias = {}
+    return o
+
+
+def test_periodo_sin_serie_pero_pregunta_explicativa_responde_con_documentos():
+    plan = planificador(0.9).planificar("¿Cómo se gestionó la crisis de la deuda en los años ochenta?")
+    assert plan.tipo == "texto"
+
+
+def test_pide_cifras_que_no_hay_se_abstiene():
+    plan = planificador(0.9).planificar("¿Cuál fue la deuda en 1937?")
+    assert plan.tipo == "sin_evidencia"
+
+
+def test_preguntas_sobre_el_futuro_se_abstienen():
+    plan = planificador(0.9, [("deuda", "WLD", a) for a in range(2000, 2026)]).planificar("¿Qué deuda habrá en 2030?")
+    assert plan.tipo == "sin_evidencia"
+    assert any("futuro" in m for m in plan.motivos)

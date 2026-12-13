@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -38,6 +39,7 @@ def test_ficha_marca_territorios_que_empiezan_mas_tarde():
 
 def test_fichas_generadas_tienen_sinonimos_y_caben_en_el_modelo():
     fichas = json.loads(FICHAS.read_text(encoding="utf-8"))
-    assert len(fichas) == 38
+    con = sqlite3.connect(FICHAS.parent / "economia.db")
+    assert len(fichas) == con.execute("SELECT COUNT(*) FROM indicadores").fetchone()[0]   # una por indicador
     assert all(f["sinonimos"] for f in fichas)
     assert all(len(f["texto_indexado"].split()) < 60 for f in fichas)   # muy por debajo de 128 tokens

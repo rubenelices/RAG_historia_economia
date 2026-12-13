@@ -1,0 +1,24 @@
+{
+  "_descripcion": "Agregados que calcula el código cuando la fuente no los publica. El enunciado pide indicar qué territorios incluye cada agregado y el método de agregación: queda escrito aquí y se repite en las notas de cada respuesta. Un agregado se calcula solo para los indicadores que tienen método; para el resto se muestran sus componentes por separado. «interpretaciones» explica cómo se traduce una palabra de la pregunta («Europa», «Asia») a territorios del archivo.",
+  "agregados": [
+    {
+      "id": "ASIA",
+      "nombre": "Asia (oriental, Pacífico y meridional)",
+      "componentes": ["EAS", "SAS"],
+      "incluye": "las regiones «Asia oriental y el Pacífico» y «Asia meridional» del Banco Mundial (China, Japón, Corea, el Sudeste Asiático, India, Pakistán, Bangladés…), que también incluyen Australia, Nueva Zelanda y las islas del Pacífico",
+      "excluye": "Asia central y Oriente Medio, que el Banco Mundial agrupa con Europa y con el Norte de África",
+      "metodos": {
+        "wb:NY.GDP.MKTP.KD": {"metodo": "suma"},
+        "wb:NY.GDP.MKTP.CD": {"metodo": "suma"},
+        "wb:SP.POP.TOTL": {"metodo": "suma"},
+        "wb:NY.GDP.MKTP.KD.ZG": {"metodo": "crecimiento_de_la_suma", "nivel": "wb:NY.GDP.MKTP.KD"},
+        "wb:NY.GDP.PCAP.KD": {"metodo": "cociente_de_sumas", "numerador": "wb:NY.GDP.MKTP.KD", "denominador": "wb:SP.POP.TOTL"}
+      },
+      "sin_metodo": "no hay una ponderación fiable en el archivo (haría falta, por ejemplo, la población activa o el gasto de consumo de cada región), así que se muestran las dos regiones por separado"
+    }
+  ],
+  "interpretaciones": {
+    "europa": "«Europa» se interpreta como la Unión Europea de 27 países, el agregado que publican Eurostat y el Banco Mundial; no incluye Reino Unido, Suiza, Noruega ni otros países europeos que no son miembros.",
+    "asia": "«Asia» se interpreta como las regiones «Asia oriental y el Pacífico» y «Asia meridional» del Banco Mundial; no incluye Asia central ni Oriente Medio."
+  }
+}

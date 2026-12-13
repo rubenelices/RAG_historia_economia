@@ -1,0 +1,79 @@
+"""Conector del LLM con un servidor falso: se comprueba sin gastar créditos ni usar la clave real."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from memoria_economica import llm  # noqa: E402
+
+CONFIG = llm.ConfigLLM(proveedor="prueba", modelo="modelo-x", variable_clave="CLAVE_DE_PRUEBA",
+                       url_base="https://api.ejemplo/v1/", opciones_extra={"chat_template_kwargs": {"enable_thinking": False}})
+
+
+class Respuesta:
+    def __init__(self, estado, datos=None, texto=""):
+        self.status_code, self._datos, self.text = estado, datos, texto
+
+    def json(self):
+        return self._datos
+
+
+def ok(texto, uso=None):
+    return Respuesta(200, {"choices": [{"message": {"content": texto}}], "usage": uso or {}})
+
+
+class SesionFalsa:
+    def __init__(self, *respuestas):
+        self.respuestas, self.llamadas = list(respuestas), []
+
+    def post(self, url, headers, json, timeout):
+        self.llamadas.append({"url": url, "headers": headers, "json": json, "timeout": timeout})
+        return self.respuestas.pop(0)
+
+
+@pytest.fixture(autouse=True)
+def clave(monkeypatch):
+    monkeypatch.setenv("CLAVE_DE_PRUEBA", "secreta")
+
+
+def test_la_peticion_lleva_instrucciones_mensaje_y_opciones_y_la_clave_solo_en_la_cabecera():
+    sesion = SesionFalsa(ok("Hola [1].", {"prompt_tokens": 50, "completion_tokens": 5}))
+    cliente = llm.ClienteLLM(CONFIG, sesion)
+    assert cliente.completar("reglas", "pregunta") == "Hola [1]."
+    llamada = sesion.llamadas[0]
+    assert llamada["url"] == "https://api.ejemplo/v1/chat/completions"
+    assert llamada["headers"]["Authorization"] == "Bearer secreta"
+    cuerpo = llamada["json"]
+    assert cuerpo["model"] == "modelo-x" and cuerpo["temperature"] == 0
+    assert [m["role"] for m in cuerpo["messages"]] == ["system", "user"]
+    assert cuerpo["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "secreta" not in str(cuerpo)
+    assert cliente.ultimo_uso["prompt_tokens"] == 50
+
+
+def test_reintenta_una_vez_si_hay_limite_de_peticiones(monkeypatch):
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    sesion = SesionFalsa(Respuesta(429, texto="demasiadas"), ok("Bien."))
+    assert llm.ClienteLLM(CONFIG, sesion).completar("r", "m") == "Bien." and len(sesion.llamadas) == 2
+
+
+def test_si_el_proveedor_no_admite_el_esquema_repite_sin_el():
+    sesion = SesionFalsa(Respuesta(400, texto="response_format no admitido"), ok('{"tipo": "texto"}'))
+    texto = llm.ClienteLLM(CONFIG, sesion).completar("r", "m", esquema={"type": "object"})
+    assert texto == '{"tipo": "texto"}'
+    assert "response_format" in sesion.llamadas[0]["json"] and "response_format" not in sesion.llamadas[1]["json"]
+
+
+def test_un_error_del_servidor_se_convierte_en_ErrorLLM():
+    with pytest.raises(llm.ErrorLLM, match="HTTP 401"):
+        llm.ClienteLLM(CONFIG, SesionFalsa(Respuesta(401, texto="clave no válida"))).completar("r", "m")
+
+
+def test_sin_clave_no_hay_cliente_y_la_aplicacion_usa_el_plan_b(monkeypatch, tmp_path):
+    monkeypatch.delenv("CLAVE_DE_PRUEBA")
+    monkeypatch.setattr(llm, "ENV", tmp_path / ".env")
+    (tmp_path / ".env").write_text("CLAVE_DE_PRUEBA=PEGA_AQUI_TU_CLAVE\n")
+    assert not CONFIG.conectado and CONFIG.configurado
