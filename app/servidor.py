@@ -190,7 +190,9 @@ def evidencia_json(e):
             "maximo": r.maximo and {"periodo": r.maximo.periodo, "valor": r.maximo.valor},
             "minimo": r.minimo and {"periodo": r.minimo.periodo, "valor": r.minimo.valor},
             "variacion": {**{k: list(v) if isinstance(v, tuple) else v for k, v in r.variacion.items()},
-                          **({"factor_texto": en_palabras(r.variacion["factor"])} if "factor" in r.variacion else {})},
+                          **({"factor_texto": en_palabras(r.variacion["factor"])} if "factor" in r.variacion else {}),
+                          **({"factor_anual_texto": en_palabras(r.variacion["factores_anuales"][-1][1])}
+                             if r.variacion.get("factores_anuales") else {})},
             "anios_sin_dato": r.anios_sin_dato,
         } for r in e.resumenes],
         "agregados": e.agregados,

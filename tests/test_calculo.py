@@ -138,3 +138,21 @@ def test_la_variacion_del_primer_anio_usa_el_anio_anterior_y_lo_muestra():
     e = calcular("pib", ["ESP"], [(2020, 2022)], con)
     texto = a_texto(e)
     assert "punto de partida, 2019: 112" in texto and "2020: -10,9 %" in texto
+
+
+def test_inflacion_de_un_solo_anio_sale_del_indice_del_anio_anterior():
+    """«¿Inflación de Alemania en 1923?»: antes solo se daba el índice (2,39) y el LLM no podía responder."""
+    con = base([("jst:cpi", "Índice de precios de consumo", "Índice, 1990 = 100", "indice", "1990", "anual")],
+               obs("jst:cpi", "DEU", {1922: 2.25926931019631e-09, 1923: 2.38826614180668}))
+    e = calcular("jst:cpi", ["DEU"], [(1923, 1923)], con)
+    v = e.resumenes[0].variacion
+    assert v["base_anual"][0] == "1922"
+    assert v["anuales"][0] == ("1923", pytest.approx(105709670324.3, rel=1e-6))
+    texto = a_texto(e)
+    assert "1923: 105.709.670.324 %" in texto and "1.060 millones veces el del año anterior" in texto
+    assert any("la inflación de cada año es la variación del índice" in n for n in e.notas)
+
+
+def test_un_solo_anio_de_un_nivel_no_calcula_variacion():
+    con = base([("pib", "PIB real", "USD", "nivel", "2015", "anual")], obs("pib", "ESP", {2009: 1.0, 2010: 1.1}))
+    assert calcular("pib", ["ESP"], [(2010, 2010)], con).resumenes[0].variacion == {}

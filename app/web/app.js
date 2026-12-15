@@ -244,6 +244,11 @@ function pintarTexto(d) {
 
 function textoVariacion(t) {
   const v = t.variacion;
+  if (v.base_anual && v.anuales && v.anuales.length === 1) {   // un solo año: cambio respecto al anterior
+    const [, cambio] = v.anuales[0];
+    return v.factor_anual_texto ? `× ${v.factor_anual_texto} respecto a ${v.base_anual[0]}`
+      : `${signo(cambio)}${pct(cambio)} respecto a ${v.base_anual[0]}`;
+  }
   if ("variacion_pp" in v) return `${signo(v.variacion_pp)}${fmt(v.variacion_pp)} puntos desde ${t.inicio.periodo}`;
   if ("factor_texto" in v) return `× ${v.factor_texto} desde ${t.inicio.periodo}`;
   if ("variacion_pct" in v) return `${signo(v.variacion_pct)}${pct(v.variacion_pct)} desde ${t.inicio.periodo}`;

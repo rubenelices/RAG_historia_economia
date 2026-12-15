@@ -189,6 +189,28 @@ def anualizar(observaciones):
             for a, obs in sorted(por_anio.items())]
 
 
+def cambios_anuales(previo, obs):
+    """Variación de cada año respecto al anterior; con `previo` (el año antes del periodo), también la del primero.
+
+    Con cambios enormes (hiperinflación) se añade el factor, porque un % de doce cifras no se lee.
+
+    >>> o = lambda a, v: Observacion(str(a), a, v, None, "")
+    >>> v = cambios_anuales(o(1922, 2e-9), [o(1923, 2.0)])
+    >>> v["base_anual"], [(p, round(c)) for p, c in v["anuales"]], [(p, round(f)) for p, f in v["factores_anuales"]]
+    (('1922', 2e-09), [('1923', 99999999900)], [('1923', 1000000000)])
+    """
+    serie = ([previo] if previo and previo.anio == obs[0].anio - 1 else []) + obs
+    v = {}
+    if serie[0] is not obs[0]:
+        v["base_anual"] = (previo.periodo, previo.valor)   # se muestra: hace verificable la 1.ª variación
+    pares = [(a, b) for a, b in zip(serie, serie[1:]) if a.valor and b.anio == a.anio + 1]
+    v["anuales"] = [(b.periodo, variacion_porcentual(a.valor, b.valor)) for a, b in pares]
+    factores = [(b.periodo, b.valor / a.valor) for a, b in pares if a.valor > 0 and b.valor / a.valor >= 10]
+    if factores:
+        v["factores_anuales"] = factores
+    return v
+
+
 def resumir(territorio_id, nombre, observaciones, medida, frecuencia, pedidos, previo=None):
     """`previo` es el dato del año anterior al periodo, para la variación del primer año."""
     r = Resumen(territorio_id, nombre, observaciones)
@@ -204,19 +226,20 @@ def resumir(territorio_id, nombre, observaciones, medida, frecuencia, pedidos, p
     r.inicio, r.fin = obs[0], obs[-1]
     r.maximo = max(obs, key=lambda o: o.valor)
     r.minimo = min(obs, key=lambda o: o.valor)
+    anuales = all(o.periodo.isdigit() for o in obs)
     if len(obs) < 2:
+        # Un índice solo dice algo comparado: la inflación de 1923 es el índice de 1923 frente al de 1922.
+        if medida == "indice" and anuales and previo and previo.anio == obs[0].anio - 1:
+            r.variacion = cambios_anuales(previo, obs)
         return r
     anios_transcurridos = anios_entre(r.inicio.periodo, r.fin.periodo)
     if medida in ("nivel", "indice"):
         r.variacion = {"variacion_pct": variacion_porcentual(r.inicio.valor, r.fin.valor),
                        "tasa_media_anual": tasa_media_compuesta(r.inicio.valor, r.fin.valor, anios_transcurridos)}
-        # Año a año (solo series anuales cortas): con un índice del PIB se ven la caída y la recuperación.
-        if all(o.periodo.isdigit() for o in obs) and 2 < len(obs) <= ANIOS_VARIACION_ANUAL:
-            serie = ([previo] if previo and previo.anio == obs[0].anio - 1 else []) + obs
-            if serie[0] is not obs[0]:
-                r.variacion["base_anual"] = (previo.periodo, previo.valor)   # se muestra: hace verificable la 1.ª variación
-            r.variacion["anuales"] = [(b.periodo, variacion_porcentual(a.valor, b.valor))
-                                      for a, b in zip(serie, serie[1:]) if a.valor and b.anio == a.anio + 1]
+        # Año a año (solo series anuales cortas): con un índice del PIB se ven la caída y la recuperación;
+        # con un índice de precios, la inflación de cada año (también si se piden solo dos años).
+        if anuales and (2 < len(obs) or medida == "indice") and len(obs) <= ANIOS_VARIACION_ANUAL:
+            r.variacion.update(cambios_anuales(previo, obs))
         # Con cambios enormes (hiperinflación, PIB por habitante en un siglo) el % es ilegible: se da el factor.
         if r.inicio.valor > 0 and r.fin.valor / r.inicio.valor >= 10:
             r.variacion["factor"] = r.fin.valor / r.inicio.valor
@@ -444,6 +467,9 @@ def anotar(e):
             e.notas.append(f"{r.nombre}: hay valores marcados como {', '.join(sorted(estados))} por la fuente")
     if e.medida == "tasa":
         e.notas.append("Son tasas de variación: no se suman; el acumulado se obtiene encadenándolas")
+    if e.medida == "indice" and "precios" in e.nombre.lower() and any(r.variacion.get("anuales") for r in e.resumenes):
+        e.notas.append("El índice no es la inflación: la inflación de cada año es la variación del índice "
+                       "respecto al año anterior")
 
 
 def rango_legible(anios):
@@ -486,6 +512,8 @@ def a_texto(e, max_filas=30):
             base = f" (punto de partida, {v['base_anual'][0]}: {numero(v['base_anual'][1])})" if v.get("base_anual") else ""
             lineas.append(f"  Variación de cada año respecto al anterior{base}: "
                           + " · ".join(f"{periodo}: {numero(cambio)} %" for periodo, cambio in v["anuales"]))
+        for periodo, factor in v.get("factores_anuales", []):
+            lineas.append(f"  En {periodo}, el valor fue {en_palabras(factor)} veces el del año anterior")
         if "variacion_pp" in v:
             lineas.append(f"  Variación {r.inicio.periodo}–{r.fin.periodo}: {numero(v['variacion_pp'])} puntos porcentuales")
         unidad_cambio = "puntos porcentuales" if e.medida == "ratio" else "%"
