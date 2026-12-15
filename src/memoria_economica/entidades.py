@@ -23,6 +23,18 @@ GENTILICIOS = {
     "norteamericana": "USA", "britanico": "GBR", "britanica": "GBR", "japones": "JPN",
     "japonesa": "JPN", "chino": "CHN", "argentino": "ARG", "argentina": "ARG",
     "mexicano": "MEX", "mexicana": "MEX", "latinoamericano": "LCN", "latinoamericana": "LCN",
+    "ruso": "RUS", "rusa": "RUS", "coreano": "KOR", "coreana": "KOR", "sovietico": "SUN", "sovietica": "SUN",
+}
+# Nombres de uso corriente de países que en la base tienen el nombre oficial del Banco
+# Mundial («Corea, República de», «Federación de Rusia») o el de Maddison («Former USSR»).
+# Se suman a la tabla de alias al cargarla.
+NOMBRES_COMUNES = {
+    "corea del sur": "KOR", "corea": "KOR", "republica de corea": "KOR", "corea del norte": "PRK",
+    "rusia": "RUS", "iran": "IRN", "egipto": "EGY", "siria": "SYR", "hong kong": "HKG",
+    "vietnam": "VNM", "laos": "LAO", "eslovaquia": "SVK", "chequia": "CZE", "macedonia": "MKD",
+    "micronesia": "FSM", "holanda": "NLD", "nueva zelanda": "NZL", "zimbabue": "ZWE",
+    "costa de marfil": "CIV", "arabia saudi": "SAU", "urss": "SUN", "union sovietica": "SUN",
+    "taiwan": "TWN",
 }
 # Expresiones que equivalen a uno o varios grupos de territorios.
 REGIONES = {
@@ -136,7 +148,11 @@ def cargar_alias(ruta):
     alias = {}
     for a, t in con.execute("SELECT alias, territorio_id FROM territorio_alias"):
         alias.setdefault(a, []).append(t)
+    existen = {t for (t,) in con.execute("SELECT territorio_id FROM territorios")}
     con.close()
+    for nombre, t in NOMBRES_COMUNES.items():
+        if t in existen:
+            alias.setdefault(nombre, [t])
     return alias
 
 

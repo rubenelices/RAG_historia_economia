@@ -28,6 +28,28 @@ def test_gentilicios_y_regiones():
     assert territorios("el PIB de EE. UU.", ALIAS) == [["USA"]]
 
 
+def test_nombres_comunes_de_pais_llevan_al_codigo_de_la_base(tmp_path):
+    """«Corea del Sur» no está en la base (allí es «Corea, República de»): antes caía en el mundo."""
+    from memoria_economica.entidades import NOMBRES_COMUNES, cargar_alias
+    ruta = tmp_path / "series.db"
+    con = sqlite3.connect(ruta)
+    con.execute("CREATE TABLE territorios (territorio_id TEXT)")
+    con.execute("CREATE TABLE territorio_alias (alias TEXT, territorio_id TEXT)")
+    con.executemany("INSERT INTO territorios VALUES (?)", [(t,) for t in set(NOMBRES_COMUNES.values())])
+    con.execute("INSERT INTO territorio_alias VALUES ('corea republica de', 'KOR')")
+    con.commit()
+    con.close()
+    alias = cargar_alias(ruta)
+    casos = {"Corea del Sur": "KOR", "Corea del Norte": "PRK", "Rusia": "RUS", "Irán": "IRN",
+             "Egipto": "EGY", "Siria": "SYR", "Hong Kong": "HKG", "Vietnam": "VNM", "Laos": "LAO",
+             "Eslovaquia": "SVK", "Chequia": "CZE", "Macedonia": "MKD", "Micronesia": "FSM",
+             "Holanda": "NLD", "Nueva Zelanda": "NZL", "Zimbabue": "ZWE", "Costa de Marfil": "CIV",
+             "Arabia Saudí": "SAU", "URSS": "SUN", "Unión Soviética": "SUN", "Taiwán": "TWN", "Corea": "KOR"}
+    for nombre, codigo in casos.items():
+        assert territorios(f"¿Cuál fue el PIB de {nombre} en 1998?", alias) == [[codigo]], nombre
+    assert territorios("la crisis rusa de 1998", alias) == [["RUS"]]
+
+
 # ── orquestador sin modelo: se construye a mano con una base en memoria ────
 def ficha(id_, puntuacion, sinonimos, territorios=None, n=258):
     return {"indicador_id": id_, "puntuacion": puntuacion, "sinonimos": sinonimos,
