@@ -214,6 +214,8 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 - **Salida:** unos 470 tokens típicos.
 - **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 214.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,45 $.
 
+**Registro de uso.** Cada llamada a la API se apunta en `data/uso_llm.jsonl` (fuera de git): fecha, modelo, código HTTP, segundos y tokens de entrada y salida. Nunca se apunta la clave ni el texto. Sirve para contar las llamadas reales y los fallos, como los 503 de Ultra.
+
 ## 10. Limitaciones y fallos conocidos
 
 - **«¿Quién pintó la Gioconda?»** superaba el umbral con MiniLM (0,544). Con Qwen3 queda por debajo y el sistema se abstiene sin llegar al LLM.

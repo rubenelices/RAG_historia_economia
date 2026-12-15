@@ -77,3 +77,30 @@ def test_sin_clave_no_hay_cliente_y_la_aplicacion_usa_el_plan_b(monkeypatch, tmp
     monkeypatch.setattr(llm, "ENV", tmp_path / ".env")
     (tmp_path / ".env").write_text("CLAVE_DE_PRUEBA=PEGA_AQUI_TU_CLAVE\n")
     assert not CONFIG.conectado and CONFIG.configurado
+
+
+def test_cada_llamada_se_apunta_sin_la_clave_ni_el_texto(tmp_path):
+    import json
+    registro = tmp_path / "uso.jsonl"
+    sesion = SesionFalsa(Respuesta(503, texto="no JetStream ack"),
+                         ok("Respuesta secreta.", {"prompt_tokens": 120, "completion_tokens": 30}))
+    cliente = llm.ClienteLLM(CONFIG, sesion, registro=registro)
+    with pytest.raises(llm.ErrorLLM):
+        cliente.completar("r", "m")
+    assert cliente.completar("r", "m") == "Respuesta secreta."
+    lineas = [json.loads(l) for l in registro.read_text(encoding="utf-8").splitlines()]
+    assert [l["estado"] for l in lineas] == [503, 200]
+    assert (lineas[1]["tokens_entrada"], lineas[1]["tokens_salida"]) == (120, 30)
+    assert all(l["modelo"] == "modelo-x" for l in lineas)
+    texto = registro.read_text(encoding="utf-8")
+    assert "secreta" not in texto and "Respuesta" not in texto
+
+
+def test_sin_respuesta_del_proveedor_tambien_se_apunta(tmp_path):
+    class SesionCaida:
+        def post(self, *a, **k):
+            raise TimeoutError("tarda demasiado")
+    registro = tmp_path / "uso.jsonl"
+    with pytest.raises(llm.ErrorLLM):
+        llm.ClienteLLM(CONFIG, SesionCaida(), registro=registro).completar("r", "m")
+    assert '"error": "TimeoutError"' in registro.read_text(encoding="utf-8")

@@ -16,6 +16,10 @@ La clave de API nunca está en el código ni en la configuración: se lee de la
 variable de entorno que indica `variable_clave`, o del fichero .env de la raíz
 del repositorio (fuera de git). Sin clave, `cargar()` devuelve None y la
 aplicación responde sin LLM (plan B).
+
+Cada llamada a la API se apunta en data/uso_llm.jsonl (fuera de git): fecha,
+modelo, código HTTP, segundos y tokens. Nunca la clave ni el texto. Sirve para
+ver cuánto se usa la API y cuántas veces falla.
 """
 
 import json
@@ -27,6 +31,7 @@ from .embeddings import RAIZ
 
 CONFIG = RAIZ / "config" / "llm.json"
 ENV = RAIZ / ".env"
+REGISTRO = RAIZ / "data" / "uso_llm.jsonl"
 
 
 @dataclass
@@ -93,11 +98,12 @@ class ErrorLLM(RuntimeError):
 class ClienteLLM:
     """Cliente para cualquier API compatible con «chat completions» de OpenAI."""
 
-    def __init__(self, config, sesion=None):
+    def __init__(self, config, sesion=None, registro=None):
         import requests
 
         self.config = config
         self.sesion = sesion or requests.Session()
+        self.registro = registro    # fichero donde se apunta cada llamada; None: no se apunta
         self.ultimo_uso = {}        # tokens de la última llamada, si el proveedor los devuelve
 
     def peticion(self, instrucciones, mensaje, esquema=None):
@@ -115,11 +121,41 @@ class ClienteLLM:
         return cuerpo
 
     def enviar(self, cuerpo):
-        respuesta = self.sesion.post(
-            f"{self.config.url_base.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {self.config.clave}", "Content-Type": "application/json"},
-            json=cuerpo, timeout=self.config.tiempo_maximo_segundos)
+        inicio = time.time()
+        try:
+            respuesta = self.sesion.post(
+                f"{self.config.url_base.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {self.config.clave}", "Content-Type": "application/json"},
+                json=cuerpo, timeout=self.config.tiempo_maximo_segundos)
+        except Exception as error:                       # sin respuesta: tiempo agotado, sin red...
+            self.apuntar(inicio, None, {}, type(error).__name__)
+            raise ErrorLLM(f"sin respuesta del proveedor ({type(error).__name__})") from error
+        uso = {}
+        if respuesta.status_code == 200:
+            try:
+                uso = respuesta.json().get("usage") or {}
+            except ValueError:
+                pass
+        self.apuntar(inicio, respuesta.status_code, uso)
         return respuesta
+
+    def apuntar(self, inicio, estado, uso, error=None):
+        """Una línea por llamada en el registro de uso. Si no se puede escribir, no se para nada."""
+        if not self.registro:
+            return
+        linea = {"fecha": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(inicio)),
+                 "modelo": self.config.modelo, "estado": estado,
+                 "segundos": round(time.time() - inicio, 2),
+                 "tokens_entrada": uso.get("prompt_tokens", 0),
+                 "tokens_salida": uso.get("completion_tokens", 0)}
+        if error:
+            linea["error"] = error
+        try:
+            self.registro.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.registro, "a", encoding="utf-8") as f:
+                f.write(json.dumps(linea, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
 
     def completar(self, instrucciones, mensaje, esquema=None):
         """Devuelve el texto del modelo. Con `esquema`, se pide un JSON que lo cumpla."""
@@ -144,4 +180,4 @@ class ClienteLLM:
 def cargar(ruta=CONFIG):
     """Cliente del proveedor configurado, o None si no hay LLM configurado o falta la clave."""
     config = leer_config(ruta)
-    return ClienteLLM(config) if config.conectado else None
+    return ClienteLLM(config, registro=REGISTRO) if config.conectado else None
