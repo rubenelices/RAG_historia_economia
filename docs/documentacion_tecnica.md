@@ -1,6 +1,6 @@
 # La memoria económica · Documentación técnica
 
-> Borrador del 7 de diciembre de 2026. LLM en pruebas: NVIDIA Nemotron 3 Ultra, gratis a través de OpenRouter. Falta confirmar la elección con el equipo. Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
+> Borrador del 7 de diciembre de 2026. LLM: NVIDIA Nemotron 3.5 Super, gratis en la API de NVIDIA (hasta el 15 de diciembre, Nemotron 3 Ultra). Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
 
 ## 1. Qué hace el sistema
 
@@ -87,7 +87,7 @@ flowchart LR
 | Tipo de medida | nivel, tasa, ratio o índice en cada indicador | Evita errores clásicos: un % (paro) varía en puntos, no en %; las tasas se encadenan, no se suman |
 | Agregados | Solo los que la fuente no publica y tienen un método defendible («Asia» = Asia oriental + meridional, ponderado por PIB) | El método reproduce exactamente (error de 10⁻¹³) el crecimiento que publica el Banco Mundial para sus propias regiones |
 | Contraste entre fuentes | Se comparan las series del mismo concepto con datos para esos años (tolerancia de 0,3 puntos) | El enunciado pide tratar las discrepancias: si Eurostat y el Banco Mundial no coinciden, la respuesta lo dice y atribuye cada dato |
-| LLM local o remoto | Remoto, por API: NVIDIA Nemotron 3 Ultra (550.000 millones de parámetros, pesos abiertos, licencia OpenMDW-1.1) en la API de NVIDIA (build.nvidia.com), gratuita para desarrollo y sin tarjeta, con el modo de razonamiento apagado. Antes se usó a través de OpenRouter, en su versión gratuita (50 peticiones al día), que queda como alternativa. El conector habla el formato de OpenAI, así que cambiar de modelo o proveedor es cambiar `config/llm.json` | No cabe en un portátil (necesita como mínimo 16 GPU H100). Gratis para el volumen del proyecto, habla español y admite salida estructurada. Alternativa evaluada: GPT-6 Luna (0,10 $ / 0,50 $ por millón de tokens), unas 5 veces más barato que Nemotron de pago, pero sin prueba gratuita |
+| LLM local o remoto | Remoto, por API: NVIDIA Nemotron 3.5 Super (120.000 millones de parámetros, 12.000 millones activos, pesos abiertos) en la API de NVIDIA (build.nvidia.com), gratuita para desarrollo y sin tarjeta, con el modo de razonamiento apagado. Hasta el 15 de diciembre se usó Nemotron 3 Ultra (550.000 millones), primero a través de OpenRouter y después en la API de NVIDIA; se cambió porque su cola en NVIDIA dejó de responder (ver sección 9). OpenRouter queda como alternativa. El conector habla el formato de OpenAI, así que cambiar de modelo o proveedor es cambiar `config/llm.json` | No cabe en un portátil (necesita como mínimo 16 GPU H100). Gratis para el volumen del proyecto, habla español y admite salida estructurada. Alternativa evaluada: GPT-6 Luna (0,10 $ / 0,50 $ por millón de tokens), unas 5 veces más barato que Nemotron de pago, pero sin prueba gratuita |
 | Gestión de fuentes | Inventario `fuentes/inventario.csv` con URL, fecha, licencia, ruta y SHA-256 | Trazabilidad: cada evidencia se puede localizar en su fichero original |
 | Actualización del corpus | Scripts idempotentes; los documentos que bloquean descargas automáticas se bajan a mano y el script los registra | No se salta ninguna protección de los sitios |
 | Interfaz | Chat web propio (FastAPI + HTML, CSS y JS sin dependencias) | Muestra las fuentes, las cifras con su gráfico y todo el razonamiento del sistema |
@@ -119,7 +119,7 @@ flowchart LR
 
 ## 6. Recuperación y orquestación
 
-1. **Entidades:** territorios y periodos con reglas, por ejemplo «los años ochenta» → 1980–1989 o «la pandemia» → 2020–2023. Si la pregunta nombra a un gobernante o responsable económico sin dar años («¿Cómo influyó Zapatero en el PIB?»), la tabla `config/mandatos.json` (37 mandatos de España, EE. UU., Europa, Argentina, la Fed y el BCE) da el periodo y el país, y la respuesta lo indica. La tabla no atribuye causas: las cifras describen lo que pasó en esos años, y la explicación sale de los documentos. Cuando la pregunta dice «Europa» o «Asia», se añade una nota de cómo se interpreta.
+1. **Entidades:** territorios y periodos con reglas, por ejemplo «los años ochenta» → 1980–1989 o «la pandemia» → 2020–2023. Si la pregunta nombra a un gobernante o responsable económico sin dar años («¿Cómo influyó Zapatero en el PIB?»), la tabla `config/mandatos.json` (37 mandatos de España, EE. UU., Europa, Argentina, la Fed y el BCE) da el periodo y el país, y la respuesta lo indica. La tabla no atribuye causas: las cifras describen lo que pasó en esos años, y la explicación sale de los documentos. Cuando la pregunta dice «Europa» o «Asia», se añade una nota de cómo se interpreta. Los países se reconocen por los nombres del Banco Mundial («Corea, República de») y por sus nombres comunes («Corea del Sur», «Rusia», «Irán», «la URSS»…, en `NOMBRES_COMUNES` de `entidades.py`). Antes, «Corea del Sur» no se reconocía y la pregunta acababa en los datos del mundo.
 2. **Documentos:** top 5 con diversidad. Si ni el mejor fragmento llega a 0,55, no hay evidencia documental.
 3. **Indicadores:** las fichas cercanas a la mejor (margen de 0,08), más sus «hermanas» de otras fuentes (mismo concepto). Para cada una se mira con SQL qué parte de los años pedidos tiene dato y se elige la de mejor cobertura.
 4. **Contraste:** las hermanas con datos que no se eligieron se guardan para comparar.
@@ -135,6 +135,7 @@ Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo s
 ## 7. Cálculo
 
 - **nivel e índice:** variación en % y tasa media anual compuesta. Si el valor final es 10 veces el inicial o más, también el factor («50.800 millones de veces» en la hiperinflación alemana de 1918–1923).
+- **Índice de un solo año:** un índice solo dice algo comparado. Si se pregunta por un año («la inflación de Alemania en 1923»), se calcula el cambio respecto al año anterior (1923 frente a 1922) y, si es enorme, también el factor («1.060 millones de veces»). Al LLM se le avisa de que el índice no es la inflación. Antes solo recibía el nivel del índice (2,39) y se abstenía.
 - **ratio** (paro, deuda sobre el PIB): variación en puntos porcentuales.
 - **tasa** (crecimiento, inflación): media del periodo y acumulado encadenando las tasas, nunca sumándolas.
 - **Picos y valles a mitad de periodo:** el paro de 2008 a 2015 se resume como subida hasta 2013 y bajada después.
@@ -202,6 +203,8 @@ En la evaluación anterior, con MiniLM, hubo un caso que muestra para qué está
 
 Durante una de las pruebas el ordenador perdió la conexión (se suspendió al cerrarlo) y ninguna petición al LLM llegó a responder. La aplicación siguió respondiendo con el plan B, que es para lo que está. Para que en ese caso el plan B salga antes, el tiempo máximo de espera del LLM bajó de 45 a 25 segundos; cuando funciona, Nemotron responde en unos 5 segundos.
 
+**Cambio de Ultra a Super (15 de diciembre).** La API de NVIDIA empezó a devolver «HTTP 503: no JetStream ack within 5000 ms» en todas las peticiones a Nemotron 3 Ultra: su cola de peticiones no las aceptaba. La clave, el modelo y la petición estaban bien: el catálogo de modelos respondía y otros modelos del mismo proveedor contestaban al momento. Mientras tanto la aplicación respondió con el plan B, como está previsto. Para no depender de un modelo que puede caerse el día de la demo, se pasó a Nemotron 3.5 Super, del mismo proveedor y también gratuito; sigue habiendo un único LLM. Antes del cambio se probó con 25 preguntas raras (las 15 que ya se habían hecho con Ultra y 10 trampas de anacronismo o premisa falsa). Las 25 las redactó el LLM y las 10 trampas se frenaron, igual que con Ultra. Respondió en 1–6 s por pregunta. La diferencia está en la redacción: en 3 o 4 respuestas es más torpe (por ejemplo, no simplifica cuando se le pide «como si tuviera 10 años»). Se acepta porque lo que exige el enunciado (abstenerse, no inventar, citar) no cambia.
+
 Al conectar el LLM se ajustaron dos falsos positivos de la comprobación: una caída escrita en positivo («cayó un 10,9 %» frente al dato −10,9) y los años que caen dentro del periodo de la pregunta («no hay datos para 1931»), que ahora se aceptan.
 
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
@@ -223,9 +226,9 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 
 ## 11. Pendiente
 
-1. Confirmar con el equipo Nemotron 3 Ultra (o probar GPT-6 Luna u otro modelo cambiando `config/llm.json`).
+1. Repetir la evaluación completa con Nemotron 3.5 Super (la tabla de la sección 9 se hizo con Ultra).
 2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación.
 3. Catálogo del corpus: una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código.
-4. Puntuar a mano la corrección y la completitud de las respuestas de Nemotron en la hoja «Auditoría».
+4. Puntuar a mano la corrección y la completitud de las respuestas del LLM en la hoja «Auditoría».
 5. Decidir qué originales con licencia restrictiva quedan fuera del repositorio.
 6. Presentación de 5 minutos y ensayo de la demo con preguntas aleatorias.
