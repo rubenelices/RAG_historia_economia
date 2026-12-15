@@ -17,6 +17,13 @@ variable de entorno que indica `variable_clave`, o del fichero .env de la raíz
 del repositorio (fuera de git). Sin clave, `cargar()` devuelve None y la
 aplicación responde sin LLM (plan B).
 
+Modelo de respaldo: la API gratuita de NVIDIA a veces deja un modelo sin
+responder durante horas (Ultra devolvió HTTP 503 la tarde del 15 de diciembre y
+Super se quedó colgado esa noche). Si el modelo principal no contesta (tiempo
+agotado, error 5xx o 429 repetido), la misma petición se envía al de respaldo.
+Cada respuesta la escribe un solo modelo: el respaldo solo entra si el principal
+no ha respondido.
+
 Cada llamada a la API se apunta en data/uso_llm.jsonl (fuera de git): fecha,
 modelo, código HTTP, segundos y tokens. Nunca la clave ni el texto. Sirve para
 ver cuánto se usa la API y cuántas veces falla.
@@ -30,6 +37,7 @@ from dataclasses import dataclass, field
 from .embeddings import RAIZ
 
 CONFIG = RAIZ / "config" / "llm.json"
+PAUSA_TRAS_FALLO = 300   # segundos: tras un fallo, el modelo se salta durante este tiempo
 ENV = RAIZ / ".env"
 REGISTRO = RAIZ / "data" / "uso_llm.jsonl"
 
@@ -44,6 +52,7 @@ class ConfigLLM:
     tiempo_maximo_segundos: int = 30
     url_base: str | None = None
     opciones_extra: dict = field(default_factory=dict)   # parámetros propios del proveedor
+    modelos_respaldo: list = field(default_factory=list) # se prueban en orden si el principal no contesta
 
     @property
     def clave(self):
@@ -95,6 +104,10 @@ class ErrorLLM(RuntimeError):
     pass
 
 
+class SinRespuesta(ErrorLLM):
+    """El modelo no contestó (tiempo agotado, 5xx, 429): tiene sentido probar con el de respaldo."""
+
+
 class ClienteLLM:
     """Cliente para cualquier API compatible con «chat completions» de OpenAI."""
 
@@ -105,10 +118,16 @@ class ClienteLLM:
         self.sesion = sesion or requests.Session()
         self.registro = registro    # fichero donde se apunta cada llamada; None: no se apunta
         self.ultimo_uso = {}        # tokens de la última llamada, si el proveedor los devuelve
+        self.ultimo_modelo = None   # el modelo que escribió la última respuesta
+        self.caido_hasta = {}       # modelo → hora hasta la que no se le pregunta (acaba de fallar)
 
-    def peticion(self, instrucciones, mensaje, esquema=None):
+    @property
+    def modelos(self):
+        return [self.config.modelo, *self.config.modelos_respaldo]
+
+    def peticion(self, instrucciones, mensaje, esquema=None, modelo=None):
         cuerpo = {
-            "model": self.config.modelo,
+            "model": modelo or self.config.modelo,
             "messages": [{"role": "system", "content": instrucciones},
                          {"role": "user", "content": mensaje}],
             "temperature": self.config.temperatura,
@@ -128,23 +147,23 @@ class ClienteLLM:
                 headers={"Authorization": f"Bearer {self.config.clave}", "Content-Type": "application/json"},
                 json=cuerpo, timeout=self.config.tiempo_maximo_segundos)
         except Exception as error:                       # sin respuesta: tiempo agotado, sin red...
-            self.apuntar(inicio, None, {}, type(error).__name__)
-            raise ErrorLLM(f"sin respuesta del proveedor ({type(error).__name__})") from error
+            self.apuntar(inicio, None, {}, type(error).__name__, cuerpo["model"])
+            raise SinRespuesta(f"sin respuesta del proveedor ({type(error).__name__})") from error
         uso = {}
         if respuesta.status_code == 200:
             try:
                 uso = respuesta.json().get("usage") or {}
             except ValueError:
                 pass
-        self.apuntar(inicio, respuesta.status_code, uso)
+        self.apuntar(inicio, respuesta.status_code, uso, modelo=cuerpo["model"])
         return respuesta
 
-    def apuntar(self, inicio, estado, uso, error=None):
+    def apuntar(self, inicio, estado, uso, error=None, modelo=None):
         """Una línea por llamada en el registro de uso. Si no se puede escribir, no se para nada."""
         if not self.registro:
             return
         linea = {"fecha": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(inicio)),
-                 "modelo": self.config.modelo, "estado": estado,
+                 "modelo": modelo or self.config.modelo, "estado": estado,
                  "segundos": round(time.time() - inicio, 2),
                  "tokens_entrada": uso.get("prompt_tokens", 0),
                  "tokens_salida": uso.get("completion_tokens", 0)}
@@ -158,8 +177,26 @@ class ClienteLLM:
             pass
 
     def completar(self, instrucciones, mensaje, esquema=None):
-        """Devuelve el texto del modelo. Con `esquema`, se pide un JSON que lo cumpla."""
-        cuerpo = self.peticion(instrucciones, mensaje, esquema)
+        """Devuelve el texto del modelo. Con `esquema`, se pide un JSON que lo cumpla.
+
+        Si el modelo principal no contesta, se prueba con los de respaldo, en orden.
+        """
+        fallos = []
+        for i, modelo in enumerate(self.modelos):
+            ultimo = i == len(self.modelos) - 1
+            if not ultimo and time.time() < self.caido_hasta.get(modelo, 0):
+                continue                    # falló hace poco: directamente al siguiente
+            try:
+                texto = self.completar_con(modelo, instrucciones, mensaje, esquema)
+                self.ultimo_modelo = modelo
+                return texto
+            except SinRespuesta as error:
+                self.caido_hasta[modelo] = time.time() + PAUSA_TRAS_FALLO
+                fallos.append(f"{modelo}: {error}")
+        raise SinRespuesta("; ".join(fallos))
+
+    def completar_con(self, modelo, instrucciones, mensaje, esquema=None):
+        cuerpo = self.peticion(instrucciones, mensaje, esquema, modelo)
         respuesta = self.enviar(cuerpo)
         if respuesta.status_code == 429:                       # límite de peticiones: un reintento
             time.sleep(2)
@@ -168,7 +205,8 @@ class ClienteLLM:
             cuerpo = {k: v for k, v in cuerpo.items() if k != "response_format"}
             respuesta = self.enviar(cuerpo)
         if respuesta.status_code != 200:
-            raise ErrorLLM(f"HTTP {respuesta.status_code}: {respuesta.text[:300]}")
+            clase = SinRespuesta if respuesta.status_code == 429 or respuesta.status_code >= 500 else ErrorLLM
+            raise clase(f"HTTP {respuesta.status_code}: {respuesta.text[:300]}")
         datos = respuesta.json()
         self.ultimo_uso = datos.get("usage") or {}
         texto = (datos["choices"][0]["message"].get("content") or "").strip()

@@ -85,7 +85,7 @@ async function cargarEstado() {
   const pie = $("#estado"), texto = $("#estado-texto");
   try {
     const e = await (await fetch("/api/estado")).json();
-    if (e.llm.conectado) { pie.classList.add("conectado"); texto.textContent = `Redacción: ${e.llm.modelo}`; }
+    if (e.llm.conectado) { pie.classList.add("conectado"); texto.textContent = `Redacción: ${e.llm.modelo}${(e.llm.respaldo || []).length ? ` · respaldo: ${e.llm.respaldo.join(", ")}` : ""}`; }
     else texto.textContent = `${fmt(e.documentos, 0)} documentos · IA sin conectar`;
   } catch {
     texto.textContent = "Sin conexión con el servidor";

@@ -104,3 +104,32 @@ def test_sin_respuesta_del_proveedor_tambien_se_apunta(tmp_path):
     with pytest.raises(llm.ErrorLLM):
         llm.ClienteLLM(CONFIG, SesionCaida(), registro=registro).completar("r", "m")
     assert '"error": "TimeoutError"' in registro.read_text(encoding="utf-8")
+
+
+def test_si_el_principal_no_contesta_responde_el_de_respaldo(tmp_path):
+    import dataclasses
+    config = dataclasses.replace(CONFIG, modelos_respaldo=["modelo-b"])
+    sesion = SesionFalsa(Respuesta(503, texto="ocupado"), ok("Respuesta de B."), ok("Otra de B."))
+    cliente = llm.ClienteLLM(config, sesion, registro=tmp_path / "uso.jsonl")
+    assert cliente.completar("r", "m") == "Respuesta de B." and cliente.ultimo_modelo == "modelo-b"
+    assert [l["json"]["model"] for l in sesion.llamadas] == ["modelo-x", "modelo-b"]
+    # recién caído, el principal se salta: la siguiente pregunta va directa al respaldo
+    assert cliente.completar("r", "m") == "Otra de B." and len(sesion.llamadas) == 3
+    assert '"modelo": "modelo-x", "estado": 503' in (tmp_path / "uso.jsonl").read_text(encoding="utf-8")
+
+
+def test_un_error_de_la_peticion_no_pasa_al_respaldo():
+    import dataclasses
+    config = dataclasses.replace(CONFIG, modelos_respaldo=["modelo-b"])
+    sesion = SesionFalsa(Respuesta(401, texto="clave no válida"))
+    with pytest.raises(llm.ErrorLLM):
+        llm.ClienteLLM(config, sesion).completar("r", "m")
+    assert len(sesion.llamadas) == 1
+
+
+def test_si_ninguno_contesta_se_lanza_el_error_y_la_web_usa_el_plan_b():
+    import dataclasses
+    config = dataclasses.replace(CONFIG, modelos_respaldo=["modelo-b"])
+    sesion = SesionFalsa(Respuesta(503, texto="a"), Respuesta(504, texto="b"))
+    with pytest.raises(llm.ErrorLLM, match="modelo-x.*modelo-b"):
+        llm.ClienteLLM(config, sesion).completar("r", "m")

@@ -156,7 +156,8 @@ def estado():
         "indicadores": series.execute("SELECT COUNT(*) FROM indicadores").fetchone()[0],
         "observaciones": series.execute("SELECT COUNT(*) FROM observaciones").fetchone()[0],
         "epocas": EPOCAS,
-        "llm": {"conectado": config_llm.conectado, "modelo": config_llm.modelo},
+        "llm": {"conectado": config_llm.conectado, "modelo": config_llm.modelo,
+                "respaldo": config_llm.modelos_respaldo},
     }
 
 

@@ -1,6 +1,6 @@
 # La memoria económica · Documentación técnica
 
-> Borrador del 7 de diciembre de 2026. LLM: NVIDIA Nemotron 3.5 Super, gratis en la API de NVIDIA (hasta el 15 de diciembre, Nemotron 3 Ultra). Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
+> Borrador del 7 de diciembre de 2026. LLM: NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA, con Nemotron 3.5 Super de respaldo automático. Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
 
 ## 1. Qué hace el sistema
 
@@ -87,7 +87,7 @@ flowchart LR
 | Tipo de medida | nivel, tasa, ratio o índice en cada indicador | Evita errores clásicos: un % (paro) varía en puntos, no en %; las tasas se encadenan, no se suman |
 | Agregados | Solo los que la fuente no publica y tienen un método defendible («Asia» = Asia oriental + meridional, ponderado por PIB) | El método reproduce exactamente (error de 10⁻¹³) el crecimiento que publica el Banco Mundial para sus propias regiones |
 | Contraste entre fuentes | Se comparan las series del mismo concepto con datos para esos años (tolerancia de 0,3 puntos) | El enunciado pide tratar las discrepancias: si Eurostat y el Banco Mundial no coinciden, la respuesta lo dice y atribuye cada dato |
-| LLM local o remoto | Remoto, por API: NVIDIA Nemotron 3.5 Super (120.000 millones de parámetros, 12.000 millones activos, pesos abiertos) en la API de NVIDIA (build.nvidia.com), gratuita para desarrollo y sin tarjeta, con el modo de razonamiento apagado. Hasta el 15 de diciembre se usó Nemotron 3 Ultra (550.000 millones), primero a través de OpenRouter y después en la API de NVIDIA; se cambió porque su cola en NVIDIA dejó de responder (ver sección 9). OpenRouter queda como alternativa. El conector habla el formato de OpenAI, así que cambiar de modelo o proveedor es cambiar `config/llm.json` | No cabe en un portátil (necesita como mínimo 16 GPU H100). Gratis para el volumen del proyecto, habla español y admite salida estructurada. Alternativa evaluada: GPT-6 Luna (0,10 $ / 0,50 $ por millón de tokens), unas 5 veces más barato que Nemotron de pago, pero sin prueba gratuita |
+| LLM local o remoto | Remoto, por API: NVIDIA Nemotron 3 Ultra (550.000 millones de parámetros, pesos abiertos) en la API de NVIDIA (build.nvidia.com), gratuita para desarrollo y sin tarjeta, con el modo de razonamiento apagado; antes se usó a través de OpenRouter. Respaldo automático: Nemotron 3.5 Super (120.000 millones, 12.000 millones activos), que solo responde si Ultra no contesta (ver sección 9). OpenRouter queda como alternativa. El conector habla el formato de OpenAI, así que cambiar de modelo o proveedor es cambiar `config/llm.json` | No cabe en un portátil (necesita como mínimo 16 GPU H100). Gratis para el volumen del proyecto, habla español y admite salida estructurada. Alternativa evaluada: GPT-6 Luna (0,10 $ / 0,50 $ por millón de tokens), unas 5 veces más barato que Nemotron de pago, pero sin prueba gratuita |
 | Gestión de fuentes | Inventario `fuentes/inventario.csv` con URL, fecha, licencia, ruta y SHA-256 | Trazabilidad: cada evidencia se puede localizar en su fichero original |
 | Actualización del corpus | Scripts idempotentes; los documentos que bloquean descargas automáticas se bajan a mano y el script los registra | No se salta ninguna protección de los sitios |
 | Interfaz | Chat web propio (FastAPI + HTML, CSS y JS sin dependencias) | Muestra las fuentes, las cifras con su gráfico y todo el razonamiento del sistema |
@@ -206,6 +206,8 @@ Durante una de las pruebas el ordenador perdió la conexión (se suspendió al c
 
 **Cambio de Ultra a Super (15 de diciembre).** La API de NVIDIA empezó a devolver «HTTP 503: no JetStream ack within 5000 ms» en todas las peticiones a Nemotron 3 Ultra: su cola de peticiones no las aceptaba. La clave, el modelo y la petición estaban bien: el catálogo de modelos respondía y otros modelos del mismo proveedor contestaban al momento. Mientras tanto la aplicación respondió con el plan B, como está previsto. Para no depender de un modelo que puede caerse el día de la demo, se pasó a Nemotron 3.5 Super, del mismo proveedor y también gratuito; sigue habiendo un único LLM. Antes del cambio se probó con 25 preguntas raras (las 15 que ya se habían hecho con Ultra y 10 trampas de anacronismo o premisa falsa). Las 25 las redactó el LLM y las 10 trampas se frenaron, igual que con Ultra. Respondió en 1–6 s por pregunta. La diferencia está en la redacción: en 3 o 4 respuestas es más torpe (por ejemplo, no simplifica cuando se le pide «como si tuviera 10 años»). Se acepta porque lo que exige el enunciado (abstenerse, no inventar, citar) no cambia.
 
+**Vuelta a Ultra, con Super de respaldo (15 de diciembre, noche).** Esa noche fue Super el que dejó de responder: desde las 22:08 todas las llamadas agotaban el tiempo de espera, mientras Ultra volvía a contestar en 1–4 s. Como los dos modelos gratuitos pueden caerse sin aviso, Ultra vuelve a ser el principal y Super entra solo si Ultra no contesta en 15 s o da un error 5xx o 429. Tras un fallo, el principal se salta 5 minutos para no esperar en cada pregunta. Cada respuesta la escribe un solo modelo, y el registro `data/uso_llm.jsonl` dice cuál. Si se considera que esto incumple «un único LLM», basta con vaciar `modelos_respaldo`.
+
 Al conectar el LLM se ajustaron dos falsos positivos de la comprobación: una caída escrita en positivo («cayó un 10,9 %» frente al dato −10,9) y los años que caen dentro del periodo de la pregunta («no hay datos para 1931»), que ahora se aceptan.
 
 También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.948» (la inflación de Brasil, casi un 3.000 %) y el LLM escribió «2,948 %», que en español es casi un 3 %. La comprobación lo aceptaba porque leía todos los números en los dos formatos. Ahora la respuesta y el bloque [C] se leen solo en español, y los documentos, que pueden estar en inglés, en los dos. Además, el bloque [C] explica al LLM que el punto separa los miles. Una cifra copiada a la inglesa ya no se da por comprobada.
@@ -231,7 +233,7 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 
 ## 11. Pendiente
 
-1. Repetir la evaluación completa con Nemotron 3.5 Super (la tabla de la sección 9 se hizo con Ultra).
+1. Preguntar al profesor si el modelo de respaldo encaja con «un único LLM»; si no, quitar `modelos_respaldo` de `config/llm.json`.
 2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación.
 3. Catálogo del corpus: una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código.
 4. Puntuar a mano la corrección y la completitud de las respuestas del LLM en la hoja «Auditoría».
