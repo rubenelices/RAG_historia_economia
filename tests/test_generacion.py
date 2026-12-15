@@ -56,3 +56,16 @@ def test_leer_json_tolera_texto_alrededor_y_validar_trata_el_futuro_como_error()
                       '"periodo": {"desde": 2090, "hasta": 2095}, "tema": "x", "consulta_ingles": "x"}\n```')
     i = validar(datos, set(), {})
     assert i.intervalos == [] and any("futuro" in e for e in i.errores)
+
+
+def test_una_cifra_de_C_copiada_a_la_inglesa_no_se_da_por_buena():
+    """Brasil 1990: [C] dice «2.948» (dos mil novecientos cuarenta y ocho) y el LLM escribió «2,948 %»."""
+    from memoria_economica.generacion import construir
+    from memoria_economica.verificacion import verificar
+    p = construir("¿Cuál fue la inflación de Brasil en 1990?", [],
+                  cifras_texto="Brasil (BRA):\n  1990: 2.948\n  Inicio 1990: 2.948 · fin 1990: 2.948")
+    assert "punto separa los miles" in p.mensaje
+    mal = verificar("La inflación de Brasil en 1990 fue del 2,948 % [C].", p, "¿...en 1990?")
+    assert not mal.correcta and mal.cifras_sin_respaldo == ["2,948"]
+    assert verificar("La inflación de Brasil en 1990 fue del 2.948 % [C].", p, "¿...en 1990?").correcta
+    assert not verificar("La inflación fue del 2948.0 % en 1990 [C].", p, "¿...en 1990?").correcta

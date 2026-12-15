@@ -207,6 +207,8 @@ Durante una de las pruebas el ordenador perdió la conexión (se suspendió al c
 
 Al conectar el LLM se ajustaron dos falsos positivos de la comprobación: una caída escrita en positivo («cayó un 10,9 %» frente al dato −10,9) y los años que caen dentro del periodo de la pregunta («no hay datos para 1931»), que ahora se aceptan.
 
+También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.948» (la inflación de Brasil, casi un 3.000 %) y el LLM escribió «2,948 %», que en español es casi un 3 %. La comprobación lo aceptaba porque leía todos los números en los dos formatos. Ahora la respuesta y el bloque [C] se leen solo en español, y los documentos, que pueden estar en inglés, en los dos. Además, el bloque [C] explica al LLM que el punto separa los miles. Una cifra copiada a la inglesa ya no se da por comprobada.
+
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
 
 **Tamaño de lo que se envía al LLM** (`eval/resultados/coste_llm.json`):

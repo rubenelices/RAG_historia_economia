@@ -11,6 +11,12 @@ de mostrar su texto se comprueba con código:
 - frases sin ninguna cita;
 - abstención: si el texto es la abstención, que sea la frase literal.
 
+Los documentos pueden estar en inglés, así que sus números se leen en los dos
+formatos. La respuesta y el bloque de cifras [C] están en español: «2,948» es
+dos coma nueve y no dos mil novecientos cuarenta y ocho. Por eso se leen solo
+en español, y un número de la respuesta escrito a la inglesa («26.1») no se da
+por comprobado.
+
 Una caída se puede escribir en positivo («cayó un 10,9 %» con el dato −10,9),
 así que se compara el valor absoluto. Los años que caen dentro del periodo de la
 pregunta («entre 1930 y 1940» → 1931, 1937) se aceptan: nombrarlos, por ejemplo
@@ -55,7 +61,7 @@ class Verificacion:
         return "; ".join(partes) + "."
 
 
-def lecturas(token):
+def lecturas(token, solo_espanol=False):
     """Valores posibles de un número escrito en formato español o inglés, con sus decimales.
 
     >>> sorted(lecturas("1.234,5"))
@@ -64,10 +70,14 @@ def lecturas(token):
     [(1.234, 3), (1234.0, 0)]
     >>> sorted(lecturas("26,1"))      # en inglés «,1» no es un grupo de miles válido
     [(26.1, 1)]
+    >>> sorted(lecturas("2,948", solo_espanol=True))
+    [(2.948, 3)]
+    >>> lecturas("26.1", solo_espanol=True)
+    set()
     """
     t = token.replace("−", "-")
     opciones = set()
-    for miles, decimal in ((".", ","), (",", ".")):
+    for miles, decimal in ((".", ","),) if solo_espanol else ((".", ","), (",", ".")):
         partes = t.split(decimal)
         if len(partes) > 2:
             continue
@@ -83,11 +93,11 @@ def lecturas(token):
     return opciones
 
 
-def numeros_de(texto):
+def numeros_de(texto, solo_espanol=False):
     """Todos los valores numéricos que aparecen en un texto (sin las citas [n])."""
     valores = set()
     for token in NUMERO.findall(CITA.sub(" ", texto)):
-        valores.update(v for v, _ in lecturas(token))
+        valores.update(v for v, _ in lecturas(token, solo_espanol))
     return valores
 
 
@@ -98,8 +108,10 @@ def respaldada(token, disponibles):
     True
     >>> respaldada("11,9", {-10.9})
     False
+    >>> respaldada("2,948", {2947.7})   # «2,948 %» en español es casi un 3 %, no casi un 3.000 %
+    False
     """
-    for valor, decimales in lecturas(token):
+    for valor, decimales in lecturas(token, solo_espanol=True):
         tolerancia = 0.5 * 10 ** -decimales + 1e-9
         if any(abs(abs(v) - abs(valor)) <= tolerancia for v in disponibles):
             return True
@@ -140,7 +152,8 @@ def verificar(respuesta, paquete, pregunta=""):
         if not valida and f"[{cita}]" not in v.citas_invalidas:
             v.citas_invalidas.append(f"[{cita}]")
 
-    disponibles = numeros_de(paquete.mensaje) | numeros_de(pregunta)
+    documentos = paquete.mensaje.split("CIFRAS [C]")[0]     # el bloque [C] (y su nota de formato) va aparte
+    disponibles = numeros_de(documentos) | numeros_de(paquete.cifras, solo_espanol=True) | numeros_de(pregunta)
     periodo = anios_de_la_pregunta(pregunta)
     for token in NUMERO.findall(CITA.sub(" ", texto)):
         if re.fullmatch(r"-?\d+", token) and abs(int(token)) <= 10:
@@ -149,6 +162,9 @@ def verificar(respuesta, paquete, pregunta=""):
             v.cifras_comprobadas.append(token)
             continue
         if not lecturas(token):     # «4.3.1»: número de sección, no una cifra
+            continue
+        if not lecturas(token, solo_espanol=True):    # «26.1»: cifra escrita a la inglesa
+            v.cifras_sin_respaldo.append(token)
             continue
         (v.cifras_comprobadas if respaldada(token, disponibles) else v.cifras_sin_respaldo).append(token)
 

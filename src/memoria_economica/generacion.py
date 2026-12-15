@@ -33,6 +33,7 @@ class Paquete:
     mensaje: str
     fuentes: list = field(default_factory=list)   # [{"n": 1, "documento_id", "titulo", "url", "lugar"}]
     con_cifras: bool = False
+    cifras: str = ""                              # el bloque [C] tal cual, para comprobarlo en español
 
     @property
     def caracteres(self):
@@ -76,6 +77,9 @@ def construir(pregunta, fragmentos, cifras_texto=None, tipo=None):
         partes.append(f"TIPO DE CONSULTA (decidido por el sistema)\n{tipo}")
     partes.append("EVIDENCIAS DOCUMENTALES\n" + ("\n\n".join(bloques) if bloques else "(ninguna)"))
     if cifras_texto:
-        partes.append(f"CIFRAS [C] (calculadas por código a partir de las series; cópialas, no las recalcules)\n{cifras_texto.strip()}")
+        partes.append("CIFRAS [C] (calculadas por código a partir de las series; cópialas, no las recalcules). "
+                      "Formato español: el punto separa los miles y la coma los decimales "
+                      "(2.948 son dos mil novecientos cuarenta y ocho; 10,8 es diez coma ocho)\n"
+                      f"{cifras_texto.strip()}")
     partes.append(f"Responde a la pregunta siguiendo las reglas. Si no hay evidencia suficiente, responde «{ABSTENCION}»")
-    return Paquete(INSTRUCCIONES, "\n\n".join(partes), fuentes, bool(cifras_texto))
+    return Paquete(INSTRUCCIONES, "\n\n".join(partes), fuentes, bool(cifras_texto), (cifras_texto or "").strip())
