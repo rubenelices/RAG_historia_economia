@@ -173,6 +173,9 @@ svg { display: block; }
 .grafico .cero { stroke: var(--texto-3); stroke-dasharray: 3 3; }
 .grafico .linea { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .grafico .punto { stroke: var(--panel); stroke-width: 2; }
+.grafico .linea.contexto { opacity: .45; stroke-width: 1.6; }
+.grafico .marca-anio { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.nota-contexto { margin: .35rem 0 0; font-size: .78rem; color: var(--texto-3); }
 .grafico .guia { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .grafico .globo rect { fill: var(--texto); }
 .grafico .globo text { fill: var(--fondo); font-weight: 500; }

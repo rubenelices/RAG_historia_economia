@@ -18,7 +18,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const fmt = (v, dec) => {
   if (v == null || Number.isNaN(v)) return "—";
   const d = dec ?? (Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
-  return new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  // «always»: 2.948 también con cuatro cifras, igual que en el texto de la respuesta
+  return new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }).format(v);
 };
 const pct = (v) => `${fmt(v)} %`;
 const signo = (v) => (v > 0 ? "+" : "");
@@ -257,6 +258,14 @@ function textoVariacion(t) {
   return "";
 }
 
+// Con un solo año, la gráfica enseña los de alrededor (servidor.contexto). Se dice para que no se confunda con la respuesta.
+function notaContexto(ts) {
+  const conContexto = ts.filter((t) => (t.contexto || []).length > 1);
+  if (!conContexto.length) return "";
+  const c = conContexto[0].contexto;
+  return `<p class="nota-contexto">Se muestran ${esc(c[0].periodo)}–${esc(c[c.length - 1].periodo)} como contexto. La respuesta usa solo ${esc(conContexto[0].fin.periodo)}, el punto resaltado.</p>`;
+}
+
 function pintarCifras(c) {
   const ts = c.territorios.filter((t) => t.serie.length);
   if (!ts.length) return "";
@@ -266,7 +275,7 @@ function pintarCifras(c) {
       <p class="clave-nombre">${esc(t.nombre)} · ${esc(t.fin.periodo)}</p>
       <p class="clave-valor">${enPct ? pct(t.fin.valor) : fmt(t.fin.valor)}</p>
       <p class="clave-detalle">${esc(textoVariacion(t))}</p>
-      <p class="clave-detalle">Máx. ${fmt(t.maximo.valor)} (${esc(t.maximo.periodo)}) · mín. ${fmt(t.minimo.valor)} (${esc(t.minimo.periodo)})</p>
+      ${t.maximo.periodo === t.minimo.periodo ? "" : `<p class="clave-detalle">Máx. ${fmt(t.maximo.valor)} (${esc(t.maximo.periodo)}) · mín. ${fmt(t.minimo.valor)} (${esc(t.minimo.periodo)})</p>`}
     </div>`).join("");
   const periodos = [...new Set(ts.flatMap((t) => t.serie.map((o) => o.periodo)))].sort();
   const tabla = `<table><thead><tr><th>Periodo</th>${ts.map((t) => `<th>${esc(t.nombre)}</th>`).join("")}</tr></thead><tbody>
@@ -284,7 +293,8 @@ function pintarCifras(c) {
       <p class="tarjeta-unidad">${esc(c.unidad)}${c.anio_base ? ` · base ${esc(c.anio_base)}` : ""}</p></div>
     <div class="tarjeta-grafico"><svg class="grafico" viewBox="0 0 640 220" role="img"
       data-cifras='${esc(JSON.stringify({ medida: c.medida, territorios: ts, agregados: (c.agregados || []).map((a) => a.id) }))}'
-      aria-label="${esc(`${c.nombre}, ${c.unidad}: ${ts.map((t) => t.nombre).join(", ")}`)}"></svg></div>
+      aria-label="${esc(`${c.nombre}, ${c.unidad}: ${ts.map((t) => t.nombre).join(", ")}`)}"></svg>
+      ${notaContexto(ts)}</div>
     ${ts.length > 1 ? `<ul class="leyenda">${ts.map((t, i) => `<li><i style="background:${COLORES[i % COLORES.length]}"></i>${esc(t.nombre)}</li>`).join("")}</ul>` : ""}
     <div class="claves" style="--columnas:${ts.length === 4 ? 2 : Math.min(ts.length, 3)}">${claves}</div>
     <div class="tarjeta-pie"><span>Fuente: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.fuente)}</a>, descargado el ${esc(c.fecha_descarga)}</span>
@@ -401,7 +411,10 @@ function pasoRedondo(bruto) {
 }
 
 function dibujarGrafico(svg) {
-  const { medida, territorios, agregados } = JSON.parse(svg.dataset.cifras);
+  const datos = JSON.parse(svg.dataset.cifras);
+  const { medida, agregados } = datos;
+  // con contexto, la línea son los años de alrededor y solo el año preguntado va resaltado
+  const territorios = datos.territorios.map((t) => ((t.contexto || []).length > 1 ? { ...t, serie: t.contexto, enContexto: true } : t));
   // el ancho del dibujo sigue al real, para que el texto mida siempre lo mismo
   const W = Math.max(300, Math.round(svg.clientWidth || 640)), H = Math.round(Math.min(220, W * 0.5)), m = { l: 44, r: 10, t: 10, b: 26 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -427,10 +440,12 @@ function dibujarGrafico(svg) {
   territorios.forEach((t, i) => {
     const color = COLORES[i % COLORES.length];
     const calculado = (agregados || []).includes(t.id);   // agregado calculado por el sistema: línea discontinua
-    s += `<polyline class="linea" stroke="${color}"${calculado ? ' stroke-dasharray="6 4"' : ""} points="${t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ")}"/>`;
+    if (t.enContexto) s += `<line class="marca-anio" x1="${x(t.fin.periodo)}" x2="${x(t.fin.periodo)}" y1="${m.t}" y2="${H - m.b}"/>`;
+    s += `<polyline class="linea${t.enContexto ? " contexto" : ""}" stroke="${color}"${calculado ? ' stroke-dasharray="6 4"' : ""} points="${t.serie.map((o) => `${x(o.periodo).toFixed(1)},${y(o.valor).toFixed(1)}`).join(" ")}"/>`;
     t.serie.forEach((o) => {
-      const clave = [t.maximo.periodo, t.minimo.periodo, t.fin.periodo].includes(o.periodo);
-      if (t.serie.length <= 40 || clave) s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${clave ? 4.5 : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
+      const clave = t.enContexto ? o.periodo === t.fin.periodo : [t.maximo.periodo, t.minimo.periodo, t.fin.periodo].includes(o.periodo);
+      if (t.enContexto && !clave) return;
+      if (t.serie.length <= 40 || clave) s += `<circle class="punto" cx="${x(o.periodo)}" cy="${y(o.valor)}" r="${clave ? (t.enContexto ? 6 : 4.5) : 3}" fill="${color}"><title>${esc(t.nombre)}, ${o.periodo}: ${fmt(o.valor)}</title></circle>`;
     });
   });
   svg.innerHTML = s + `<g class="interaccion"></g><rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H - m.b}" fill="transparent" class="captura"/>`;

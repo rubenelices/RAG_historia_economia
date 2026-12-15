@@ -177,7 +177,23 @@ def fragmento_json(f):
                                "url", "seccion", "pagina_inicio", "pagina_fin", "texto", "puntuacion")}
 
 
-def evidencia_json(e):
+ANIOS_CONTEXTO = 5   # con un solo año, la gráfica enseña 5 años antes y 5 después
+
+
+def contexto(con, indicador_id, r):
+    """Años de alrededor de un dato anual suelto, solo para dibujarlos: no van al LLM ni a la respuesta."""
+    if len(r.observaciones) != 1 or not r.observaciones[0].periodo.isdigit():
+        return []
+    anio = r.observaciones[0].anio
+    filas = con.execute(
+        "SELECT periodo, valor FROM observaciones WHERE indicador_id = ? AND territorio_id = ? "
+        "AND anio BETWEEN ? AND ? ORDER BY anio",
+        (indicador_id, r.territorio_id, anio - ANIOS_CONTEXTO, anio + ANIOS_CONTEXTO)).fetchall()
+    serie = [{"periodo": p, "valor": v} for p, v in filas if p.isdigit()]
+    return serie if len(serie) > 1 else []
+
+
+def evidencia_json(e, con=None):
     return {
         "indicador_id": e.indicador_id, "nombre": e.nombre, "unidad": e.unidad, "medida": e.medida,
         "anio_base": e.anio_base, "frecuencia": e.frecuencia, "fuente": e.fuente, "url": e.url,
@@ -194,6 +210,7 @@ def evidencia_json(e):
                           **({"factor_anual_texto": en_palabras(r.variacion["factores_anuales"][-1][1])}
                              if r.variacion.get("factores_anuales") else {})},
             "anios_sin_dato": r.anios_sin_dato,
+            "contexto": contexto(con, e.indicador_id, r) if con else [],
         } for r in e.resumenes],
         "agregados": e.agregados,
         "contrastes": e.contrastes,
@@ -224,7 +241,7 @@ def consulta(c: Consulta):
         "motivos": plan.motivos,
         "documentos": [fragmento_json(f) for f in plan.documentos.fragmentos],
         "mejor_puntuacion": plan.documentos.mejor_puntuacion,
-        "cifras": evidencia_json(evidencia) if evidencia else None,
+        "cifras": evidencia_json(evidencia, obtener_orquestador().con) if evidencia else None,
         "cifras_texto": r.cifras_texto,
         "paquete_llm": paquete and {"instrucciones": paquete.instrucciones, "mensaje": paquete.mensaje,
                                     "caracteres": paquete.caracteres, "tokens_aproximados": paquete.tokens_aproximados},

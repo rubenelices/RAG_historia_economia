@@ -141,6 +141,7 @@ Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo s
 - **Picos y valles a mitad de periodo:** el paro de 2008 a 2015 se resume como subida hasta 2013 y bajada después.
 - **Agregados** (`config/agregados.json`): suma, crecimiento de la suma o cociente de sumas, solo para los indicadores con método. Para el resto se muestran los componentes por separado y se explica por qué.
 - **Contraste:** diferencia año a año con otras fuentes del mismo concepto. Si supera 0,3 puntos, «discrepan» y se atribuye cada valor (por ejemplo, la inflación de España en 2001: 2,80 % según el IPCA de Eurostat y 3,59 % según el IPC del Banco Mundial).
+- **Gráfica de un solo año:** un punto suelto no dice nada, así que la web dibuja 5 años antes y 5 después, con el año preguntado resaltado y una nota que lo aclara (Brasil 1990 se ve dentro de su hiperinflación). Esos años solo se dibujan: no van al LLM ni a la respuesta.
 - **Trazabilidad:** cada observación guarda su ubicación en el fichero original, y la consulta SQL se muestra en la web.
 
 ## 8. Generación y comprobación
