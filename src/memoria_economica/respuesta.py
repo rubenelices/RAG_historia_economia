@@ -57,6 +57,16 @@ def mensaje_de_correccion(mensaje, texto, comprobacion):
             "si sin esos datos no puedes responder alguna parte, dilo.")
 
 
+AVISO_CIFRAS = ("\n\nEn el bloque CIFRAS hay datos para años del periodo de la pregunta. Responde con ellos aunque "
+                "cubran solo una parte del periodo, y di qué años no tienen dato.")
+
+
+def hay_cifras_del_periodo(plan, evidencia):
+    """¿La pregunta trae años y el bloque [C] tiene algún dato de esos años? Entonces abstenerse del todo está mal."""
+    return bool(getattr(plan, "tipo", None) == "numeros" and getattr(plan, "intervalos", None) and evidencia
+                and any(r.observaciones for r in evidencia.resumenes))
+
+
 def responder(pregunta, orquestador, cliente=None):
     """Responde a `pregunta`. `cliente` es el LLM (llm.cargar()); con None se usa el plan B."""
     inicio = time.perf_counter()
@@ -87,9 +97,20 @@ def responder(pregunta, orquestador, cliente=None):
                 comprobacion = verificar(texto, r.paquete, pregunta)
                 r.correccion = (f"La primera redacción del LLM no superó la comprobación automática ({primera}); "
                                 "se le pidió que la corrigiera sin esos datos.")
-            if comprobacion.correcta:
+            if comprobacion.abstencion and hay_cifras_del_periodo(plan, evidencia):
+                # «¿Paro en España entre 1930 y 1940?»: [C] trae 1933-35 y 1939-40, pero el LLM a veces se
+                # abstiene del todo. Se le recuerda una vez; si insiste, responde el plan B con las cifras.
+                otra = cliente.completar(r.paquete.instrucciones, r.paquete.mensaje + AVISO_CIFRAS).strip()
+                otra_comprobacion = verificar(otra, r.paquete, pregunta)
+                if otra_comprobacion.correcta and not otra_comprobacion.abstencion:
+                    texto, comprobacion = otra, otra_comprobacion
+                    r.correccion = "La primera redacción se abstenía aunque había cifras del periodo; se le recordó que las usara."
+                else:
+                    comprobacion = None          # sin respuesta del LLM: responde el plan B con las cifras
+                    r.aviso = "El LLM se abstuvo aunque había cifras del periodo; se muestran esas cifras sin LLM."
+            if comprobacion is not None and comprobacion.correcta:
                 r.respuesta, r.modo = texto, "llm"
-            else:
+            elif comprobacion is not None:
                 r.respuesta_llm_descartada = texto
                 r.aviso = (f"La redacción del LLM no superó la comprobación automática ni tras pedirle que la corrigiera "
                            f"({comprobacion.resumen()}) y se muestra la respuesta sin LLM.")

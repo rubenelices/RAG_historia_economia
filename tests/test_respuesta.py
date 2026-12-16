@@ -102,3 +102,34 @@ def test_el_plan_b_de_cifras_cita_C_y_separa_lo_que_no_sabe():
     assert "pasó de 11,3 % en 2008 a 22,1 % en 2015 (10,8 puntos porcentuales), con un máximo de 26,1 % en 2013 [C]." in parrafos[0]
     assert parrafos[-1] == ("No dispongo de evidencia suficiente sobre España en 2009–2012, 2014: "
                             "la serie no tiene dato para esos años.")
+
+
+class LLMSecuencia(LLMFalso):
+    """Devuelve una respuesta distinta en cada llamada."""
+    def __init__(self, *textos):
+        super().__init__()
+        self.textos = list(textos)
+
+    def completar(self, instrucciones, mensaje, esquema=None):
+        self.llamadas += 1
+        self.ultimo_mensaje = mensaje
+        return self.textos.pop(0)
+
+
+def test_si_se_abstiene_con_cifras_del_periodo_se_le_recuerda_y_si_insiste_responde_el_plan_b(monkeypatch):
+    """«¿Paro en España entre 1930 y 1940?»: hay datos de 1933 en [C] y el LLM se abstiene del todo."""
+    from memoria_economica import respuesta
+    con = base([("jst:paro", "Tasa de paro", "%", "ratio", None, "anual")], obs("jst:paro", "ESP", {1933: 6.21}))
+    evidencia = calcular("jst:paro", ["ESP"], [(1930, 1940)], con=con, con_agregados=False)
+    monkeypatch.setattr(respuesta, "evidencia_de_plan", lambda plan: evidencia)
+
+    class Orq:
+        def planificar(self, pregunta):
+            return SimpleNamespace(tipo="numeros", serie=None, notas_territorio=[], intervalos=[(1930, 1940)],
+                                   documentos=SimpleNamespace(fragmentos=[]))
+    buena = "La tasa de paro de España fue del 6,21 % en 1933 [C]; no hay dato para el resto de años."
+    llm = LLMSecuencia(ABSTENCION, buena)
+    r = responder("¿Paro en España entre 1930 y 1940?", Orq(), llm)
+    assert r.respuesta == buena and r.modo == "llm" and "En el bloque CIFRAS hay datos" in llm.ultimo_mensaje
+    r = responder("¿Paro en España entre 1930 y 1940?", Orq(), LLMSecuencia(ABSTENCION, ABSTENCION))
+    assert r.modo == "sin_llm" and "6,21" in r.respuesta and "se abstuvo" in r.aviso

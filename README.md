@@ -52,7 +52,7 @@ python scripts/descargar_documentos.py  # 807 documentos institucionales, acadé
 python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere poppler y tesseract)
 python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
 python scripts/generar_fichas.py        # una ficha de texto por indicador (data/processed/fichas_indicadores.json)
-python scripts/fragmentar.py            # limpia y trocea los documentos en data/processed/corpus.db (116.673 fragmentos)
+python scripts/fragmentar.py            # limpia y trocea los documentos en data/processed/corpus.db (117.462 fragmentos)
 python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
 python scripts/indexar.py               # vectoriza los fragmentos con Qwen3-Embedding y crea el índice FAISS (~3 h desde cero, reanudable e incremental)
 ```

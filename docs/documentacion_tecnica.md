@@ -6,7 +6,7 @@
 
 Responde preguntas de historia económica desde 1900 hasta hoy citando la evidencia de la que sale cada afirmación. Hay dos tipos de evidencia:
 
-- **Documental:** 1.042 documentos (Wikipedia, informes de bancos centrales y organismos, artículos académicos y fuentes primarias) troceados en 116.673 fragmentos.
+- **Documental:** 1.047 documentos (Wikipedia, informes de bancos centrales y organismos, artículos académicos y fuentes primarias) troceados en 117.462 fragmentos.
 - **Numérica:** 41 indicadores de 25 fuentes (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor), con 166.673 observaciones de 267 territorios.
 
 Las cifras las calcula el código. El LLM solo ordena la pregunta y redacta a partir de las evidencias. Sin respaldo, el sistema responde «No dispongo de evidencia suficiente para responder».
@@ -33,7 +33,7 @@ flowchart LR
     D1[PDF, TXT, HTML<br/>Wikipedia, informes, discursos] --> F[fragmentar.py<br/>ventanas de 60 palabras]
     F --> C[(corpus.db<br/>SQLite)]
     C --> X[indexar.py<br/>embeddings multilingües]
-    X --> V[(Índice FAISS<br/>116.673 vectores de 1.024)]
+    X --> V[(Índice FAISS<br/>117.462 vectores de 1.024)]
     S1[Series CSV, JSON, Excel<br/>BM, Eurostat, FRED, Maddison, JST] --> N[normalizar_series.py]
     N --> E[(economia.db<br/>SQLite)]
     E --> FI[generar_fichas.py<br/>una ficha por indicador]
@@ -95,7 +95,7 @@ flowchart LR
 
 ## 4. Fuentes
 
-- **Documentos (1.042 en el corpus: 245 de Wikipedia, 365 institucionales, 320 académicos y 112 fuentes primarias; 408 en español y 634 en inglés).** Antes de la ampliación eran 187: 119 artículos de Wikipedia en español con revisión fija, 44 institucionales (FMI, BIS, Banco de España, Banco Mundial, CEPAL, ONU, OMC, Comisión Europea, Reserva Federal, el Senado de EE. UU. sobre Enron y la revisión de la Fed sobre Silicon Valley Bank), 15 fuentes primarias (convenios de Bretton Woods, discursos de Nixon, Roosevelt, Draghi o Powell, informes Werner y Delors, declaración Schuman, Keynes 1919, ley Sarbanes-Oxley) y 9 artículos académicos (NBER y conferencias Nobel). Son 128 en español y 59 en inglés. El 9 de diciembre se ampliaron con 66 fuentes sobre temas que faltaban (escándalos corporativos, crisis de México, Rusia, Argentina y Japón, economías soviética y china, teorías económicas, España de la autarquía a hoy y economía reciente) tras una pregunta de prueba del profesor sobre Enron que el corpus no cubría.
+- **Documentos (1.047 en el corpus: 250 de Wikipedia, 365 institucionales, 320 académicos y 112 fuentes primarias; 413 en español y 634 en inglés).** El 16 de diciembre se añadieron 5 artículos de Wikipedia para huecos que salieron al probar preguntas: la crisis de los misiles de Cuba, el embargo a Cuba, la economía de Nueva Zelanda (Rogernomics), la historia económica de China antes de 1912 y la República de China (1912-1949). Solo se vectorizaron sus 789 fragmentos; el resto se reutilizó de la caché. Antes de la ampliación eran 187: 119 artículos de Wikipedia en español con revisión fija, 44 institucionales (FMI, BIS, Banco de España, Banco Mundial, CEPAL, ONU, OMC, Comisión Europea, Reserva Federal, el Senado de EE. UU. sobre Enron y la revisión de la Fed sobre Silicon Valley Bank), 15 fuentes primarias (convenios de Bretton Woods, discursos de Nixon, Roosevelt, Draghi o Powell, informes Werner y Delors, declaración Schuman, Keynes 1919, ley Sarbanes-Oxley) y 9 artículos académicos (NBER y conferencias Nobel). Son 128 en español y 59 en inglés. El 9 de diciembre se ampliaron con 66 fuentes sobre temas que faltaban (escándalos corporativos, crisis de México, Rusia, Argentina y Japón, economías soviética y china, teorías económicas, España de la autarquía a hoy y economía reciente) tras una pregunta de prueba del profesor sobre Enron que el corpus no cubría.
 - **Ampliación del 12 de diciembre (+781 documentos y +135 artículos de Wikipedia):** agentes en paralelo buscaron fuentes abiertas por época, por región (África, Asia oriental, Asia meridional y Oriente Medio, Latinoamérica, Europa, Norteamérica y Oceanía, Rusia y la URSS), por tema (historia de la ciencia y la técnica ligada a la economía, como la carrera armamentística o la espacial; pensamiento económico: Marx, socialismo, liberalismo, Keynes…; conceptos básicos) y en APIs públicas (OpenAlex, Banco Mundial, BCE, BIS). Cada URL se comprobó antes de aceptarla y se descartaron las licencias NC/ND. Los 42 documentos que no se pudieron descargar se quitaron del catálogo. Hay dos épocas nuevas que cruzan todo el siglo: `pensamiento_economico` y `conceptos_basicos`.
   - **Limpieza al trocear:** se quitan la bibliografía final y las páginas que son casi solo cifras (tablas), se omiten los documentos de menos de 150 palabras y cada documento aporta como máximo 150 fragmentos (Wikipedia, entera), para que unos pocos informes larguísimos no llenen el índice (sin tope eran 343.911 fragmentos).
   - **Efecto** (`eval/cobertura.py`, 60 preguntas aleatorias): la misma cobertura (55/60 con evidencia), la similitud mediana sube de 0,705 a 0,73 y la parte de Wikipedia en lo recuperado baja del 73 % al 37 %. El umbral de 0,55 sigue separando bien (0/22 preguntas del corpus rechazadas, 18/20 ajenas frenadas) y la evaluación sin LLM da los mismos resultados que antes.
@@ -184,13 +184,13 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 
 | Prueba | Script | Resultado actual |
 |---|---|---|
-| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 103 pasan |
+| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 104 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
 | Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 20/20 ajenas se frenan (con MiniLM, 19/20: se colaba la Gioconda) |
 | Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 22/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
 | Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 15/16 (MiniLM: 14/16) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
-| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 7/10 |
+| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–7/10 según la ejecución (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
 
 **Respuestas completas** (26 preguntas: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM):
 
@@ -202,9 +202,9 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 3,4 s (máximo 19 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 2,8 s (máximo 18 s) | 0,05 s · 4,3 s |
 
-La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, tras la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
+La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, con el corpus ampliado y la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
 Con Qwen3 y Nemotron, las 22 preguntas con evidencia las redactó el LLM y las 22 superaron la comprobación automática; las 4 restantes son abstenciones correctas (con MiniLM eran 3, porque se colaba la Gioconda). La búsqueda tarda más (0,3 s frente a 0,05 s) porque Qwen3 es un modelo mayor, pero sigue siendo despreciable frente a la redacción.
 
@@ -215,6 +215,10 @@ Durante una de las pruebas el ordenador perdió la conexión (se suspendió al c
 **Cambio de Ultra a Super (15 de diciembre).** La API de NVIDIA empezó a devolver «HTTP 503: no JetStream ack within 5000 ms» en todas las peticiones a Nemotron 3 Ultra: su cola de peticiones no las aceptaba. La clave, el modelo y la petición estaban bien: el catálogo de modelos respondía y otros modelos del mismo proveedor contestaban al momento. Mientras tanto la aplicación respondió con el plan B, como está previsto. Para no depender de un modelo que puede caerse el día de la demo, se pasó a Nemotron 3.5 Super, del mismo proveedor y también gratuito; sigue habiendo un único LLM. Antes del cambio se probó con 25 preguntas raras (las 15 que ya se habían hecho con Ultra y 10 trampas de anacronismo o premisa falsa). Las 25 las redactó el LLM y las 10 trampas se frenaron, igual que con Ultra. Respondió en 1–6 s por pregunta. La diferencia está en la redacción: en 3 o 4 respuestas es más torpe (por ejemplo, no simplifica cuando se le pide «como si tuviera 10 años»). Se acepta porque lo que exige el enunciado (abstenerse, no inventar, citar) no cambia.
 
 **Vuelta a Ultra, con Super de respaldo (15 de diciembre, noche).** Esa noche fue Super el que dejó de responder: desde las 22:08 todas las llamadas agotaban el tiempo de espera, mientras Ultra volvía a contestar en 1–4 s. Como los dos modelos gratuitos pueden caerse sin aviso, Ultra vuelve a ser el principal y Super entra solo si Ultra no contesta en 15 s o da un error 5xx o 429. Tras un fallo, el principal se salta 5 minutos para no esperar en cada pregunta. Cada respuesta la escribe un solo modelo, y el registro `data/uso_llm.jsonl` dice cuál. Si se considera que esto incumple «un único LLM», basta con vaciar `modelos_respaldo`.
+
+**Abstención con cifras del periodo.** En «¿Paro en España entre 1930 y 1940?», [C] trae 1933-35 y 1939-40, pero Ultra a veces se abstenía del todo (dos de tres evaluaciones). Si la pregunta es de cifras, trae años y [C] tiene datos de esos años, una abstención completa se trata como fallo: se le recuerda una vez que use esos datos y, si insiste, responde el plan B con las cifras. No afecta a las trampas, que no tienen datos de los años preguntados o se clasifican como texto.
+
+También se probó pedir que reescribiera las respuestas que empiezan con la abstención y luego dan información, para que empezaran por lo que sí se sabe. Se descartó: en «¿Qué país se recuperó antes, España o Alemania?» la reescritura afirmó que Alemania, algo que ninguna evidencia dice, y en las trampas escondía la abstención al final.
 
 Al conectar el LLM se ajustaron dos falsos positivos de la comprobación: una caída escrita en positivo («cayó un 10,9 %» frente al dato −10,9) y los años que caen dentro del periodo de la pregunta («no hay datos para 1931»), que ahora se aceptan.
 
@@ -245,5 +249,6 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación. Resolvería las preguntas con dos indicadores («inflación y crecimiento tras la reunificación»), que ahora no sacan ninguna serie.
 3. Catálogo del corpus: una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código.
 4. Puntuar a mano la corrección y la completitud de las respuestas del LLM en la hoja «Auditoría».
+- Comparativas que aún fallan: «¿Fue peor para el paro la crisis de 2008 o la pandemia?» elige el PIB por habitante en vez del paro (la pandemia no da años cuando ya hay uno explícito), y «¿Quién se recuperó antes de la crisis de 2008, España o Alemania?» solo mira 2008, cuando haría falta mirar los años siguientes.
 5. Decidir qué originales con licencia restrictiva quedan fuera del repositorio.
 6. Presentación de 5 minutos y ensayo de la demo con preguntas aleatorias.
