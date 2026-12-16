@@ -137,6 +137,15 @@ def periodos(pregunta):
     return [], None
 
 
+NUCLEOS_ACONTECIMIENTO = (r"crisis|guerra|ca[ií]da|accidente|atentados?|revoluci[oó]n|entrada|salida|reunificaci[oó]n|"
+                          r"independencia|golpe|embargo|bloqueo|plan|acuerdo|tratado|pacto|reforma|ley|cumbre|"
+                          r"conferencia|brexit|crac|quiebra|invasi[oó]n|desastre|disoluci[oó]n|ca[ií]da")
+# Lo que viene después del acontecimiento y ya no es parte de él: «… a la economía de Alemania», «… entre Cuba y…»
+CORTE_ACONTECIMIENTO = re.compile(
+    r"\s+(?:(?:a|en|para|sobre|de)\s+(?:la|el|los|las)\s+(?:econom|inflaci|paro|desempleo|crecimiento|pib|deuda|comercio|"
+    r"precios|empleo)\w*|entre|para)\b.*$", re.I)
+PATRON_NOMBRE_ACONTECIMIENTO = re.compile(rf"\b(?:el|la|los|las)\s+((?:{NUCLEOS_ACONTECIMIENTO})\b[^?¿,.;]*)", re.I)
+
 PATRONES_ACONTECIMIENTO = [
     re.compile(r"\bel año (?:de|del|de la|de los|de las|en (?:el )?que|en el que)\s+(.+)", re.I),
     re.compile(r"\bcuando\s+(.+)", re.I),
@@ -154,6 +163,12 @@ def acontecimiento(pregunta):
     'Nixon cerró la ventanilla del oro'
     >>> acontecimiento("¿Cuál fue el paro en 2010?") is None
     True
+    >>> acontecimiento("¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?")
+    'crisis de los misiles'
+    >>> acontecimiento("¿Cómo afectó la caída del muro de Berlín a la economía de Alemania?")
+    'caída del muro de Berlín'
+    >>> acontecimiento("¿Qué impacto económico tuvo la entrada de España en el euro?")
+    'entrada de España en el euro'
     """
     if re.search(ANIO, pregunta):
         return None
@@ -162,6 +177,10 @@ def acontecimiento(pregunta):
         if m:
             evento = re.sub(r"[?¿!.]+$", "", m.group(1)).strip()
             return evento or None
+    m = PATRON_NOMBRE_ACONTECIMIENTO.search(pregunta)
+    if m:
+        evento = CORTE_ACONTECIMIENTO.sub("", m.group(1)).strip()
+        return evento if len(evento.split()) >= 2 or evento.lower() == "brexit" else None
     return None
 
 

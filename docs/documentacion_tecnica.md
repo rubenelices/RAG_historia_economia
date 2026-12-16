@@ -132,6 +132,8 @@ flowchart LR
 
 **Preguntas de relacionar (varios saltos).** «¿Cuál fue el PIB de la URSS el año de Chernóbil?» necesita tres pasos: saber cuándo fue Chernóbil, buscar el PIB de ese año y unirlos. El año no está escrito a mano: si la pregunta dice «el año de…» o «cuando…» y no trae años, se buscan fragmentos que nombren el acontecimiento y se cuentan los años que aparecen en las frases que lo nombran. Las frases que nombran el país de la pregunta pesan el doble («el año en que China entró en la OMC» es 2001, no 1995, cuando se fundó la OMC). Gana el año con dos fragmentos de apoyo, o uno muy parecido, y esos fragmentos llegan al LLM para que cite de dónde sale el año. Si ningún fragmento nombra el acontecimiento, no se fija año.
 
+**Relacionar sin una fuente que lo diga.** «¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?» no lo responde ningún documento tal cual, pero el sistema tiene las piezas. El acontecimiento se reconoce también sin «el año de…» («la crisis de los misiles», «el accidente de Chernóbil», «la entrada de España en el euro»: un núcleo como crisis, guerra, caída o tratado, hasta donde empieza «a la economía…» o «entre…»), y su año sale de los documentos como en el primer salto. Si la pregunta es por sus efectos, las cifras van del año anterior a tres años después. Si habla de «la economía» sin indicador concreto, se usan el crecimiento del PIB o, antes de 1960, el PIB por habitante de Maddison. Si un país no está en la serie, se da la de los demás y se avisa. El LLM tiene una regla para relacionar las piezas: qué dice cada evidencia y qué muestran las cifras antes y después, sin afirmar causas que ninguna evidencia diga.
+
 **Preguntas comparativas.** Si la pregunta compara («en común», «diferencias», «peor», «frente a»…) y nombra dos años o dos países, se hace una búsqueda por cada parte, además de la búsqueda entera, y se intercalan (hasta 8 fragmentos). Si nombra un acontecimiento («la reunificación alemana»), se busca también el acontecimiento solo. Comparar o relacionar cuenta como pregunta explicativa: el LLM recibe los textos además de las cifras (tipo mixta). Antes, al traer años, se clasificaban como «números» y el LLM solo veía cifras.
 
 Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo se preparó».
@@ -184,13 +186,14 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 
 | Prueba | Script | Resultado actual |
 |---|---|---|
-| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 104 pasan |
+| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 105 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
 | Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 20/20 ajenas se frenan (con MiniLM, 19/20: se colaba la Gioconda) |
 | Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 22/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
 | Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 15/16 (MiniLM: 14/16) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
-| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–7/10 según la ejecución (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
+| Relacionar sin fuente directa | `eval/probar_relacionales.py indirectas` | 10 preguntas de impacto de un acontecimiento (crisis de los misiles, Chernóbil, 11-S, caída del muro, guerra de Corea…): antes respondía 9/10 solo con texto y ninguna con cifras; ahora 10/10 y 8 de ellas unen textos y cifras de antes y después |
+| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–7/10 según la ejecución (7/10 en la última) (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
 
 **Respuestas completas** (26 preguntas: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM):
 
@@ -202,7 +205,7 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 2,8 s (máximo 18 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 3,4 s (máximo 23 s) | 0,05 s · 4,3 s |
 
 La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, con el corpus ampliado y la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
@@ -227,9 +230,9 @@ También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
 
 **Tamaño de lo que se envía al LLM** (`eval/resultados/coste_llm.json`):
-- **Entrada:** unos 2.430 tokens por pregunta como media y 3.428 como máximo, sumando las dos llamadas: 1.226 de instrucciones para ordenar la pregunta y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
+- **Entrada:** unos 2.510 tokens por pregunta como media y 3.604 como máximo, sumando las dos llamadas: 1.226 de instrucciones para ordenar la pregunta y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
 - **Salida:** unos 470 tokens típicos.
-- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 243.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,48 $.
+- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 251.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,49 $.
 
 **Registro de uso.** Cada llamada a la API se apunta en `data/uso_llm.jsonl` (fuera de git): fecha, modelo, código HTTP, segundos y tokens de entrada y salida. Nunca se apunta la clave ni el texto. Sirve para contar las llamadas reales y los fallos, como los 503 de Ultra.
 

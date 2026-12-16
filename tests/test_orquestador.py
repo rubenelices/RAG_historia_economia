@@ -191,3 +191,12 @@ def test_el_anio_del_acontecimiento_sale_de_los_documentos():
     assert anio == 2001 and [f["fragmento_id"] for f in apoyos] == [2, 3]
     # sin ningún fragmento que nombre el acontecimiento, no se inventa un año
     assert o.anio_de_acontecimiento("Chernóbil", ["Former USSR"]) == (None, [])
+
+
+def test_resolver_se_queda_con_los_paises_que_tienen_datos():
+    """«Cuba y Estados Unidos en 1962»: la serie no tiene Cuba, pero da las cifras de Estados Unidos."""
+    datos = [("pib", "USA", a) for a in range(1961, 1966)]
+    o = orquestador(datos)
+    serie = o.resolver(ficha("pib", 0.6, []), [["CUB"], ["USA"]], [(1961, 1965)])
+    assert serie.territorios == ["USA"] and serie.faltan == [["CUB"]] and serie.cobertura == 1
+    assert o.resolver(ficha("pib", 0.6, []), [["CUB"]], [(1961, 1965)]) is None

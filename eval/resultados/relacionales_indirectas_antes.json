@@ -1,0 +1,122 @@
+[
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": true,
+  "periodo": [],
+  "serie": null,
+  "segundos": 2.2,
+  "respuesta": "No dispongo de evidencia suficiente para responder sobre el impacto económico de la crisis de los misiles de 1962. Las evidencias describen la duración, los países involucrados y el carácter militar y político de la crisis, pero no contienen datos sobre sus efectos económicos. El bloque [4] y el fragmento [5] se refieren al embargo estadounidense y sus efectos en la economía cubana, pero no vinculan esos efectos con la crisis de los misiles ni proporcionan cifras de impacto de ese acontecimiento."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el accidente de Chernóbil a la economía soviética?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    1982,
+    1991
+   ]
+  ],
+  "serie": null,
+  "segundos": 2.0,
+  "respuesta": "El accidente de Chernóbil de 1986 puso de manifiesto la difícil situación de la industria soviética, la lentitud y resistencia de la burocracia a informar sobre el suceso, y permitió que los ciudadanos finalmente lo conocieran gracias a la política del glasnost [1]. No dispongo de evidencia suficiente sobre cómo afectó económicamente a la Unión Soviética, ya que los demás fragmentos tratan de la disolución, la crisis de 1998 o la economía rusa en la Primera Guerra Mundial y la Revolución, sin vincularlos con Chernóbil."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué efecto tuvieron los atentados del 11 de septiembre en la economía de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 2.2,
+  "respuesta": "Tras los atentados del 11 de septiembre de 2001, Estados Unidos apostó por la desregulación de los mercados, las bajadas de impuestos y de tipos de interés y una expansión desmesurada del crédito, provocando una burbuja inmobiliaria en las denominadas hipotecas subprime [1]. Además, las incertidumbres geopolíticas asociadas a los atentados del 11 de septiembre de 2001, junto con la invasión de Irak en marzo de 2003 y una serie de escándalos corporativos en 2002, nublaron aún más la situación económica a principios de esa década [4]. No dispongo de evidencia suficiente sobre el efecto directo de los atentados en variables como el PIB, el empleo o la inflación de Estados Unidos."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la caída del muro de Berlín a la economía de Alemania?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 3.9,
+  "respuesta": "La caída del muro de Berlín llevó a la reunificación monetaria y económica de Alemania Oriental con Alemania Occidental. El marco de la RDA fue reemplazado por el marco alemán, se eliminaron las barreras comerciales y se armonizaron los sistemas legal, fiscal y de seguros sociales, además de suprimirse todas las barreras existentes a los movimientos de capital y trabajo [5]. En cuestión de días se hizo evidente una severa presión entre precios y costes: los productores de Alemania Oriental no podían vender sus productos con beneficio a los precios que los compradores —alemanos orientales, alemanes occidentales o extranjeros— estaban dispuestos a pagar [5].\n\nNo dispongo de evidencia suficiente sobre el impacto global de la caída del muro en la economía de Alemania en su conjunto, ya que los fragmentos proporcionados solo describen los efectos inmediatos de la unión monetaria en la RDA y no contienen datos sobre la economía alemana en su totalidad ni sobre el periodo posterior a 1991."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto tuvo la guerra de Corea en la economía de Japón?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 2.2,
+  "respuesta": "La guerra de Corea (1950-1953) definió la situación económica de Japón al generar demanda de armamentos y repuestos militares por parte de Estados Unidos, lo que impulsó el resurgimiento de la industria pesada japonesa y contribuyó al llamado Milagro económico [1][2]. Además, Estados Unidos permitió la rehabilitación de personas comprometidas con el antiguo régimen, incluidos procesados como criminales de guerra, para ocupar cargos políticos de menor nivel [2]. No dispongo de evidencia suficiente sobre el impacto cuantitativo de la guerra de Corea en indicadores como el PIB, el empleo o la producción industrial de Japón."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el Brexit a la economía del Reino Unido?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    2016,
+    2020
+   ]
+  ],
+  "serie": null,
+  "segundos": 4.2,
+  "respuesta": "El referéndum del 23 de junio de 2016 inició un proceso de abandono de la Unión Europea que, según las evidencias, generó ajustes macroeconómicos significativos en el Reino Unido [2]. La actividad económica se ralentizó respecto a su tendencia de largo plazo, y la incertidumbre redujo el PIB, la renta nacional, la inversión empresarial, el empleo y el comercio internacional a partir de junio de 2016 [4]. Un análisis de 2019 estimó que el PIB real en 2023 fue aproximadamente 140 000 millones de libras inferior al que habría sido si el Reino Unido hubiera permanecido en el Mercado Único [5]. Además, el Brexit redujo el comercio entre el Reino Unido y la UE, aunque aumentó el comercio con China [5]. Los modelos de efectos a largo plazo proyectan pérdidas de entre el 1,3 y el 2,6 por ciento, y los modelos dinámicos que incorporan productividad sugieren que podrían alcanzar el 6,3 al 9,5 por ciento [6]. No se dispone de evidencia suficiente sobre el impacto sectorial detallado más allá del comercio y la productividad, ni sobre la evolución de indicadores como el desempleo o la inflación tras la salida efectiva."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué consecuencias económicas tuvo la revolución cubana para Cuba?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 3.6,
+  "respuesta": "Inmediatamente después de la revolución, el gobierno de Castro inició un programa de nacionalización, centralización de la prensa y consolidación política que transformó la economía y la sociedad civil de Cuba [2]. Durante la década de los 70, la economía cubana experimentó un despegue en sus diversas ramas y un incremento en el nivel de consumo de su población [5]. Producto de su integración al Consejo de Ayuda Mutua Económica (CAME), Cuba amplió sus mercados para sus productos de exportación y mantuvo una fuente de suministros seguros y regulares [5]. Además, después de la revolución, Cuba amplió la cobertura de los servicios de salud para toda su población [1].\n\nNo dispongo de evidencia suficiente sobre otras consecuencias económicas específicas de la revolución cubana para Cuba."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 2.4,
+  "respuesta": "La intervención en Vietnam produjo un proceso inflacionario en Estados Unidos que debió ser afrontado por Nixon tras su investidura en 1969 [2]. La Reserva Federal aplicó políticas expansivas para financiar la guerra de Vietnam, y la inflación estadounidense se exportó a través de la balanza de pagos a los países superavitares de Europa y Japón [4]. Según una fuente, la aceleración de la inflación mundial se debió principalmente a la política expansiva norteamericana, que financió la guerra de Vietnam y los programas sociales del presidente Lyndon B. Johnson con una generosa creación de dinero [5]. No dispongo de evidencia suficiente sobre la magnitud de la inflación atribuible específicamente a la guerra de Vietnam ni sobre el mecanismo exacto de transmisión a los precios internos."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto económico tuvo la entrada de España en el euro?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 3.4,
+  "respuesta": "La entrada de España en el euro fue probablemente el hito más importante en la definitiva modernización de la economía española durante el periodo constitucional, y gozó de un gran respaldo social [1]. La incorporación a la Unión Monetaria fue una de las dos impulsoras básicas de un prolongado periodo de auge económico, y la entrada en vigor de la segunda fase de la Unión Económica y Monetaria en 1994 propició una caída de los tipos de interés, que se acentuó a partir de la instauración del euro [2]. La reducción del coste del endeudamiento y la posición fuertemente competitiva alcanzada tras las sucesivas devaluaciones de la peseta ejercieron un impacto considerablemente expansivo, cuya transmisión a la actividad y el empleo se vio facilitada por el saneamiento realizado por las empresas [4].\n\nNo dispongo de evidencia suficiente sobre otros efectos económicos de la entrada en el euro, como su influencia en la inflación, el crecimiento del PIB, la productividad o la balanza comercial."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la crisis del tequila a la economía de México?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 4.9,
+  "respuesta": "La crisis del tequila, iniciada tras la devaluación del peso en diciembre de 1994, precipitó la peor crisis bancaria en la historia de México (1995-1997) y la mayor depreciación de la moneda en un año [1]. Sus causas se explican por el excesivo entusiasmo de los inversores extranjeros, no basado en los fundamentos de México, y por la débil regulación del sistema bancario, que dejaron al país expuesto a un cambio repentino de sentimiento [3]. En México se conoció como el “Error de Diciembre”, frase acuñada por el expresidente Carlos Salinas de Gortari para atribuir la crisis a supuestas malas decisiones de la administración entrante de Ernesto Zedillo Ponce de León y no a la suya [5]. No dispongo de evidencia suficiente sobre el impacto concreto en variables como el PIB, el empleo, la inflación o la pobreza de la población mexicana durante la crisis."
+ }
+]

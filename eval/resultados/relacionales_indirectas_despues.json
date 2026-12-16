@@ -1,0 +1,157 @@
+[
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1961,
+    1965
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 21.5,
+  "respuesta": "La crisis de los misiles de Cuba fue una crisis militar y política de 13 días entre Estados Unidos y la Unión Soviética que duró del 16 al 28 de octubre de 1962 [3][4]. El acuerdo para colocar misiles nucleares en Cuba se alcanzó en una reunión entre Nikita Jrushchov y Fidel Castro en julio de 1962 [1].\n\nSegún el PIB real por habitante, en Cuba el valor pasó de 3.068 USD internacionales de 2011 en 1961 a 2.974 en 1962, es decir, una caída del 3,06 % [C]. En 1963 bajó a 2.958 (-0,54 % respecto al año anterior), se recuperó a 3.158 en 1964 (+6,76 %) y volvió a descender a 3.088 en 1965 (-2,22 %) [C]. Entre 1961 y 1965 la variación acumulada fue del 0,65 %, con un mínimo en 1963 de 2.958 [C].\n\nEn Estados Unidos, el PIB real por habitante creció de 18.175 en 1961 a 18.976 en 1962 (+4,41 %), y continuó aumentando hasta 21.390 en 1965, con una variación acumulada del 17,7 % en el periodo [C]. En 1965, el valor de Cuba equivalía al 14,4 % del de Estados Unidos [C].\n\nNo dispongo de evidencia suficiente sobre si estas variaciones del PIB fueron causadas directa o exclusivamente por la crisis de los misiles, ya que las cifras solo muestran la evolución económica antes y después sin establecer una relación de causa con el acontecimiento."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el accidente de Chernóbil a la economía soviética?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1985,
+    1989
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 3.9,
+  "respuesta": "El accidente de Chernóbil ocurrió en 1986, según las evidencias [1] y [3]. Entre 1985 y 1989, el PIB real por habitante de la antigua URSS pasó de 10.692 a 11.336 USD internacionales de 2011 por habitante, con un crecimiento acumulado del 6,02 % y una tasa media anual del 1,47 % [C]. Las variaciones anuales fueron: 1985 -0,02 %, 1986 3,21 %, 1987 0,42 %, 1988 1,31 % y 1989 0,98 % [C].\n\nLas evidencias documentales señalan que el accidente puso de manifiesto la difícil situación de la industria, la lentitud y resistencia de la burocracia soviética a informar sobre el suceso, y que la política del glasnot permitió que los ciudadanos finalmente lo conocieran [1] [3]. Gorbachov afirmó que el desastre tuvo un impacto aún mayor que la perestroika en la caída de la Unión Soviética, pues expuso las fallas del sistema soviético y socavó la confianza en él [2]. No obstante, ninguna de las evidencias disponibles cuantifica el efecto económico directo del accidente ni establece una relación de causa entre Chernóbil y las cifras de PIB de esos años."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué efecto tuvieron los atentados del 11 de septiembre en la economía de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    2000,
+    2004
+   ]
+  ],
+  "serie": "fred:A191RL1A225NBEA",
+  "segundos": 3.5,
+  "respuesta": "El año de los atentados es 2001, según las evidencias [1] y [3]. El crecimiento del PIB real de Estados Unidos pasó del 4,10 % anual en 2000 al 1,00 % en 2001, el mínimo del periodo, y se situó en el 1,70 % en 2002, el 2,80 % en 2003 y el 3,80 % en 2004 [C]. Las evidencias documentales vinculan los atentados con incertidumbres geopolíticas y con una política de desregulación, bajadas de impuestos y tipos de interés y expansión del crédito [3], y mencionan que, junto con la invasión de Irak en 2003 y escándalos corporativos en 2002, nublaron la situación económica a principios de la década [6]. No dispongo de evidencia suficiente para cuantificar el efecto específico de los atentados en la economía ni para afirmar una relación de causa directa entre ellos y las cifras de crecimiento."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la caída del muro de Berlín a la economía de Alemania?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1988,
+    1992
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 5.4,
+  "respuesta": "La caída del Muro de Berlín ocurrió el 9 de noviembre de 1989, según las evidencias «Globalización» y «Reunificación alemana» [1][2]. La evidencia «East Germany in from the Cold» indica que, tras la unión monetaria, la RDA fue sustituida por el Deutsche Mark, se eliminaron barreras comerciales y se armonizaron sistemas legales, fiscales y de seguros sociales; en pocos días se hizo evidente una severa compresión precio-coste, ya que los productores de la RDA no podían vender sus productos a precios que los compradores estuvieran dispuestos a pagar [8].\n\nLas cifras de crecimiento del PIB real de Alemania muestran una tasa del 3,71 % en 1988, del 3,90 % en 1989, del 5,26 % en 1990, del 5,11 % en 1991 y del 2,01 % en 1992 [C]. El máximo del periodo fue el 5,26 % en 1990 y el mínimo el 2,01 % en 1992 [C]. La media del periodo fue del 4,00 % y el crecimiento acumulado del 21,6 % [C]. Las dos fuentes contrastadas coinciden en el año común, con una diferencia máxima de 0,01 puntos en 1992 (2,01 % Banco Mundial frente a 2,00 % Eurostat) [C].\n\nNo dispongo de evidencia suficiente sobre cómo afectó específicamente la caída del muro a la economía de Alemania, ya que las cifras presentan el crecimiento del PIB real sin atribuirlo a ese acontecimiento ni distinguir entre Alemania Occidental y Oriental."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto tuvo la guerra de Corea en la economía de Japón?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1949,
+    1953
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 6.0,
+  "respuesta": "La guerra de Corea se fecha en 1950 según la invasión de Corea del Sur por tropas norcoreanas en junio de 1950 [1]. El documento «Edad de oro del capitalismo» indica que la guerra de Corea (1950-1953) terminó de definir la situación de Japón como bastión contra los países socialistas, y que la demanda de armamentos y repuestos militares por parte de Estados Unidos impulsó su economía [4]. El documento «Milagro económico japonés» añade que la guerra de Corea fue un impulso fundamental para el milagro económico japonés, ya que Estados Unidos apoyó el resurgimiento de la industria pesada japonesa y permitió la rehabilitación de personas comprometidas con el antiguo régimen [5].\n\nSegún las cifras del PIB real por habitante, Japón pasó de 2.867 USD internacionales de 2011 en 1949 a 3.944 en 1953, una variación del 37,6 % en el periodo, con incrementos anuales del 6,81 % en 1950, 10,7 % en 1951, 9,88 % en 1952 y 5,91 % en 1953 [C]. En 1953, el PIB per cápita de Corea del Sur representaba el 33,4 % del de Japón [C].\n\nLas evidencias atribuyen a la guerra de Corea un impacto positivo en la economía japonesa mediante la demanda militar estadounidense y el apoyo a la industria pesada, y las cifras muestran un crecimiento sostenido del PIB real por habitante de Japón entre 1949 y 1953. No dispongo de evidencia suficiente para determinar si el crecimiento de Japón se debió exclusivamente a la guerra de Corea o si otros factores también contribuyeron."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el Brexit a la economía del Reino Unido?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    2016,
+    2020
+   ]
+  ],
+  "serie": null,
+  "segundos": 3.7,
+  "respuesta": "El Brexit fue un proceso político que supuso el abandono del Reino Unido de su condición de Estado miembro de la Unión Europea, tras un referéndum celebrado el 23 de junio de 2016 [1]. El aftermath del referéndum se caracterizó por significativos ajustes macroeconómicos en la economía del Reino Unido, y la actividad económica se ralentizó respecto a su tendencia de largo plazo [2]. Según los estudios citados, la incertidumbre provocada por el Brexit redujo el PIB británico, la renta nacional británica, la inversión de las empresas, el empleo y el comercio internacional británico a partir de junio de 2016 [4]. Un análisis estimó que el PIB real del Reino Unido fue aproximadamente 140 000 millones de libras menos en 2023 de lo que habría sido si el Reino Unido hubiera permanecido en el Mercado Único [5]. Además, se señala que el Brexit ha reducido el comercio entre el Reino Unido y la UE, mientras que aumentó el comercio entre China y el Reino Unido [5]. Los modelos que incorporan efectos de productividad sugieren que los efectos a largo plazo podrían ser significativos [6]. No dispongo de evidencia suficiente sobre el impacto detallado por sectores específicos más allá de lo mencionado, ni sobre la evolución completa de todos los indicadores económicos tras 2024."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué consecuencias económicas tuvo la revolución cubana para Cuba?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1958,
+    1962
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 4.0,
+  "respuesta": "La revolución cubana se fecha en 1959 según el documento «Azúcar y Revolución: el sector azucarero de la economía cubana durante los primeros doce años de la Revolución (1959-1970)» [3] y la evidencia [1] también menciona el triunfo de la Revolución Cubana de 1959.\n\nEntre 1958 y 1962, el PIB real por habitante de Cuba pasó de 2.922 a 2.974 dólares internacionales de 2011 por habitante, con una variación acumulada del 1,78 % y una tasa media anual del 0,44 % [C]. El máximo del periodo se alcanzó en 1961 con 3.068, y las variaciones anuales fueron: 1959: 2,87 %; 1960: -0,40 %; 1961: 2,47 %; 1962: -3,06 % [C].\n\nLas evidencias también indican que, inmediatamente después de la revolución, el gobierno de Castro inició un programa de nacionalización, centralización de la prensa y consolidación política que transformó la economía y la sociedad civil de Cuba [5]. Además, la Revolución de 1959 intentó subvertir el sistema socioeconómico cubano, imponiendo una organización socialista de planificación central en una economía predominantemente agrícola [3]. No dispongo de evidencia suficiente sobre otras consecuencias económicas específicas más allá de estas referencias y las cifras de PIB real por habitante."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 3.0,
+  "respuesta": "La intervención en Vietnam produjo un proceso inflacionario en Estados Unidos que debió ser afrontado por Nixon tras su investidura en 1969 [2]. Además, las políticas expansivas de la Reserva Federal para financiar la guerra de Vietnam fueron el problema clave de la economía global después de 1965, y la inflación estadounidense se exportó a Europa y Japón a través de la balanza de pagos [4]. Según una fuente, la aceleración de la inflación mundial se debió principalmente a la política expansiva norteamericana que financió la guerra de Vietnam y los programas sociales de Lyndon B. Johnson con una generosa creación de dinero [5]. No dispongo de evidencia suficiente sobre la magnitud exacta de ese impacto en la inflación de Estados Unidos."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto económico tuvo la entrada de España en el euro?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1985,
+    1989
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 6.1,
+  "respuesta": "El año de entrada de España en la Comunidad Económica Europea fue 1986, concretamente el 1 de enero de 1986, según las evidencias [1] y [7]. La evidencia [2] sitúa la integración en el euro a partir de 1999, tras haber empezado a perder soberanía monetaria con el ingreso en el Sistema Monetario Europeo diez años antes.\n\nEntre 1985 y 1989, el crecimiento del PIB real de España pasó del 2,32 % en 1985 al 4,83 % en 1989, con un máximo del 5,55 % en 1987 y un mínimo del 2,32 % en 1985; la media del periodo fue del 4,21 % y el crecimiento acumulado del 22,8 % [C].\n\nLas evidencias atribuyen a la entrada en la CEE una aceleración y fortalecimiento del impulso económico, apertura de la economía, fuerte incremento de la inversión extranjera y modernización de la empresa española [1], así como elevadas entradas de capital y un papel muy importante de la inversión exterior en las etapas iniciales del ingreso [5]. También señalan que la reducción del coste del endeudamiento y la posición competitiva tras las devaluaciones de la peseta ejercieron un impacto expansivo en la actividad y el empleo [6]. La evidencia [3] califica la entrada en el euro como el hito más importante en la definitiva modernización de la economía española durante el periodo constitucional, con gran respaldo social [3], mientras que [4] vincula la incorporación a la Unión Monetaria con la caída de los tipos de interés y el prolongado periodo de auge económico (1995-2007).\n\nNo dispongo de evidencia suficiente sobre el impacto económico específico de la entrada de España en el euro (1999) diferenciada de los efectos de su ingreso en la CEE en 1986, ya que las cifras proporcionadas cubren 1985-1989 y los textos mezclan ambos procesos sin aislar el efecto del euro."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la crisis del tequila a la economía de México?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1993,
+    1997
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 3.4,
+  "respuesta": "La crisis del tequila, también llamada crisis financiera mexicana de 1994-1995, comenzó tras la devaluación del peso en diciembre de 1994 y provocó la peor crisis bancaria de la historia de México entre 1995 y 1997, además de la mayor depreciación de la moneda en un año [1]. Según el documento de Harvard Business School, sus causas se explican por el excesivo entusiasmo de los inversores extranjeros, no basado en los fundamentos de México, y por la débil regulación del sistema bancario [3].\n\nLas cifras del Banco Mundial muestran que el crecimiento del PIB real de México pasó del 4,39 % anual en 1994 al -5,91 % en 1995, para luego repuntar al 6,22 % en 1996 y al 7,20 % en 1997 [C]. Entre 1993 y 1997, la tasa media fue del 2,95 % y el crecimiento acumulado encadenado fue del 15,0 % [C].\n\nNo dispongo de evidencia suficiente sobre otros efectos de la crisis en la economía mexicana más allá de la crisis bancaria, la depreciación cambiaria y la evolución del crecimiento del PIB real."
+ }
+]

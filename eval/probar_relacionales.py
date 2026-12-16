@@ -38,10 +38,27 @@ COMPARAR = [
     "¿Qué relación hubo entre la crisis del petróleo de 1973 y la inflación en España?",
 ]
 
+# Ninguna fuente lo responde tal cual: hay que juntar el acontecimiento, los textos cercanos y las cifras
+INDIRECTAS = [
+    "¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?",
+    "¿Cómo afectó el accidente de Chernóbil a la economía soviética?",
+    "¿Qué efecto tuvieron los atentados del 11 de septiembre en la economía de Estados Unidos?",
+    "¿Cómo afectó la caída del muro de Berlín a la economía de Alemania?",
+    "¿Qué impacto tuvo la guerra de Corea en la economía de Japón?",
+    "¿Cómo afectó el Brexit a la economía del Reino Unido?",
+    "¿Qué consecuencias económicas tuvo la revolución cubana para Cuba?",
+    "¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos?",
+    "¿Qué impacto económico tuvo la entrada de España en el euro?",
+    "¿Cómo afectó la crisis del tequila a la economía de México?",
+]
+
 
 def main(etiqueta="actual"):
     filas = []
-    for grupo, preguntas in (("relacionar", RELACIONAR), ("comparar", COMPARAR)):
+    grupos = (("relacionar", RELACIONAR), ("comparar", COMPARAR), ("indirectas", INDIRECTAS))
+    if etiqueta.startswith("indirectas"):
+        grupos = grupos[2:]
+    for grupo, preguntas in grupos:
         for p in preguntas:
             t = time.time()
             d = requests.post(URL, json={"pregunta": p}, timeout=180).json()
@@ -53,7 +70,7 @@ def main(etiqueta="actual"):
             print(f"{'ABST' if filas[-1]['abstiene'] else 'OK  '} [{d['modo']}/{d['tipo']}] {p}")
     SALIDA.mkdir(exist_ok=True)
     (SALIDA / f"relacionales_{etiqueta}.json").write_text(json.dumps(filas, ensure_ascii=False, indent=1), encoding="utf-8")
-    for grupo in ("relacionar", "comparar"):
+    for grupo in sorted({f["grupo"] for f in filas}):
         g = [f for f in filas if f["grupo"] == grupo]
         print(f"{grupo}: responde {sum(not f['abstiene'] for f in g)}/{len(g)}")
 

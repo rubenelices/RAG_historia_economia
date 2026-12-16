@@ -12,8 +12,8 @@
    ]
   ],
   "serie": "maddison:gdppc",
-  "segundos": 11.3,
-  "respuesta": "El desastre de Chernóbil ocurrió en 1986, según indican las evidencias [1] y [2]. Para ese año, el PIB real por habitante de la antigua URSS era de 11.035 USD internacionales de 2011 por habitante (año base 2011) [C]. No dispongo de evidencia suficiente sobre el PIB total de la URSS en 1986, ya que la serie disponible solo ofrece el dato per cápita."
+  "segundos": 2.2,
+  "respuesta": "El desastre de Chernóbil ocurrió en 1986, según las evidencias [1] y [2]. El PIB real por habitante de la antigua URSS en 1986 fue de 11.035 USD internacionales de 2011 por habitante [C]. No dispongo de evidencia suficiente sobre el PIB total de la URSS en 1986, ya que las cifras disponibles solo indican el PIB per cápita."
  },
  {
   "grupo": "relacionar",
@@ -28,14 +28,14 @@
    ]
   ],
   "serie": "fred:UNRATE",
-  "segundos": 4.0,
-  "respuesta": "La quiebra de Lehman Brothers ocurrió el 15 de septiembre de 2008 [1][3]. Según la serie de la Reserva Federal de St. Louis, la tasa de desempleo en Estados Unidos en 2008 fue del 5,0 % en enero, subió al 6,1 % en agosto y septiembre (mes de la quiebra) y cerró el año en el 7,3 % en diciembre [C]."
+  "segundos": 2.1,
+  "respuesta": "La quiebra de Lehman Brothers ocurrió el 15 de septiembre de 2008, según las evidencias [1] y [3]. En 2008, la tasa de desempleo de Estados Unidos fue del 5,00 % en enero y del 7,30 % en diciembre, con un mínimo del 4,90 % en febrero y un máximo del 7,30 % en diciembre; la variación entre enero y diciembre fue de 2,30 puntos porcentuales [C]. No dispongo de evidencia suficiente sobre una cifra anual única de paro para 2008, ya que las cifras disponibles son mensuales y no incluyen un promedio anual."
  },
  {
   "grupo": "relacionar",
   "pregunta": "¿Qué inflación tenía Japón el año del Acuerdo Plaza?",
   "modo": "llm",
-  "tipo": "texto",
+  "tipo": "mixta",
   "abstiene": false,
   "periodo": [
    [
@@ -43,9 +43,9 @@
     1985
    ]
   ],
-  "serie": null,
-  "segundos": 4.9,
-  "respuesta": "El Acuerdo Plaza se firmó en septiembre de 1985, según indican las evidencias [1] y [4]. No dispongo de evidencia suficiente sobre la tasa de inflación que tenía Japón en 1985, ya que los fragmentos proporcionados no incluyen cifras de inflación para ese año."
+  "serie": "wb:FP.CPI.TOTL.ZG",
+  "segundos": 1.5,
+  "respuesta": "El Acuerdo del Plaza se firmó en septiembre de 1985, según las evidencias documentales [1], [2] y [4]. La inflación de Japón en 1985 fue del 2,03 % anual, media del año [C]."
  },
  {
   "grupo": "relacionar",
@@ -60,8 +60,8 @@
    ]
   ],
   "serie": "fred:A191RL1A225NBEA",
-  "segundos": 4.7,
-  "respuesta": "El lanzamiento del Sputnik 1 ocurrió el 4 de octubre de 1957, según las evidencias [1] y [2]. Para ese año, la economía de Estados Unidos creció un 2,10 % en términos de PIB real, según la serie del Federal Reserve Bank of St. Louis [C]."
+  "segundos": 1.7,
+  "respuesta": "El Sputnik 1 fue lanzado el 4 de octubre de 1957 por la Unión Soviética, según las evidencias [1] y [2]. En 1957, el crecimiento del PIB real de Estados Unidos fue del 2,10 % anual [C]. No dispongo de evidencia suficiente para determinar si ese crecimiento se debió al lanzamiento del Sputnik."
  },
  {
   "grupo": "relacionar",
@@ -76,14 +76,14 @@
    ]
   ],
   "serie": "jst:unemp",
-  "segundos": 3.1,
-  "respuesta": "La caída del Muro de Berlín ocurrió el 9 de noviembre de 1989, según las evidencias [1] y [7]. Para ese año, la tasa de desempleo de Alemania (serie JST) fue del 5,71 % de la población activa [C]."
+  "segundos": 2.0,
+  "respuesta": "La caída del Muro de Berlín ocurrió el 9 de noviembre de 1989, según las evidencias [1] y [7]. La tasa de desempleo de Alemania en 1989 fue del 5,71 % de la población activa [C]."
  },
  {
   "grupo": "relacionar",
   "pregunta": "¿Cómo estaba la deuda pública de Estados Unidos el año de los atentados del 11 de septiembre?",
   "modo": "llm",
-  "tipo": "texto",
+  "tipo": "mixta",
   "abstiene": false,
   "periodo": [
    [
@@ -91,9 +91,9 @@
     2001
    ]
   ],
-  "serie": null,
-  "segundos": 3.9,
-  "respuesta": "Los atentados del 11 de septiembre ocurrieron en 2001, según las evidencias [1], [2] y [3]. No dispongo de evidencia suficiente sobre la deuda pública de Estados Unidos en ese año 2001. Las cifras disponibles en los documentos se refieren a 2007 (8,9 billones de dólares según [4] y [5]) y a 2008 (10,56 billones según [5]), pero no al año 2001."
+  "serie": "wb:GC.DOD.TOTL.GD.ZS",
+  "segundos": 5.3,
+  "respuesta": "Los atentados del 11 de septiembre ocurrieron en 2001, según las evidencias [1], [2] y [3]. Ese año, la deuda del gobierno central de Estados Unidos fue del 52,6 % del PIB, según el Banco Mundial [C]. Una segunda fuente, la base de datos Jordà-Schularick-Taylor, sitúa la deuda pública de Estados Unidos en 2001 en el 54,8 % del PIB, por lo que las dos fuentes discrepan en 2,17 puntos porcentuales [C]. No dispongo de evidencia suficiente sobre la deuda pública nominal en dólares en 2001."
  },
  {
   "grupo": "relacionar",
@@ -108,14 +108,14 @@
    ]
   ],
   "serie": "wb:FP.CPI.TOTL.ZG",
-  "segundos": 2.0,
-  "respuesta": "En 1971, año en que Nixon cerró la ventanilla del oro, la inflación en Estados Unidos fue del 4,29 % [C]."
+  "segundos": 1.6,
+  "respuesta": "El cierre de la ventanilla del oro por parte de Nixon ocurrió en agosto de 1971. Según las cifras del Banco Mundial, la inflación de Estados Unidos en 1971 fue del 4,29 % anual (media del año) [C]. No dispongo de evidencia suficiente sobre la inflación mensual de agosto de 1971."
  },
  {
   "grupo": "relacionar",
   "pregunta": "¿Qué pasó con el PIB de Argentina el año del corralito?",
   "modo": "llm",
-  "tipo": "texto",
+  "tipo": "mixta",
   "abstiene": false,
   "periodo": [
    [
@@ -123,15 +123,15 @@
     2001
    ]
   ],
-  "serie": null,
-  "segundos": 3.1,
-  "respuesta": "El «corralito» se impuso el 1 de diciembre de 2001 según la evidencia [2] y el 2 de diciembre de 2001 según la evidencia [1]; por tanto, el año del corralito es 2001. Las evidencias documentales proporcionadas no contienen la cifra del PIB de Argentina para 2001 ni su variación anual. No dispongo de evidencia suficiente sobre el PIB de Argentina en 2001."
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 3.2,
+  "respuesta": "El «corralito» se impuso el 1 de diciembre de 2001 por el gobierno de Fernando de la Rúa [2] (otra evidencia lo sitúa el 2 de diciembre de 2001 y lo atribuye al entonces ministro de Economía Domingo Cavallo [1]). Ese año, el crecimiento del PIB real de Argentina fue de -4,41 % anual [C]. No dispongo de evidencia suficiente sobre el dato de 2002 en el bloque CIFRAS."
  },
  {
   "grupo": "relacionar",
   "pregunta": "¿Cuál era el paro en España el año en que entró en la Comunidad Económica Europea?",
   "modo": "llm",
-  "tipo": "texto",
+  "tipo": "mixta",
   "abstiene": false,
   "periodo": [
    [
@@ -139,9 +139,9 @@
     1986
    ]
   ],
-  "serie": null,
-  "segundos": 3.1,
-  "respuesta": "España ingresó en la Comunidad Económica Europea el 1 de enero de 1986 [1][2]. Las evidencias aportadas no incluyen ninguna cifra de paro para ese año. No dispongo de evidencia suficiente sobre la tasa de desempleo en España en 1986."
+  "serie": "jst:unemp",
+  "segundos": 1.4,
+  "respuesta": "España entró en la Comunidad Económica Europea el 1 de enero de 1986, según la evidencia documental [2]. La tasa de desempleo en España en 1986 fue del 21,3 % de la población activa [C]."
  },
  {
   "grupo": "relacionar",
@@ -156,8 +156,8 @@
    ]
   ],
   "serie": "wb:NY.GDP.MKTP.KD.ZG",
-  "segundos": 2.3,
-  "respuesta": "China entró en la Organización Mundial del Comercio en 2001, según indican las evidencias [4] y [5]. Ese año, el crecimiento del PIB real de China fue del 8,32 % anual [C]."
+  "segundos": 2.5,
+  "respuesta": "El año de entrada de China a la Organización Mundial del Comercio se indica en las evidencias documentales [4] y [5], que señalan que el país entró en la OMC en 2001. Según el bloque CIFRAS, el crecimiento del PIB real de China en 2001 fue del 8,32 % anual [C]. En el mismo año, el crecimiento del PIB real del mundo fue del 2,03 % anual [C], lo que representa una diferencia de 6,29 puntos porcentuales entre China y el mundo [C]."
  },
  {
   "grupo": "comparar",
@@ -176,8 +176,8 @@
    ]
   ],
   "serie": "fred:M0892AUSM156SNBR",
-  "segundos": 11.6,
-  "respuesta": "Ambas crisis comparten la consideración de episodios financieros globales de gran gravedad que se iniciaron con un colapso bursátil en Estados Unidos y se extendieron al sistema financiero internacional. La crisis de 2007-2008 es descrita como «la crisis financiera más grave desde la Gran Depresión (1929)» [1], y los análisis comparativos señalan que, durante el primer año, la caída de la producción industrial y del comercio mundial fue tan severa como en 1929, mientras que las bolsas globales cayeron incluso más rápido que 80 años antes [4]. En ambos casos se produjeron quiebras bancarias en cadena y una contracción severa de la actividad económica: en 1929 tras el crac bursátil de octubre y las sucesivas oleadas de pánico bancario en 1930-1933 [2], y en 2008 tras el estallido de la burbuja inmobiliaria y la crisis de liquidez que contagió al sistema financiero internacional [3]. Además, en la crisis de 1929 el desempleo en EE. UU. pasó del 0,69 % en abril al 2,31 % en octubre de ese mismo año [C].\n\nNo dispongo de evidencia suficiente sobre la tasa de desempleo en EE. UU. durante 2008 ni sobre las causas estructurales detalladas de la crisis de 1929 más allá del crac bursátil y los pánicos bancarios."
+  "segundos": 4.4,
+  "respuesta": "Ambas crisis fueron graves y se originaron en Estados Unidos antes de extenderse internacionalmente. La crisis de 2007-2008 fue la más grave desde la Gran Depresión de 1929 [1], y en 2008 el sistema financiero estadounidense se contagió al internacional, provocando una profunda crisis de liquidez y derrumbes bursátiles [3]. En 1929, el crac bursátil inició una contracción que se profundizó con el tiempo [5], y la Gran Depresión incluyó el crac de 1929, pánicos bancarios regionales en 1930 y 1931, y crisis financieras nacionales e internacionales de 1931 a 1933 [2]. Las evidencias también señalan que la caída de los mercados bursátiles en la crisis reciente se comparó con la de 1929 durante el primer año, y que los mercados globales cayeron incluso más rápido que ochenta años antes [4].\n\nNo dispongo de evidencia suficiente sobre las causas específicas comunes a ambas crisis, ya que el texto atribuye la de 2007-2008 a riesgos excesivos y préstamos abusivos vinculados a la burbuja inmobiliaria [1], pero no describe de forma paralela las causas de 1929 más allá del crac bursátil y sus efectos [5]."
  },
  {
   "grupo": "comparar",
@@ -192,13 +192,13 @@
    ]
   ],
   "serie": null,
-  "segundos": 18.7,
-  "respuesta": "Ambas crisis se presentan como fenómenos globales que afectaron a España: la de 2008 se describe como la primera crisis económica global y la más grave desde la Segunda Guerra Mundial, mientras que la de la pandemia se denomina «crisis de la pandemia» y se vincula a perturbaciones contractivas [1][5]. En ambos casos se señala una posición de fragilidad de la economía española y la necesidad de movilizar abultadas partidas de gasto público [2][5].\n\nEn cuanto a las diferencias, la crisis de 2008 se caracterizó por el endurecimiento de las condiciones de financiación, la menor disponibilidad de crédito y el ajuste drástico del empleo en muchas empresas, asociado además al efecto riqueza [2]. De la crisis de la pandemia, las evidencias solo mencionan que España afrontó una posición de fragilidad y que su superación requeriría movilizar a corto plazo abultadas partidas de gasto público, sin detallar mecanismos de financiación, empleo ni efecto riqueza [5].\n\nNo dispongo de evidencia suficiente sobre las características específicas de la crisis del covid en España más allá de la mención a la fragilidad y al gasto público, ni sobre comparaciones directas entre ambas crisis en cuanto a duración, intensidad o recuperación de variables como el desempleo."
+  "segundos": 4.7,
+  "respuesta": "Ambas crisis se presentan como fenómenos globales que afectaron a España: la de 2008 se describe como la primera crisis económica global y la más grave desde la Segunda Guerra Mundial, mientras que la de la pandemia se denomina “peculiar crisis” y se enmarca en un contexto de fragilidad para España [1][5]. En ambas, el crédito y el empleo se vieron afectados: en 2008 el endurecimiento de la financiación y la menor disponibilidad de crédito llevaron a muchas empresas a ajustar drásticamente el empleo [2].\n\nEn cuanto a las diferencias, la evidencia sobre 2008 señala que el sector financiero español resistió inicialmente bien y que la recuperación de variables como el desempleo tardó más años, con una salida basada en un crecimiento de [1][2][4]. Sobre la pandemia, el texto solo menciona que España afrontó esa crisis desde una posición de fragilidad y que su superación requeriría movilizar a corto plazo abultadas partidas de gasto público [5].\n\nNo dispongo de evidencia suficiente sobre las cifras de desempleo, PIB o gasto público para cada crisis, ni sobre las medidas concretas adoptadas en la pandemia, por lo que no puedo comparar su intensidad, duración ni los efectos específicos en España."
  },
  {
   "grupo": "comparar",
   "pregunta": "Compara la inflación de los años setenta en Estados Unidos y en el Reino Unido.",
-  "modo": "llm",
+  "modo": "sin_llm",
   "tipo": "mixta",
   "abstiene": false,
   "periodo": [
@@ -208,8 +208,8 @@
    ]
   ],
   "serie": "wb:FP.CPI.TOTL.ZG",
-  "segundos": 5.1,
-  "respuesta": "En Estados Unidos, la inflación anual media del IPC pasó del 5,84 % en 1970 al 11,3 % en 1979, con un máximo de 11,3 % en 1979 y un mínimo de 3,27 % en 1972; la media del periodo fue del 7,09 % y el crecimiento acumulado del 97,8 % [C]. En el Reino Unido, la tasa fue del 6,37 % en 1970 y del 13,4 % en 1979, con un máximo de 24,2 % en 1975 y un mínimo de 6,37 % en 1970; la media del periodo fue del 12,6 % y el crecimiento acumulado del 225,3 % [C]. En 1979, la inflación británica superó a la estadounidense en 2,17 puntos porcentuales [C].\n\nLas evidencias documentales indican que el Reino Unido mostró un aumento inusualmente grande de la inflación a finales de los años sesenta y alcanzó su pico casi un año después que la media de los países del G7 tras el primer shock petrolero de 1973/4, mientras que el aumento tras el segundo shock de 1979 fue más sincronizado con otras economías, aunque el pico británico fue más elevado [1][4][6][8]. En Estados Unidos, la Gran Inflación se caracterizó por tasas altas y volátiles desde finales de los años sesenta hasta los setenta, situándose por encima del 15 % en 1979 [2]. Para el Reino Unido, se señala que la inflación alcanzó un pico de alrededor del 25 % en el verano de 1975 y fue generalmente superior a la de otras economías avanzadas durante toda la década [3]. El patrón de inflación del Reino Unido fue muy diferente al de Estados Unidos y otros países del G7, con quizás la excepción de Italia [1][4][6][8]."
+  "segundos": 16.1,
+  "respuesta": "Según Banco Mundial (Inflación (IPC), % anual, media del año): Estados Unidos: media de 7,09 % entre 1970 y 1979 (97,8 % acumulado), con un mínimo de 3,27 % en 1972 y un máximo de 11,3 % en 1979 [C]. Reino Unido: media de 12,6 % entre 1970 y 1979 (225,3 % acumulado), con un mínimo de 6,37 % en 1970 y un máximo de 24,2 % en 1975 [C].\n\nComparación: En 1979, Estados Unidos − Reino Unido = -2,17 puntos [C].\n\nSegún «A Narrative Account of the Great Inflation in the UK 1961-1997» (en inglés): «The UK showed an unusually large surge in inflation in the late 1960s and peaked almost a year later than average G7 inflation rates following the first oil price shock in 1973/4.» [1]\n\nSegún «A Narrative Account of the Great Inflation in the UK 1961-1997» (en inglés): «Chart A.2 shows that the pattern of UK inflation was very different to that in the US and other G7 countries, with perhaps the exception of Italy.» [4]\n\nSegún «Muddling through or tunnelling through? UK monetary and fiscal exceptionalism and the Great Inflation» (en inglés): «The UK showed an unusually large surge in inflation in the late 1960s and peaked almost a year later than average G7 inflation rates following the first oil price shock in 1973/4.» [8]"
  },
  {
   "grupo": "comparar",
@@ -228,8 +228,8 @@
    ]
   ],
   "serie": null,
-  "segundos": 6.5,
-  "respuesta": "La crisis del tequila comenzó tras la devaluación del peso mexicano en diciembre de 1994 y provocó la peor crisis bancaria en la historia de México entre 1995 y 1997, además de la mayor depreciación de la moneda en un año [2]. Sus causas, según el documento, fueron el excesivo entusiasmo de los inversores extranjeros no basado en los fundamentos de México y la débil regulación del sistema bancario, que dejaron al país expuesto a un cambio repentino de sentimiento [7]. La crisis asiática comenzó el 2 de julio de 1997 con la devaluación de la moneda tailandesa y se extendió por el este de Asia, generando temor de un desastre económico mundial por contagio financiero [3]; entre 1994 y 1997, desde México hasta Corea, la deuda a corto plazo superó con creces las reservas extranjeras, y la falta de prestamista de última instancia en divisas extranjeras, en dólares estadounidenses, actuó como detonante del pánico financiero [8]. No dispongo de evidencia suficiente para comparar las diferencias específicas entre ambas crisis más allá de lo que indican estos fragmentos."
+  "segundos": 7.7,
+  "respuesta": "La crisis del tequila comenzó tras la devaluación del peso mexicano en diciembre de 1994 y provocó la peor crisis bancaria en la historia de México (1995-1997), además de la mayor depreciación de la moneda en un año [2]. Sus causas, según el documento, fueron el excesivo entusiasmo de los inversores extranjeros, no basado en los fundamentos de México, y la débil regulación del sistema bancario, que dejaron al país expuesto a un cambio repentino de sentimiento [7]. La crisis asiática comenzó el 2 de julio de 1997 con la devaluación de la moneda tailandesa y se extendió por el este de Asia, generando temor de un desastre económico mundial por contagio financiero [3]; entre 1994 y 1997, la deuda a corto plazo superó sustancialmente las reservas extranjeras en la región, y la falta de prestamista de última instancia en divisas extranjeras, especialmente dólares, actuó como detonante del pánico financiero [8]. Ambas crisis se enmarcan en una secuencia de crisis globales: el efecto Tequila en 1994/1995, seguido por la crisis asiática en 1995/1997 (efecto Dragón) [4]. No dispongo de evidencia suficiente para comparar sus efectos económicos específicos, su duración relativa ni las diferencias en las respuestas políticas de cada una."
  },
  {
   "grupo": "comparar",
@@ -244,8 +244,8 @@
    ]
   ],
   "serie": "eurostat:nama_10_pc:CLV_I20_HAB",
-  "segundos": 1.4,
-  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras del bloque CIFRAS solo incluyen el PIB real por habitante de España en 2008, sin datos de paro ni de la pandemia, y los fragmentos de texto no aportan cifras de desempleo para comparar ambas crisis."
+  "segundos": 1.2,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras disponibles solo incluyen el PIB real por habitante de España en 2008 y no contienen datos de paro ni de la pandemia."
  },
  {
   "grupo": "comparar",
@@ -260,14 +260,14 @@
    ]
   ],
   "serie": "eurostat:nama_10_gdp:CLV_PCH_PRE",
-  "segundos": 2.5,
-  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras disponibles solo muestran el crecimiento del PIB real en 2008 (España 0,80 % y Alemania 0,90 %), y los textos mencionan la recuperación de España a partir de 2014 y la recuperación de todo el PIB perdido en 2017, pero no ofrecen datos comparables sobre cuándo se recuperó Alemania ni cuál de los dos países salió antes de la crisis de 2008."
+  "segundos": 2.8,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras disponibles solo muestran el crecimiento del PIB real en 2008 (España 0,80 % y Alemania 0,90 %) [C], y los textos mencionan que España recuperó todo el PIB perdido a partir de junio de 2017 [2], pero no ofrecen datos sobre cuándo se recuperó Alemania ni información comparativa que permita determinar qué país se recuperó antes de la crisis de 2008."
  },
  {
   "grupo": "comparar",
   "pregunta": "Compara la hiperinflación alemana de 1923 con la de Zimbabue.",
   "modo": "llm",
-  "tipo": "texto",
+  "tipo": "mixta",
   "abstiene": false,
   "periodo": [
    [
@@ -275,16 +275,16 @@
     1923
    ]
   ],
-  "serie": null,
-  "segundos": 7.7,
-  "respuesta": "La hiperinflación alemana de 1923 alcanzó el 1 000 000 000 000 % anual durante la ocupación francesa del Ruhr [1][3]. Se vincula al Tratado de Versalles, que obligó a los vencidos a indemnizar a los vencedores, y a la incapacidad de pagar las reparaciones como una de las causas [3]. También se señala que Alemania financió la guerra aumentando la deuda interna y emitiendo moneda, por lo que al terminar la guerra la inflación ya era conocida en los países occidentales [6].\n\nLa hiperinflación de Zimbabue comenzó en 2000 [2]. En julio de 2008, la inflación se estimaba oficialmente en 231 millones al año, mientras otros economistas la sitúan en torno a los 80.000 millones mensuales [2]. Otra fuente indica que la inflación anual subió del 25 % en 1997 a un pico del 630 % en 2004, para caer al 170 % a finales de ese año, y que alcanzó el 50 % mensual en febrero de 2007, marcando el inicio de un período hiperinflacionario [5][7].\n\nNo dispongo de evidencia suficiente para comparar las causas de la hiperinflación de Zimbabue con las de Alemania, ni para establecer una relación directa entre ambas."
+  "serie": "jst:cpi",
+  "segundos": 6.6,
+  "respuesta": "La hiperinflación alemana de 1923 alcanzó el 1 000 000 000 000 % según las evidencias documentales [1][3], mientras que en Zimbabue la inflación se estimaba oficialmente en 231 millones al año en julio de 2008, aunque otros economistas la sitúan en torno a los 80.000 millones mensuales [2]. La serie de precios de consumo para Alemania muestra una variación del 105.709.670.324 % en 1923 respecto a 1922, y el índice fue 1.060 millones veces el del año anterior [C]. Para Zimbabue, la inflación comenzó a subir dramáticamente en febrero de 2007, alcanzando el 50 % mensual (tasa anual del 12.875 %) [5], y había pasado del 25 % anual en 1997 a un pico del 630 % en 2004 antes de caer al 170 % a finales de ese año [7]. En Alemania, la hiperinflación se vincula a la financiación de la guerra mediante deuda interna e impresión de dinero, y a la incapacidad de pagar las reparaciones del Tratado de Versalles [4][6][3]; en Zimbabue, se describe como el signo más visible de la decadencia económica, con gran parte del comercio en dólares estadounidenses [2]. No dispongo de evidencia suficiente sobre la magnitud máxima exacta de la hiperinflación de Zimbabue ni sobre una comparación directa de sus causas con las de Alemania, pues las cifras y las explicaciones provienen de fuentes distintas y no están unificadas en un mismo marco."
  },
  {
   "grupo": "comparar",
   "pregunta": "¿Fue un error la austeridad en Europa tras 2010?",
   "modo": "llm",
   "tipo": "mixta",
-  "abstiene": true,
+  "abstiene": false,
   "periodo": [
    [
     2010,
@@ -292,8 +292,8 @@
    ]
   ],
   "serie": "eurostat:nama_10_gdp:CLV_PCH_PRE",
-  "segundos": 3.3,
-  "respuesta": "No dispongo de evidencia suficiente para responder si la austeridad fue un error. Las evidencias presentan críticas a esas políticas: se señala que algunos argumentan que un retorno abrupto a políticas no keynesianas no es viable y que las medidas deflacionarias impuestas a países como Grecia o Italia podrían prolongar y profundizar la crisis [2]; también se menciona que los recortes sociales provocaron contestaciones y aumento de la pobreza [3], y que en España los planes de estímulo fiscal acordados en el G-20 resultaron ineficaces y peligrosos al aumentar la deuda, empeorando la situación durante cuatro años [4]. Además, se indica que Alemania retrocedió un 0,6 % en 2012 por las políticas de austeridad impuestas a otros países, que debilitaron el comercio exterior [5]. Sin embargo, ninguna evidencia evalúa si esas políticas fueron o no un error, ni presenta argumentos a favor de la austeridad que permitan un juicio comparativo. Las cifras de crecimiento del PIB real de la Unión Europea muestran tasas negativas en 2012 (-0,80 %) y nulas en 2013 (0,00 %), pero no establecen una relación de causa con la austeridad [C]."
+  "segundos": 6.4,
+  "respuesta": "Las evidencias presentan críticas a las políticas de austeridad implementadas tras la crisis de deuda en Europa. Algunos autores argumentan que un retorno abrupto a políticas financieras “no keynesianas” no es una solución viable y predicen que las políticas deflacionarias impuestas a países como Grecia o Italia podrían prolongar y profundizar la crisis [2]. Otras críticas señalan que el aumento del gasto y la caída de los ingresos fiscales fueron una respuesta a la desaceleración económica, no su causa, y cuestionan la legitimidad democrática de las medidas al ser impuestas por instituciones de la troika [1]. Además, se documenta que los programas de austeridad implicaron fuertes recortes sociales, provocando contestaciones sociales y un aumento de la pobreza generalizada en gran cantidad de países [3]. En el caso español, se menciona que los planes de estímulo fiscal acordados en el G-20 resultaron ineficaces y peligrosos al aumentar la deuda, y que las cosas continuaron empeorando durante los cuatro años siguientes [4]. También se señala que incluso el PIB de Alemania retrocedió 0,6 % en 2012 por sentir las políticas de austeridad impuestas a otros países, que debilitaron el comercio exterior [5].\n\nLas cifras de Eurostat muestran que el crecimiento del PIB real de la Unión Europea (27 países) fue del 2,10 % en 2010 y del 1,90 % en 2011, pasó a -0,80 % en 2012 y 0,00 % en 2013, y se recuperó al 1,60 % en 2014 y al 2,40 % en 2015 [C]. El crecimiento acumulado del periodo 2010-2025 fue del 26,1 %, con una media del 1,49 % [C].\n\nNo dispongo de evidencia suficiente para determinar si la austeridad fue un error, ya que las fuentes presentan críticas y opiniones de autores, pero no ofrecen una evaluación conclusiva ni un contrafactual que permita afirmar qué habría ocurrido sin esas políticas."
  },
  {
   "grupo": "comparar",
@@ -308,8 +308,8 @@
    ]
   ],
   "serie": null,
-  "segundos": 1.6,
-  "respuesta": "No dispongo de evidencia suficiente para responder. Las evidencias proporcionadas tratan sobre la reunificación alemana como proceso político y social, el Tratado de Versalles, la hiperinflación de 1923 y las reformas de Erhard de 1948, pero ninguna contiene información sobre cómo afectó la reunificación alemana a la inflación y al crecimiento de Alemania."
+  "segundos": 2.1,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las evidencias disponibles tratan sobre la reunificación alemana como proceso político y social de 1989-1990, pero no contienen datos sobre su efecto en la inflación ni en el crecimiento de Alemania. Las referencias a inflación que aparecen corresponden a la hiperinflación de la República de Weimar en 1923 y a reformas de 1948, sin relación con la reunificación."
  },
  {
   "grupo": "comparar",
@@ -325,6 +325,161 @@
   ],
   "serie": "wb:FP.CPI.TOTL.ZG",
   "segundos": 3.2,
-  "respuesta": "El encarecimiento del petróleo tras la crisis de 1973 sumió a las economías industriales en una contracción inmediata, acompañada de una fuerte inflación y de desequilibrios en los pagos [1][2]. En España, la tasa de inflación en el período 74-84 fue más alta que la del conjunto europeo [1][2]. Según el Banco Mundial, la inflación (IPC) en España en 1973 fue del 11,4 % anual [C]. Además, el rápido crecimiento de los precios ya era el principal punto negro de la economía española antes del estallido de la crisis del petróleo, a la que se sumó un elemento inflacionista adicional [4]. No dispongo de evidencia suficiente sobre la magnitud exacta de la inflación española en los años posteriores a 1973 ni sobre el impacto diferenciado de la crisis del petróleo respecto a otros factores internos."
+  "respuesta": "El encarecimiento del petróleo sumió a las economías industriales en una contracción inmediata, acompañada de una fuerte inflación y de desequilibrios en los pagos [1]. En España, el rápido crecimiento de los precios ya era el principal punto negro de la economía antes del estallido de la crisis del petróleo, y la elevación de precios se añadió a esa situación ya complicada [4]. La tasa de inflación española en el período 74-84 fue más alta que la del conjunto europeo [1][2]. Según las cifras del Banco Mundial, la inflación media anual de España en 1973 fue del 11,4 % [C]. No dispongo de evidencia suficiente sobre la evolución de la inflación en los años inmediatamente posteriores a 1973 ni sobre el impacto cuantitativo específico de la crisis del petróleo en la inflación española."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1961,
+    1965
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 5.3,
+  "respuesta": "La crisis de los misiles de Cuba fue una crisis militar y política de 13 días entre Estados Unidos y la Unión Soviética que comenzó cuando Estados Unidos conoció del despliegue de instalaciones de lanzamiento de misiles de mediano y largo alcance R-12 y R-14 en Cuba, y duró del 16 al 28 de octubre de 1962 [3][4]. El acuerdo entre los gobiernos de la Unión Soviética y Cuba para colocar misiles nucleares en la isla se alcanzó en una reunión entre Nikita Jrushchov y Fidel Castro en julio de 1962 [1].\n\nSegún el PIB real por habitante, en Cuba el valor pasó de 3.068 USD internacionales de 2011 en 1961 a 2.974 en 1962, 2.958 en 1963, 3.158 en 1964 y 3.088 en 1965; la variación acumulada de 1961 a 1965 fue del 0,65 %, con una caída del 3,06 % en 1962 y del 0,54 % en 1963, y un repunte del 6,76 % en 1964 [C]. En Estados Unidos, el PIB real por habitante creció de 18.175 en 1961 a 21.390 en 1965, con variaciones anuales positivas de 4,41 % en 1962, 2,84 % en 1963, 4,34 % en 1964 y 5,06 % en 1965, y una variación acumulada del 17,7 % en el periodo [C]. En 1965, el PIB per cápita de Cuba equivalía al 14,4 % del de Estados Unidos [C].\n\nNo dispongo de evidencia suficiente sobre si estas variaciones del PIB se debieron específicamente a la crisis de los misiles, pues las cifras solo muestran la evolución económica antes y después sin establecer una relación de causa con el acontecimiento."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el accidente de Chernóbil a la economía soviética?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1985,
+    1989
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 8.5,
+  "respuesta": "El accidente de Chernóbil ocurrió en 1986, según las evidencias documentales [1] y [3]. Las cifras de PIB real por habitante de la antigua URSS muestran que, en 1986, el nivel fue de 11.035 USD internacionales de 2011 por habitante, frente a 10.692 en 1985, con una variación anual del 3,21 % [C]. En los años siguientes continuó creciendo: 11.081 en 1987 (0,42 %), 11.226 en 1988 (1,31 %) y 11.336 en 1989 (0,98 %) [C]. Entre 1985 y 1989 la variación acumulada fue del 6,02 %, con una tasa media anual del 1,47 % [C].\n\nLas evidencias documentales no indican cómo afectó específicamente el accidente de Chernóbil a la economía soviética; solo señalan que puso de manifiesto dificultades industriales, lentitud burocrática y resistencia a informar [1] [3], y que Gorbachov opinó que tuvo un impacto mayor que la perestroika en la caída de la Unión Soviética [2]. No dispongo de evidencia suficiente sobre el efecto económico directo del accidente de Chernóbil."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué efecto tuvieron los atentados del 11 de septiembre en la economía de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    2000,
+    2004
+   ]
+  ],
+  "serie": "fred:A191RL1A225NBEA",
+  "segundos": 13.7,
+  "respuesta": "Los atentados del 11 de septiembre de 2001 se citan como un hito que marcó la orientación de la globalización [1] y como un factor que, junto con la invasión de Irak y escándalos corporativos, «nubló aún más la situación económica a principios de la década» [6]. Según la evidencia [3], tras los atentados «Estados Unidos apostó por la desregulación de los mercados, las bajadas de impuestos y de tipos de interés y una expansión desmesurada del crédito, provocando una burbuja inmobiliaria en las denominadas hipotecas subprime», como parte de la «guerra contra el terrorismo» declarada por George W. Bush. La evidencia [5] añade que «las economías de la amplia mayoría del Primer Mundo no entrarían en recesión hasta después de los atentados del 11 de septiembre de 2001».\n\nEn cuanto a la evolución del PIB real de EE. UU., las cifras muestran un crecimiento del 4,10 % en 2000, que cae al 1,00 % en 2001 (mínimo del periodo), se recupera al 1,70 % en 2002, al 2,80 % en 2003 y al 3,80 % en 2004, con una media del periodo 2000‑2004 del 2,68 % y un crecimiento acumulado encadenado del 14,1 % [C].\n\nNo dispongo de evidencia suficiente sobre la cuantificación directa del impacto inmediato de los atentados (p. ej., coste de destrucción, efecto sobre el empleo o el consumo en los meses posteriores) ni sobre la atribución causal exclusiva de la posterior política monetaria y fiscal a los atentados frente a otros factores (estallido de la burbuja puntocom, escándalos corporativos, invasión de Irak)."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la caída del muro de Berlín a la economía de Alemania?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1988,
+    1992
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 11.2,
+  "respuesta": "La caída del Muro de Berlín el 9 de noviembre de 1989 abrió el proceso que llevó a la reunificación alemana y a la sustitución de la moneda de la RDA por el marco alemán, la eliminación de barreras comerciales y la armonización de los sistemas legales, fiscales y de seguridad social [1][2][8]. Según la evidencia de 1991, en la antigua RDA se produjo de inmediato un fuerte «apretón precio-costes»: los productores de Alemania Oriental no podían vender rentablemente sus bienes a los precios que compradores orientales, occidentales o extranjeros estaban dispuestos a pagar [8].\n\nEn cuanto a la evolución macroeconómica del conjunto de Alemania, el crecimiento del PIB real fue del 3,71 % en 1988, subió al 3,90 % en 1989, alcanzó el 5,26 % en 1990 y el 5,11 % en 1991, para descender al 2,01 % en 1992 [C]. La media del periodo 1988-1992 fue del 4,00 % y el crecimiento acumulado encadenado, del 21,6 % [C].\n\nNo dispongo de evidencia suficiente sobre la evolución separada de las economías de la RFA y la RDA antes y después de la reunificación, ni sobre el impacto en el empleo, la productividad, la deuda pública o las transferencias fiscales, ya que las cifras disponibles se refieren al agregado nacional y las evidencias textuales solo describen la situación inmediata de la antigua RDA tras la unión monetaria."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto tuvo la guerra de Corea en la economía de Japón?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1949,
+    1953
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 8.3,
+  "respuesta": "La guerra de Corea (1950-1953) actuó como un potente estímulo para la economía japonesa. Según la evidencia, la contienda «terminó de definir la situación: la demanda de armamentos y repuestos militares por parte del…» bloque comunista impulsó la reconstrucción de Japón como bastión occidental [4]. Además, «un impulso fundamental para el cual Japón logró este llamado Milagro provino de la guerra de Corea, tras la cual los Estados Unidos apoyaban el resurgimiento de la industria pesada japonesa» [5].\n\nLos datos de PIB real por habitante reflejan una expansión sostenida durante el conflicto: Japón pasó de 2.867 dólares internacionales de 2011 en 1949 a 3.944 en 1953, un crecimiento acumulado del 37,6 % (tasa media anual del 8,30 %). Las tasas interanuales fueron del 6,8 % en 1950, 10,7 % en 1951, 9,9 % en 1952 y 5,9 % en 1953 [C].\n\nNo dispongo de evidencia suficiente sobre el detalle sectorial de esa demanda (qué ramas crecieron más), el impacto en el empleo o los salarios, ni la evolución de la balanza de pagos y la inflación en esos años."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó el Brexit a la economía del Reino Unido?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    2016,
+    2020
+   ]
+  ],
+  "serie": null,
+  "segundos": 11.4,
+  "respuesta": "Según las evidencias, el Brexit ha tenido efectos económicos negativos sobre el Reino Unido que comenzaron tras el referéndum de junio de 2016. La incertidumbre generada redujo el PIB, la renta nacional, la inversión empresarial, el empleo y el comercio internacional británico a partir de esa fecha [4]. Estudios citados estiman que el PIB real fue aproximadamente 140 000 millones de libras menor en 2023 de lo que habría sido si el Reino Unido hubiera permanecido en el Mercado Único [5]. Modelos estáticos prevén pérdidas de PIB a largo plazo del 1,3‑2,6 %, mientras que modelos dinámicos que incorporan efectos sobre la productividad elevan ese rango al 6,3‑9,5 % [6]. La actividad económica se desaceleró respecto a su tendencia de largo plazo, aunque el crecimiento del sector transable se mostró más resiliente que el del no transable [2][8]. El comercio entre el Reino Unido y la UE se redujo, mientras que aumentó el comercio con China [5]. No dispongo de evidencia suficiente sobre la evolución de otros indicadores macroeconómicos (como inflación, tipo de cambio o cuentas públicas) ni sobre el impacto sectorial detallado más allá de lo mencionado."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué consecuencias económicas tuvo la revolución cubana para Cuba?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1958,
+    1962
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 14.8,
+  "respuesta": "La Revolución cubana de 1959, liderada por Fidel Castro y el Movimiento 26 de Julio contra la dictadura de Batista [2], transformó la estructura socioeconómica de la isla. Inmediatamente después, el gobierno inició un programa de nacionalización, centralización de la prensa y consolidación política que transformó la economía y la sociedad civil [5]. El nuevo régimen intentó subvertir el sistema socioeconómico cubano, imponiendo una organización socialista de planificación central en una economía predominantemente agrícola y monoproductora de azúcar para el mercado norteamericano [3][6][7].\n\nEn cuanto a la evolución del nivel de vida medido por el PIB real por habitante, las cifras muestran una volatilidad en los primeros años: 1958 (año previo): 2.922 USD internacionales de 2011; 1959: 3.006; 1960: 2.994; 1961: 3.068 (máximo del periodo); 1962: 2.974 [C]. La variación acumulada 1958-1962 fue del 1,78 % (tasa media anual 0,44 %), con caídas interanuales en 1960 (-0,40 %) y 1962 (-3,06 %) [C].\n\nPosteriormente, durante la década de 1970, la economía cubana experimentó un despegue en sus diversas ramas y un incremento en el nivel de consumo, producto de su integración al Consejo de Ayuda Mutua Económica (CAME), que amplió sus mercados de exportación y aseguró suministros regulares [8]. También se destaca la ampliación de la cobertura de servicios de salud para toda la población, reconocida por Naciones Unidas [4].\n\nNo dispongo de evidencia suficiente sobre otras consecuencias económicas específicas (como evolución del empleo, salarios reales, balanza de pagos, inversión, estructura productiva fuera del azúcar, o efectos del embargo estadounidense) a partir de los fragmentos y series proporcionados."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 6.8,
+  "respuesta": "La guerra de Vietnam contribuyó a acelerar la inflación en Estados Unidos a partir de 1965. Las evidencias indican que la Reserva Federal aplicó políticas expansivas para financiar el conflicto, lo que generó presiones inflacionarias internas que el presidente Nixon hubo de afrontar tras su investidura en 1969 [2]. Esa expansión monetaria estadounidense se transmitió al exterior a través de la balanza de pagos, exportando inflación a Europa y Japón bajo el sistema de tipos de cambio fijos de Bretton Woods [4][5]. No dispongo de evidencia suficiente sobre la magnitud cuantitativa exacta del impacto (por ejemplo, cuántos puntos porcentuales de inflación se atribuyen directamente al gasto bélico) ni sobre la evolución precisa de los índices de precios año a año durante el conflicto."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Qué impacto económico tuvo la entrada de España en el euro?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1985,
+    1989
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 14.5,
+  "respuesta": "La entrada de España en la Comunidad Económica Europea (CEE) se produjo el 1 de enero de 1986, según indican las evidencias [1] y [7]. La integración en el euro, en cambio, ocurrió posteriormente, a partir de 1999, según la evidencia [2], y su fase preparatoria (segunda fase de la UEM) comenzó en 1994, según la evidencia [4].\n\nRespecto al impacto económico en los años inmediatos a la entrada en la CEE (1986), las cifras del PIB real muestran una aceleración del crecimiento: 2,32 % en 1985, 3,25 % en 1986, 5,55 % en 1987, 5,09 % en 1988 y 4,83 % en 1989, con una media del periodo 1985-1989 del 4,21 % y un crecimiento acumulado del 22,8 % [C]. Las evidencias cualitativas atribuyen a la entrada en la CEE un fuerte incremento de la inversión extranjera, un impulso modernizador de la empresa española y una apertura económica [1][5]. La evidencia [6] señala que la reducción del coste del endeudamiento y la posición competitiva tras devaluaciones previas tuvieron un impacto expansivo.\n\nNo dispongo de evidencia suficiente sobre el impacto económico directo de la entrada en el euro (1999) ni de cifras macroeconómicas de ese periodo, ya que las series facilitadas cubren solo hasta 1989 y los textos no cuantifican los efectos posteriores a 1999."
+ },
+ {
+  "grupo": "indirectas",
+  "pregunta": "¿Cómo afectó la crisis del tequila a la economía de México?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1993,
+    1997
+   ]
+  ],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 6.0,
+  "respuesta": "La crisis del tequila, iniciada con la devaluación del peso en diciembre de 1994 [1], provocó la peor crisis bancaria de la historia de México entre 1995 y 1997 [1] y una fuerte contracción económica en 1995, cuando el PIB real cayó un -5,91 % [C]. La economía se recuperó rápidamente en los dos años siguientes, con crecimientos del 6,22 % en 1996 y del 7,20 % en 1997 [C]. Internacionalmente, la crisis generó el «efecto tequila», que afectó a otras economías latinoamericanas en medio de reformas estructurales [4]. No dispongo de evidencia suficiente sobre otros efectos macroeconómicos (inflación, desempleo, balanza de pagos, política fiscal) ni sobre la atribución de responsabilidades políticas mencionada en las fuentes."
  }
 ]

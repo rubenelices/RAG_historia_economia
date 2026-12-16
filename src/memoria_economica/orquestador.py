@@ -43,8 +43,9 @@ PISTAS_CUANTITATIVAS = re.compile(
 @dataclass
 class Serie:
     ficha: dict
-    territorios: list          # un territorio por grupo de la pregunta
+    territorios: list          # un territorio por grupo de la pregunta (los que tienen datos)
     cobertura: float           # años con dato / años pedidos (peor territorio)
+    faltan: list = field(default_factory=list)   # grupos de la pregunta sin datos en esta serie
 
 
 @dataclass
@@ -72,6 +73,9 @@ VACIAS_TEMA = set("""que cual cuales como cuando donde quien la el los las lo de
 un una unos unas se su sus es fue fueron hubo hay era eran tienen tiene tuvo tuvieron comun compara comparar
 comparacion parecen parecido parecidos diferencias diferencia diferencian frente versus vs peor mejor antes
 relacion hubo ano anos ese esa este esta pais paises""".split())
+# Qué se mira cuando la pregunta habla de «la economía» de un país en torno a un acontecimiento
+INDICADORES_ECONOMIA = ("wb:NY.GDP.MKTP.KD.ZG", "eurostat:nama_10_gdp:CLV_PCH_PRE", "maddison:gdppc")
+PISTAS_EFECTO = re.compile(r"\b(impacto|efectos?|afect\w*|consecuencias?|repercu\w*)\b")
 PALABRAS_VACIAS = {"cuando", "entro", "durante", "despues", "antes", "donde", "hubo", "tenia", "estaba"}
 
 
@@ -100,7 +104,11 @@ class Orquestador:
         return len(con_dato & pedidos), len(pedidos)
 
     def resolver(self, ficha, grupos, intervalos):
-        """Para cada grupo, la alternativa con más años cubiertos. None si algún grupo no tiene datos."""
+        """Para cada grupo, la alternativa con más años cubiertos. None si ningún grupo tiene datos.
+
+        Si solo algunos tienen datos, la serie se queda con esos y apunta los que faltan: «Cuba y
+        Estados Unidos en 1962» da las cifras de Estados Unidos aunque Cuba no esté en la serie.
+        """
         if not grupos:
             if ficha["n_territorios"] == 1:
                 grupos = [[ficha["territorios"][0]["id"]]]   # p. ej. FRED: siempre Estados Unidos
@@ -108,15 +116,18 @@ class Orquestador:
                 grupos = [["WLD"]]                            # sin país: se asume el mundo
             else:
                 return None
-        elegidos, coberturas = [], []
+        elegidos, coberturas, faltan = [], [], []
         for grupo in grupos:
             mejor = max(((t, *self.anios_con_dato(ficha["indicador_id"], t, intervalos)) for t in grupo),
                         key=lambda x: x[1])
             if mejor[1] == 0:
-                return None
+                faltan.append(grupo)
+                continue
             elegidos.append(mejor[0])
             coberturas.append(mejor[1] / mejor[2])
-        return Serie(ficha, elegidos, min(coberturas))
+        if not elegidos:
+            return None
+        return Serie(ficha, elegidos, min(coberturas), faltan)
 
     def relevantes(self, candidatos):
         """Candidatos cerca del mejor, más sus «hermanos» de otras fuentes.
@@ -256,7 +267,9 @@ class Orquestador:
                 nombres = [self.nombre_territorio(g[0]) for g in grupos]
                 anio, apoyos = self.anio_de_acontecimiento(evento, nombres)
                 if anio:
-                    intervalos, origen = [(anio, anio)], "acontecimiento"
+                    # si pregunta por los efectos, se miran el año anterior y los tres siguientes
+                    efecto = PISTAS_EFECTO.search(clave(pregunta))
+                    intervalos, origen = [(anio - 1, anio + 3) if efecto else (anio, anio)], "acontecimiento"
         desaparecidos = [TERRITORIOS_DESAPARECIDOS[t] for g in grupos for t in g if t in TERRITORIOS_DESAPARECIDOS]
         if not intervalos and desaparecidos:
             # «¿Último PIB de la URSS antes de disolverse?»: los diez años antes de que desapareciera
@@ -267,8 +280,12 @@ class Orquestador:
         m = plan.motivos
         if origen == "acontecimiento":
             plan.apoyos_periodo = apoyos
-            plan.nota_periodo = (f"La pregunta no da el año: «{evento}» se fecha en {intervalos[0][0]} según los "
+            anio_evento = intervalos[0][0] + (1 if intervalos[0][1] > intervalos[0][0] else 0)
+            plan.nota_periodo = (f"La pregunta no da el año: «{evento}» se fecha en {anio_evento} según los "
                                  f"documentos «{apoyos[0]['titulo']}»" + (f" y «{apoyos[1]['titulo']}»" if len(apoyos) > 1 else ""))
+            if intervalos[0][1] > intervalos[0][0]:
+                plan.nota_periodo += (f"; para ver su efecto, las cifras van de {intervalos[0][0]} (el año anterior) "
+                                      f"a {intervalos[0][1]}")
             m.append(plan.nota_periodo)
         elif evento:
             m.append(f"La pregunta se refiere a «{evento}», pero los documentos no permiten fecharlo con seguridad")
@@ -319,7 +336,15 @@ class Orquestador:
 
         plan.candidatos = self.indicadores.buscar(pregunta, p["candidatos_ficha"])
         relevantes = self.relevantes(plan.candidatos)
-        cuantitativa = bool(relevantes) and (PISTAS_CUANTITATIVAS.search(texto) or origen in ("explicito", "mandato"))
+        if not relevantes and origen == "acontecimiento" and re.search(r"\becono", texto):
+            # «¿Cómo afectó la caída del muro a la economía de Alemania?»: «la economía» no se parece a ningún
+            # indicador concreto; se mira el crecimiento del PIB (y, antes de 1960, el PIB por habitante de Maddison)
+            por_id = {f["indicador_id"]: f for f in self.indicadores.fichas}
+            relevantes = [{**por_id[i], "puntuacion": 0} for i in INDICADORES_ECONOMIA if i in por_id]
+            if relevantes:
+                m.append("«La economía» sin indicador concreto: se usan el crecimiento del PIB y el PIB por habitante")
+        cuantitativa = bool(relevantes) and (PISTAS_CUANTITATIVAS.search(texto)
+                                            or origen in ("explicito", "mandato", "acontecimiento"))
         comparativa = bool(PISTAS_COMPARATIVAS.search(texto))
         # comparar o relacionar pide explicar, aunque la pregunta traiga años o países
         explicativa = bool(PISTAS_EXPLICATIVAS.search(texto)) or comparativa or origen == "acontecimiento"
@@ -334,17 +359,21 @@ class Orquestador:
                 serie = self.resolver(ficha, plan.grupos_territorio, intervalos)
                 if serie:
                     frecuencia_ok = pide_subanual or ficha.get("frecuencia", "anual") == "anual"
-                    opciones.append((serie.cobertura == 1, serie.cobertura, frecuencia_ok, -orden, serie))
+                    opciones.append((not serie.faltan, serie.cobertura == 1, serie.cobertura, frecuencia_ok, -orden, serie))
                 else:
                     m.append(f"Descartado {ficha['indicador_id']}: sin datos para esos territorios y años")
             if opciones:
-                plan.serie = max(opciones, key=lambda o: o[:4])[4]
+                plan.serie = max(opciones, key=lambda o: o[:5])[5]
                 m.append(f"Serie elegida: {plan.serie.ficha['indicador_id']} para {plan.serie.territorios} "
                          f"(cobertura {plan.serie.cobertura:.0%}, puntuación {plan.serie.ficha['puntuacion']:.2f})")
                 elegida = plan.serie.ficha
-                plan.contraste = [o[4] for o in opciones if o[4] is not plan.serie
-                                  and o[4].ficha["sinonimos"] == elegida["sinonimos"]
-                                  and o[4].ficha.get("medida") == elegida.get("medida")]
+                plan.contraste = [o[5] for o in opciones if o[5] is not plan.serie
+                                  and o[5].ficha["sinonimos"] == elegida["sinonimos"]
+                                  and o[5].ficha.get("medida") == elegida.get("medida")]
+                if plan.serie.faltan:
+                    nombres_faltan = ", ".join(self.nombre_territorio(g[0]) for g in plan.serie.faltan)
+                    plan.notas_territorio.append(f"Sin datos de {nombres_faltan} en esta serie para esos años")
+                    m.append(plan.notas_territorio[-1])
                 if plan.contraste:
                     m.append("Contraste con otras fuentes del mismo concepto: "
                              + ", ".join(f"{s.ficha['indicador_id']} (cobertura {s.cobertura:.0%})" for s in plan.contraste))
