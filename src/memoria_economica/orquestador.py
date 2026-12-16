@@ -16,11 +16,13 @@ la demo por qué el sistema respondió (o se abstuvo) como lo hizo.
 """
 
 import re
+from collections import Counter
 import sqlite3
 from dataclasses import dataclass, field
 
 from .embeddings import RAIZ, leer_config
-from .entidades import REGIONES, TERRITORIOS_DESAPARECIDOS, ULTIMO_ANIO, cargar_alias, mandatos, periodos, territorios
+from .entidades import (ANIO, PERIODOS_CON_NOMBRE, REGIONES, TERRITORIOS_DESAPARECIDOS, ULTIMO_ANIO, acontecimiento, cargar_alias,
+                        mandatos, periodos, territorios)
 from .texto import clave
 
 SERIES = RAIZ / "data" / "processed" / "economia.db"
@@ -30,7 +32,7 @@ SERIES_HISTORICAS = ("jst:", "maddison:")
 PISTAS_EXPLICATIVAS = re.compile(
     r"\b(por que|causas?|factores|consecuencias|politicas?|que fue|que fueron|que significo|"
     r"como cambio|explica\w*|relacion|diferencias?|papel|impacto|efectos?|medidas|como afecto|"
-    r"influy\w*|influencia|gestion\w*|"
+    r"influy\w*|influencia|gestion\w*|error|acierto|funciono|fracas\w*|exito|sirvio|"
     r"que paso|why|how did|what caused)\b")
 PISTAS_CUANTITATIVAS = re.compile(
     r"\b(cuanto|cuanta|cuantos|cuantas|cual fue|cual era|cual es|que tasa|evoluciono|evolucion|"
@@ -56,8 +58,21 @@ class Plan:
     serie: Serie | None = None
     contraste: list = field(default_factory=list)          # series de otras fuentes del mismo concepto
     notas_territorio: list = field(default_factory=list)   # cómo se interpretó «Europa», «Asia»…
+    apoyos_periodo: list = field(default_factory=list)     # fragmentos de los que sale el año del acontecimiento
+    nota_periodo: str | None = None
     tipo: str = "sin_evidencia"
     motivos: list = field(default_factory=list)
+
+
+# Preguntas que comparan o relacionan varias cosas: se busca por cada parte.
+PISTAS_COMPARATIVAS = re.compile(
+    r"\b(compar\w*|en comun|se parecen|parecid\w*|diferenci\w*|frente a|versus|vs|peor|mejor|antes|"
+    r"relacion\w*|ambas|ambos|tanto)\b")
+VACIAS_TEMA = set("""que cual cuales como cuando donde quien la el los las lo de del en y o u a al con por para entre
+un una unos unas se su sus es fue fueron hubo hay era eran tienen tiene tuvo tuvieron comun compara comparar
+comparacion parecen parecido parecidos diferencias diferencia diferencian frente versus vs peor mejor antes
+relacion hubo ano anos ese esa este esta pais paises""".split())
+PALABRAS_VACIAS = {"cuando", "entro", "durante", "despues", "antes", "donde", "hubo", "tenia", "estaba"}
 
 
 class Orquestador:
@@ -144,11 +159,104 @@ class Orquestador:
                 notas.append(nota)
         return notas
 
+    def recuperar_por_partes(self, pregunta, grupos, intervalos):
+        """Una búsqueda por cada parte de una pregunta comparativa, intercaladas con la búsqueda entera.
+
+        «¿Qué tienen en común la crisis de 1929 y la de 2008?» con una sola búsqueda trae trozos
+        de una de las dos crisis; buscando «crisis 1929» y «crisis 2008» por separado llegan las dos.
+        Cada parte es el tema común de la pregunta más lo que la distingue (un año, un país).
+        """
+        texto = clave(pregunta)
+        partes = [f"{a}" if a == b else f"{a} {b}" for a, b in intervalos]
+        nombres = [self.nombre_territorio(g[0]) for g in grupos]
+        if len(intervalos) < 2 and len(grupos) < 2:
+            return None
+        if len(grupos) >= 2:
+            partes = nombres if len(intervalos) < 2 else [f"{n} {p}" for n, p in zip(nombres, partes)] or nombres
+        quitar = {clave(x) for n in nombres for x in n.split()} | {str(x) for i in intervalos for x in i}
+        tema = " ".join(w for w in texto.split() if w not in VACIAS_TEMA and w not in quitar and not w.isdigit())
+        entera = self.recuperador.recuperar(pregunta)
+        listas = [entera.fragmentos] + [self.recuperador.recuperar(f"{tema} {parte}", k=3).fragmentos for parte in partes]
+        juntos, vistos = [], set()
+        for fila in zip(*[l + [None] * (5 - len(l)) for l in listas]):   # intercaladas: 1.º de cada lista, 2.º…
+            for f in fila:
+                if f and f["fragmento_id"] not in vistos and len(juntos) < 8:
+                    juntos.append(f)
+                    vistos.add(f["fragmento_id"])
+        entera.fragmentos = juntos
+        entera.mejor_puntuacion = max([entera.mejor_puntuacion] + [f["puntuacion"] for f in juntos])
+        return entera, [f"{tema} {p}" for p in partes]
+
+    def nombre_territorio(self, codigo):
+        fila = self.con.execute("SELECT nombre FROM territorios WHERE territorio_id = ?", (codigo,)).fetchone()
+        return (fila[0].split(",")[0] if fila else "")
+
+    # ── el año de un acontecimiento, sacado de los documentos ─────────────
+    def anio_de_acontecimiento(self, evento, sujetos=()):
+        """(año, fragmentos que lo dicen) para «Chernóbil», «la quiebra de Lehman Brothers»…, o (None, []).
+
+        Primer salto de una pregunta de relacionar: se buscan fragmentos que nombren el
+        acontecimiento y se cuentan los años que aparecen en las frases que lo nombran.
+        Gana el año con más apoyo (dos fragmentos, o uno muy parecido a la búsqueda).
+        `sujetos` son los países de la pregunta: «el año en que China entró en la OMC» no es
+        el año en que se fundó la OMC, así que las frases que nombran a China pesan el doble.
+        Como un fragmento solo cuenta si nombra el acontecimiento, el umbral de similitud puede
+        ser bajo (una sola palabra, «Chernóbil», da similitudes de 0,5).
+        """
+        palabras = re.findall(r"[^\W\d_]+", evento)
+        propios = [clave(w)[:6] for w in palabras[1:] + palabras[:1] if w[:1].isupper() and len(w) > 2]
+        comunes = [clave(w)[:6] for w in palabras if len(w) >= 5 and clave(w) not in PALABRAS_VACIAS]
+        terminos = propios or comunes
+        if not terminos:
+            return None, []
+        consulta = " ".join([*[x for x in sujetos if x], evento])      # «China entró en la OMC»
+        sujetos = [clave(x)[:5] for x in sujetos if x]
+        # «Thatcher llegó al poder»: de «1979–1990» cuenta el principio; «dejó el poder», el final
+        comienzo = bool(re.search(r"\b(lleg|entr|empez|comenz|inici|asumi|accedi|elegid|nombrad|fund|cre[oó])", clave(evento)))
+        final = bool(re.search(r"\b(dej|termin|acab|sali|dimiti|cay)", clave(evento)))
+        votos, apoyos = Counter(), {}
+        for f in self.recuperador.buscador.buscar(consulta, 30):
+            if f["puntuacion"] < 0.4:
+                continue
+            texto_f = clave(f["texto"])
+            if not any(t in texto_f for t in terminos):
+                continue
+            for frase in re.split(r"(?<=[.;:])\s+", f["texto"]):
+                frase_c = clave(frase)
+                if any(t in frase_c for t in terminos):
+                    peso = f["puntuacion"] * (2 if any(su in frase_c for su in sujetos) else 1)
+                    anios = set(re.findall(rf"\b{ANIO}\b", frase))
+                    for ini, fin in re.findall(rf"\b{ANIO}\s*[-–]\s*{ANIO}\b", frase):
+                        if comienzo:
+                            anios.discard(fin)
+                        elif final:
+                            anios.discard(ini)
+                    for a in anios:
+                        votos[int(a)] += peso
+                        apoyos.setdefault(int(a), [])
+                        if f not in apoyos[int(a)]:
+                            apoyos[int(a)].append(f)
+        if not votos:
+            return None, []
+        anio, peso = votos.most_common(1)[0]
+        if len(apoyos[anio]) >= 2 or peso >= 0.7:
+            return anio, sorted(apoyos[anio], key=lambda f: -f["puntuacion"])[:2]
+        return None, []
+
     # ── plan ───────────────────────────────────────────────────────────────
     def planificar(self, pregunta):
         p = self.parametros
         intervalos, origen = periodos(pregunta)
         grupos = territorios(pregunta, self.alias)
+        evento, apoyos = None, []
+        if not intervalos:
+            # primero el acontecimiento («el año de Chernóbil»): fecha la pregunta mejor que nada
+            evento = acontecimiento(pregunta)
+            if evento:
+                nombres = [self.nombre_territorio(g[0]) for g in grupos]
+                anio, apoyos = self.anio_de_acontecimiento(evento, nombres)
+                if anio:
+                    intervalos, origen = [(anio, anio)], "acontecimiento"
         desaparecidos = [TERRITORIOS_DESAPARECIDOS[t] for g in grupos for t in g if t in TERRITORIOS_DESAPARECIDOS]
         if not intervalos and desaparecidos:
             # «¿Último PIB de la URSS antes de disolverse?»: los diez años antes de que desapareciera
@@ -157,6 +265,13 @@ class Orquestador:
         plan = Plan(pregunta, grupos, intervalos, origen)
         texto = clave(pregunta)
         m = plan.motivos
+        if origen == "acontecimiento":
+            plan.apoyos_periodo = apoyos
+            plan.nota_periodo = (f"La pregunta no da el año: «{evento}» se fecha en {intervalos[0][0]} según los "
+                                 f"documentos «{apoyos[0]['titulo']}»" + (f" y «{apoyos[1]['titulo']}»" if len(apoyos) > 1 else ""))
+            m.append(plan.nota_periodo)
+        elif evento:
+            m.append(f"La pregunta se refiere a «{evento}», pero los documentos no permiten fecharlo con seguridad")
         if origen == "desaparecido":
             plan.notas_territorio.append(f"Sin años en la pregunta: se usan los diez últimos de {nombre}, "
                                          f"que dejó de existir en {fin}")
@@ -177,14 +292,37 @@ class Orquestador:
         plan.notas_territorio += self.interpretaciones(texto, plan.grupos_territorio)
         m += plan.notas_territorio
 
-        plan.documentos = self.recuperador.recuperar(pregunta)
+        por_partes = (self.recuperar_por_partes(pregunta, plan.grupos_territorio, intervalos)
+                      if PISTAS_COMPARATIVAS.search(texto) else None)
+        if por_partes:
+            plan.documentos, consultas = por_partes
+            m.append("Pregunta comparativa: una búsqueda por cada parte (" + "; ".join(f"«{c}»" for c in consultas) + ")")
+        else:
+            plan.documentos = self.recuperador.recuperar(pregunta)
+        nombre_evento = evento if origen == "acontecimiento" else next(
+            (n for n in PERIODOS_CON_NOMBRE if origen == "nombrado" and n in texto), None)
+        if nombre_evento:
+            # «¿Cómo afectó la reunificación alemana a la inflación?»: buscar también el acontecimiento
+            # solo, para que «inflación» no traiga la hiperinflación de 1923 en su lugar
+            propios = self.recuperador.recuperar(nombre_evento, k=3).fragmentos
+            vistos = {f["fragmento_id"] for f in plan.documentos.fragmentos}
+            nuevos = [f for f in propios if f["fragmento_id"] not in vistos]
+            plan.documentos.fragmentos = (nuevos + plan.documentos.fragmentos)[:8]
+            plan.documentos.mejor_puntuacion = max([plan.documentos.mejor_puntuacion] + [f["puntuacion"] for f in nuevos])
+            if nuevos:
+                m.append(f"Búsqueda añadida con el acontecimiento: «{nombre_evento}» ({len(nuevos)} fragmentos)")
+        for f in reversed(plan.apoyos_periodo):        # el fragmento que fecha el acontecimiento va primero
+            if f["fragmento_id"] not in {x["fragmento_id"] for x in plan.documentos.fragmentos}:
+                plan.documentos.fragmentos.insert(0, f)
         m.append(f"Documentos: mejor puntuación {plan.documentos.mejor_puntuacion:.2f} "
                  f"({'supera' if plan.documentos.suficiente else 'no llega a'} el umbral {p['umbral_evidencia']:.2f})")
 
         plan.candidatos = self.indicadores.buscar(pregunta, p["candidatos_ficha"])
         relevantes = self.relevantes(plan.candidatos)
         cuantitativa = bool(relevantes) and (PISTAS_CUANTITATIVAS.search(texto) or origen in ("explicito", "mandato"))
-        explicativa = bool(PISTAS_EXPLICATIVAS.search(texto))
+        comparativa = bool(PISTAS_COMPARATIVAS.search(texto))
+        # comparar o relacionar pide explicar, aunque la pregunta traiga años o países
+        explicativa = bool(PISTAS_EXPLICATIVAS.search(texto)) or comparativa or origen == "acontecimiento"
 
         if cuantitativa:
             opciones = []

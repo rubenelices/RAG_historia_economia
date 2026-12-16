@@ -130,6 +130,10 @@ flowchart LR
    - Pide cifras que ninguna serie cubre → sin evidencia.
    - Si solo hay documentos → texto.
 
+**Preguntas de relacionar (varios saltos).** «¿Cuál fue el PIB de la URSS el año de Chernóbil?» necesita tres pasos: saber cuándo fue Chernóbil, buscar el PIB de ese año y unirlos. El año no está escrito a mano: si la pregunta dice «el año de…» o «cuando…» y no trae años, se buscan fragmentos que nombren el acontecimiento y se cuentan los años que aparecen en las frases que lo nombran. Las frases que nombran el país de la pregunta pesan el doble («el año en que China entró en la OMC» es 2001, no 1995, cuando se fundó la OMC). Gana el año con dos fragmentos de apoyo, o uno muy parecido, y esos fragmentos llegan al LLM para que cite de dónde sale el año. Si ningún fragmento nombra el acontecimiento, no se fija año.
+
+**Preguntas comparativas.** Si la pregunta compara («en común», «diferencias», «peor», «frente a»…) y nombra dos años o dos países, se hace una búsqueda por cada parte, además de la búsqueda entera, y se intercalan (hasta 8 fragmentos). Si nombra un acontecimiento («la reunificación alemana»), se busca también el acontecimiento solo. Comparar o relacionar cuenta como pregunta explicativa: el LLM recibe los textos además de las cifras (tipo mixta). Antes, al traer años, se clasificaban como «números» y el LLM solo veía cifras.
+
 Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo se preparó».
 
 ## 7. Cálculo
@@ -180,24 +184,27 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 
 | Prueba | Script | Resultado actual |
 |---|---|---|
-| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 85 pasan |
+| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 103 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
 | Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 20/20 ajenas se frenan (con MiniLM, 19/20: se colaba la Gioconda) |
 | Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 22/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
 | Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 15/16 (MiniLM: 14/16) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
+| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 7/10 |
 
 **Respuestas completas** (26 preguntas: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM):
 
 | Métrica | Sin LLM (plan B) | Con Nemotron 3 Ultra | Antes, con MiniLM (sin LLM / con Nemotron) |
 |---|---|---|---|
-| Tipo de pregunta correcto | 25/26 | 25/26 | 24/26 · 24/26 |
+| Tipo de pregunta correcto | 25/26 | 24/26 | 24/26 · 24/26 |
 | Abstención correcta | 26/26 | 26/26 | 25/26 · 26/26 |
 | Respuesta parcial correcta | 1/1 | 1/1 | 1/1 · 1/1 |
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 4,9 s (máximo 33 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 3,4 s (máximo 19 s) | 0,05 s · 4,3 s |
+
+La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, tras la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
 Con Qwen3 y Nemotron, las 22 preguntas con evidencia las redactó el LLM y las 22 superaron la comprobación automática; las 4 restantes son abstenciones correctas (con MiniLM eran 3, porque se colaba la Gioconda). La búsqueda tarda más (0,3 s frente a 0,05 s) porque Qwen3 es un modelo mayor, pero sigue siendo despreciable frente a la redacción.
 
@@ -216,9 +223,9 @@ También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
 
 **Tamaño de lo que se envía al LLM** (`eval/resultados/coste_llm.json`):
-- **Entrada:** unos 2.140 tokens por pregunta como media y 2.574 como máximo, sumando las dos llamadas: 1.226 de instrucciones para ordenar la pregunta y unos 900 del paquete de evidencias.
+- **Entrada:** unos 2.430 tokens por pregunta como media y 3.428 como máximo, sumando las dos llamadas: 1.226 de instrucciones para ordenar la pregunta y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
 - **Salida:** unos 470 tokens típicos.
-- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 214.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,45 $.
+- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 243.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,48 $.
 
 **Registro de uso.** Cada llamada a la API se apunta en `data/uso_llm.jsonl` (fuera de git): fecha, modelo, código HTTP, segundos y tokens de entrada y salida. Nunca se apunta la clave ni el texto. Sirve para contar las llamadas reales y los fallos, como los 503 de Ultra.
 
@@ -235,7 +242,7 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 ## 11. Pendiente
 
 1. Preguntar al profesor si el modelo de respaldo encaja con «un único LLM»; si no, quitar `modelos_respaldo` de `config/llm.json`.
-2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación.
+2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación. Resolvería las preguntas con dos indicadores («inflación y crecimiento tras la reunificación»), que ahora no sacan ninguna serie.
 3. Catálogo del corpus: una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código.
 4. Puntuar a mano la corrección y la completitud de las respuestas del LLM en la hoja «Auditoría».
 5. Decidir qué originales con licencia restrictiva quedan fuera del repositorio.

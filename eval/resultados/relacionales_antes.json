@@ -1,0 +1,295 @@
+[
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuál fue el PIB de la URSS el año de Chernóbil?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": false,
+  "periodo": [
+   [
+    1986,
+    1986
+   ]
+  ],
+  "serie": "maddison:gdppc",
+  "segundos": 4.6,
+  "respuesta": "El PIB real por habitante de la URSS en 1986, año del accidente de Chernóbil, fue de 11.035 dólares internacionales de 2011 por habitante [C]. No dispongo de evidencia suficiente sobre el PIB total de la URSS en ese año, ya que las cifras disponibles se refieren únicamente al PIB per cápita."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuánto paro había en Estados Unidos el año de la quiebra de Lehman Brothers?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [],
+  "serie": "fred:M0892AUSM156SNBR",
+  "segundos": 4.3,
+  "respuesta": "No dispongo de evidencia suficiente para responder. La serie disponible cubre el periodo 1933–1942, mientras que la quiebra de Lehman Brothers ocurrió en un año para el que no se proporcionan datos de desempleo."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Qué inflación tenía Japón el año del Acuerdo Plaza?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": true,
+  "periodo": [],
+  "serie": null,
+  "segundos": 3.1,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las evidencias proporcionadas mencionan el Acuerdo del Plaza de 1985 y sus consecuencias macroeconómicas para Japón, pero ninguna incluye la tasa de inflación que tenía Japón ese año."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuánto creció la economía de Estados Unidos el año del lanzamiento del Sputnik?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [],
+  "serie": "fred:A191RL1A225NBEA",
+  "segundos": 4.3,
+  "respuesta": "No dispongo de evidencia suficiente para responder. La serie de crecimiento del PIB real de EE. UU. proporcionada [C] comienza en 2016, mientras que el lanzamiento del Sputnik ocurrió en un año anterior al inicio de la serie, por lo que no hay datos disponibles para ese año."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuál era la tasa de paro de Alemania el año de la caída del muro de Berlín?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": false,
+  "periodo": [
+   [
+    1989,
+    1989
+   ]
+  ],
+  "serie": "jst:unemp",
+  "segundos": 3.1,
+  "respuesta": "La tasa de desempleo de Alemania en 1989, año de la caída del muro de Berlín, fue del 5,71 % de la población activa [C]."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cómo estaba la deuda pública de Estados Unidos el año de los atentados del 11 de septiembre?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": true,
+  "periodo": [],
+  "serie": null,
+  "segundos": 6.6,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las evidencias proporcionadas mencionan cifras de deuda pública de Estados Unidos para 2007 (8,9 billones de dólares según [1] y [2]) y 2008 (10,56 billones según [2]), así como deuda externa bruta a finales de 2007 (13,4 billones según [4]), pero ninguna se refiere al año de los atentados del 11 de septiembre."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Qué inflación tenía Estados Unidos cuando Nixon cerró la ventanilla del oro?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": false,
+  "periodo": [
+   [
+    1969,
+    1974
+   ]
+  ],
+  "serie": "wb:FP.CPI.TOTL.ZG",
+  "segundos": 2.8,
+  "respuesta": "En 1971, año en que Nixon cerró la ventanilla del oro, la inflación en Estados Unidos fue del 4,29 % según la serie del Banco Mundial [C]."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Qué pasó con el PIB de Argentina el año del corralito?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [],
+  "serie": null,
+  "segundos": 8.8,
+  "respuesta": "Las evidencias no contienen la cifra del PIB de Argentina correspondiente al año del corralito. El fragmento [4] describe indicadores sectoriales y financieros de la crisis (caídas en industria, construcción, automotriz, riesgo país y fuga de depósitos), pero no el PIB agregado. Los fragmentos [3] y [5] ofrecen series de crecimiento del PIB para años anteriores (1991-1998). No dispongo de evidencia suficiente sobre el PIB agregado del año del corralito."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuál era el paro en España el año en que entró en la Comunidad Económica Europea?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [],
+  "serie": "eurostat:une_rt_a:PC_ACT",
+  "segundos": 5.9,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras disponibles solo cubren el periodo 2016-2025, mientras que la entrada de España en la Comunidad Económica Europea ocurrió en un año anterior para el que no se proporciona dato de paro."
+ },
+ {
+  "grupo": "relacionar",
+  "pregunta": "¿Cuánto creció China el año en que entró en la Organización Mundial del Comercio?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [],
+  "serie": "wb:NY.GDP.MKTP.KD.ZG",
+  "segundos": 6.9,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras disponibles del Banco Mundial cubren el periodo 2016-2025, mientras que la entrada de China en la Organización Mundial del Comercio ocurrió en un año anterior al inicio de esta serie."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Qué tienen en común la crisis de 1929 y la de 2008?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [
+   [
+    1929,
+    1929
+   ],
+   [
+    2008,
+    2008
+   ]
+  ],
+  "serie": "fred:M0892AUSM156SNBR",
+  "segundos": 1.8,
+  "respuesta": "No dispongo de evidencia suficiente para responder."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿En qué se parecen y en qué se diferencian la crisis de 2008 y la del covid en España?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    2008,
+    2008
+   ]
+  ],
+  "serie": null,
+  "segundos": 18.3,
+  "respuesta": "Ambas crisis se enmarcan en fenómenos globales que afectaron a España: la de 2008 fue la primera crisis económica global y la más grave desde la Segunda Guerra Mundial, mientras que la pandemia se presenta como una crisis peculiar con perturbaciones contractivas [1][5]. En 2008, el endurecimiento de la financiación y la menor disponibilidad de crédito llevaron a muchas empresas a ajustar drásticamente el empleo, y la economía española tardó más años en recuperar niveles previos, especialmente en el desempleo [2][4]. Sobre la crisis del covid, las evidencias solo señalan que España partía de una posición de fragilidad y que su superación requerirá movilizar a corto plazo abultadas partidas de gasto público [5]. No dispongo de evidencia suficiente sobre las características específicas de la crisis del covid en España ni sobre sus diferencias concretas con la de 2008."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "Compara la inflación de los años setenta en Estados Unidos y en el Reino Unido.",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": false,
+  "periodo": [
+   [
+    1970,
+    1979
+   ]
+  ],
+  "serie": "wb:FP.CPI.TOTL.ZG",
+  "segundos": 3.0,
+  "respuesta": "En Estados Unidos, la inflación media anual en los años setenta fue del 7,09 %, con un mínimo del 3,27 % en 1972 y un máximo del 11,3 % en 1979; la tasa pasó del 5,84 % en 1970 al 11,3 % en 1979, con un crecimiento acumulado del 97,8 % [C]. En el Reino Unido, la media anual fue del 12,6 %, con un mínimo del 6,37 % en 1970 y un máximo del 24,2 % en 1975; la tasa pasó del 6,37 % en 1970 al 13,4 % en 1979, con un crecimiento acumulado del 225,3 % [C]. En 1979, la inflación estadounidense fue 2,17 puntos porcentuales inferior a la británica [C]."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Qué diferencias hubo entre la crisis asiática de 1997 y la crisis del tequila de 1994?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": false,
+  "periodo": [
+   [
+    1994,
+    1994
+   ],
+   [
+    1997,
+    1997
+   ]
+  ],
+  "serie": null,
+  "segundos": 3.6,
+  "respuesta": "La crisis del tequila ocurrió en 1994/1995 y se conoció como efecto Tequila, mientras que la crisis asiática se produjo en 1995/1997 y se conoció como efecto Dragón [2]. La crisis asiática comenzó el 2 de julio de 1997 con la devaluación de la moneda tailandesa y aumentó el temor de un desastre económico mundial por contagio financiero [3]. Entre 1994 y 1997, desde México hasta Corea, la deuda a corto plazo superó sustancialmente las reservas extranjeras, y el reconocimiento gradual de este hecho, junto con la falta de prestamista de última instancia en divisas extranjeras, actuó como detonante del pánico financiero posterior [4]. No dispongo de evidencia suficiente sobre las diferencias específicas entre ambas crisis más allá de su nombre, periodo, inicio y el factor de la deuda a corto plazo mencionado."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Fue peor para el paro de España la crisis de 2008 o la pandemia?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [
+   [
+    2008,
+    2008
+   ]
+  ],
+  "serie": "eurostat:nama_10_pc:CLV_I20_HAB",
+  "segundos": 0.8,
+  "respuesta": "No dispongo de evidencia suficiente para responder."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Qué país se recuperó antes de la crisis de 2008, España o Alemania?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [
+   [
+    2008,
+    2008
+   ]
+  ],
+  "serie": "eurostat:nama_10_gdp:CLV_PCH_PRE",
+  "segundos": 1.4,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras solo muestran el crecimiento del PIB real en 2008 (España 0,80 % y Alemania 0,90 %), pero no incluyen datos de los años posteriores ni indican cuándo cada país recuperó su nivel de actividad anterior a la crisis."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "Compara la hiperinflación alemana de 1923 con la de Zimbabue.",
+  "modo": "abstencion",
+  "tipo": "sin_evidencia",
+  "abstiene": true,
+  "periodo": [
+   [
+    1923,
+    1923
+   ]
+  ],
+  "serie": null,
+  "segundos": 0.2,
+  "respuesta": "No dispongo de evidencia suficiente para responder."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Fue un error la austeridad en Europa tras 2010?",
+  "modo": "llm",
+  "tipo": "numeros",
+  "abstiene": true,
+  "periodo": [
+   [
+    2010,
+    2025
+   ]
+  ],
+  "serie": "eurostat:nama_10_gdp:CLV_PCH_PRE",
+  "segundos": 1.5,
+  "respuesta": "No dispongo de evidencia suficiente para responder. Las cifras muestran el crecimiento del PIB real de la Unión Europea entre 2010 y 2025, pero no contienen información sobre políticas de austeridad ni permiten juzgar si fueron un error."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Cómo afectó la reunificación alemana a la inflación y al crecimiento de Alemania?",
+  "modo": "llm",
+  "tipo": "texto",
+  "abstiene": true,
+  "periodo": [
+   [
+    1990,
+    1991
+   ]
+  ],
+  "serie": null,
+  "segundos": 0.9,
+  "respuesta": "No dispongo de evidencia suficiente para responder."
+ },
+ {
+  "grupo": "comparar",
+  "pregunta": "¿Qué relación hubo entre la crisis del petróleo de 1973 y la inflación en España?",
+  "modo": "llm",
+  "tipo": "mixta",
+  "abstiene": false,
+  "periodo": [
+   [
+    1973,
+    1973
+   ]
+  ],
+  "serie": "wb:FP.CPI.TOTL.ZG",
+  "segundos": 2.2,
+  "respuesta": "La crisis del petróleo de 1973 provocó un encarecimiento del petróleo que sumió a las economías industriales en una contracción inmediata, acompañada de una fuerte inflación y de desequilibrios en los pagos [1]. En España, el rápido crecimiento de los precios ya era el principal punto negro de la economía antes del estallido de la crisis, y el elemento inflacionista se añadió a una situación ya complicada [4]. La tasa de inflación española en el período 74-84 fue más alta que la del conjunto europeo [2]. Según la serie del Banco Mundial, la inflación (IPC) en España en 1973 fue del 11,4 % anual [C]."
+ }
+]

@@ -171,3 +171,23 @@ def test_nombre_corto_desde_el_oficial(tmp_path):
     assert territorios("PIB de Yemen en 2010", alias) == [["YEM"]]
     assert territorios("PIB de Kazajistán", alias) == [["KAZ"]]
     assert territorios("PIB del Congo", alias) == [["COG"]]          # el ambiguo va a la tabla a mano
+
+
+def test_el_anio_del_acontecimiento_sale_de_los_documentos():
+    """Primer salto: «el año en que China entró en la OMC» es 2001 (no 1995, cuando se fundó la OMC)."""
+    from types import SimpleNamespace
+    fragmentos = [
+        {"fragmento_id": 1, "titulo": "OMC", "puntuacion": 0.7,
+         "texto": "La Organización Mundial del Comercio se fundó en 1995. Tiene 164 miembros."},
+        {"fragmento_id": 2, "titulo": "Economía de China", "puntuacion": 0.66,
+         "texto": "China entró en la Organización Mundial del Comercio en 2001, tras quince años de negociación."},
+        {"fragmento_id": 3, "titulo": "Reforma china", "puntuacion": 0.6,
+         "texto": "Con la entrada de China en la Organización Mundial del Comercio en 2001 crecieron las exportaciones."},
+        {"fragmento_id": 4, "titulo": "Otra cosa", "puntuacion": 0.8, "texto": "El Plan Marshall empezó en 1948."},
+    ]
+    o = orquestador([])
+    o.recuperador = SimpleNamespace(buscador=SimpleNamespace(buscar=lambda consulta, k: fragmentos))
+    anio, apoyos = o.anio_de_acontecimiento("entró en la Organización Mundial del Comercio", ["China"])
+    assert anio == 2001 and [f["fragmento_id"] for f in apoyos] == [2, 3]
+    # sin ningún fragmento que nombre el acontecimiento, no se inventa un año
+    assert o.anio_de_acontecimiento("Chernóbil", ["Former USSR"]) == (None, [])

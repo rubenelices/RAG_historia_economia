@@ -70,8 +70,10 @@ def responder(pregunta, orquestador, cliente=None):
         r.milisegundos["total"] = r.milisegundos["evidencias"]
         return r
 
-    fragmentos = plan.documentos.fragmentos if plan.tipo != "numeros" else []
-    r.paquete = generacion.construir(pregunta, fragmentos, r.cifras_texto, plan.tipo)
+    apoyos = list(getattr(plan, "apoyos_periodo", []))
+    fragmentos = plan.documentos.fragmentos if plan.tipo != "numeros" else apoyos
+    r.paquete = generacion.construir(pregunta, fragmentos, r.cifras_texto, plan.tipo,
+                                     nota_periodo=getattr(plan, "nota_periodo", None))
 
     redaccion = time.perf_counter()
     if cliente is not None:

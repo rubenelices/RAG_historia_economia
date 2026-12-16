@@ -57,7 +57,6 @@ TERRITORIOS_DESAPARECIDOS = {
 
 # Periodos con nombre propio (solo se usan si la pregunta no trae años).
 PERIODOS_CON_NOMBRE = {
-    "chernobil": (1986, 1986), "chernobyl": (1986, 1986), "caida del muro": (1989, 1989),
     "perestroika": (1985, 1991), "disolucion de la urss": (1991, 1991), "fin de la urss": (1991, 1991),
     "disolucion de la union sovietica": (1991, 1991), "caida de la urss": (1991, 1991),
     "reunificacion alemana": (1990, 1991), "reunificacion de alemania": (1990, 1991),
@@ -93,8 +92,6 @@ def periodos(pregunta):
     ([(1929, 1939)], 'nombrado')
     >>> periodos("¿Qué pasó con el paro después de 2008?")[0][0][0]
     2008
-    >>> periodos("¿Cuál fue el PIB de la URSS el año de Chernóbil?")
-    ([(1986, 1986)], 'nombrado')
     >>> periodos("¿Qué fue el New Deal?")
     ([], None)
     """
@@ -138,6 +135,34 @@ def periodos(pregunta):
         if nombre in texto:
             return [intervalo], "nombrado"
     return [], None
+
+
+PATRONES_ACONTECIMIENTO = [
+    re.compile(r"\bel año (?:de|del|de la|de los|de las|en (?:el )?que|en el que)\s+(.+)", re.I),
+    re.compile(r"\bcuando\s+(.+)", re.I),
+]
+
+
+def acontecimiento(pregunta):
+    """El acontecimiento que fecha la pregunta («el año de Chernóbil»), si no trae años.
+
+    El año no se pone a mano: lo buscan en los documentos el orquestador y el código.
+
+    >>> acontecimiento("¿Cuál fue el PIB de la URSS el año de Chernóbil?")
+    'Chernóbil'
+    >>> acontecimiento("¿Qué inflación tenía Estados Unidos cuando Nixon cerró la ventanilla del oro?")
+    'Nixon cerró la ventanilla del oro'
+    >>> acontecimiento("¿Cuál fue el paro en 2010?") is None
+    True
+    """
+    if re.search(ANIO, pregunta):
+        return None
+    for patron in PATRONES_ACONTECIMIENTO:
+        m = patron.search(pregunta)
+        if m:
+            evento = re.sub(r"[?¿!.]+$", "", m.group(1)).strip()
+            return evento or None
+    return None
 
 
 @lru_cache(maxsize=None)
