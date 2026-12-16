@@ -33,7 +33,7 @@ flowchart LR
     D1[PDF, TXT, HTML<br/>Wikipedia, informes, discursos] --> F[fragmentar.py<br/>ventanas de 60 palabras]
     F --> C[(corpus.db<br/>SQLite)]
     C --> X[indexar.py<br/>embeddings multilingües]
-    X --> V[(Índice FAISS<br/>29.698 vectores de 1.024)]
+    X --> V[(Índice FAISS<br/>116.673 vectores de 1.024)]
     S1[Series CSV, JSON, Excel<br/>BM, Eurostat, FRED, Maddison, JST] --> N[normalizar_series.py]
     N --> E[(economia.db<br/>SQLite)]
     E --> FI[generar_fichas.py<br/>una ficha por indicador]
