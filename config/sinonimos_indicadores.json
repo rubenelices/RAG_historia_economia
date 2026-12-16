@@ -1,7 +1,7 @@
 {
   "_descripcion": "Cómo llama la gente a cada indicador. Es la única parte de las fichas escrita a mano; el resto (nombre, unidad, años, territorios, fuente) sale de economia.db. Se usa en scripts/generar_fichas.py.",
 
-  "wb:NY.GDP.MKTP.KD.ZG": ["crecimiento económico", "crecimiento del PIB", "cuánto creció la economía", "recesión", "GDP growth"],
+  "wb:NY.GDP.MKTP.KD.ZG": ["crecimiento económico", "crecimiento del PIB", "cuánto creció la economía", "recesión", "peor año de la economía", "cuánto cayó la economía mundial", "GDP growth"],
   "wb:NY.GDP.MKTP.KD": ["PIB real", "producto interior bruto en términos reales", "tamaño de la economía", "real GDP"],
   "wb:NY.GDP.MKTP.CD": ["PIB nominal en dólares", "PIB a precios corrientes", "tamaño de la economía en dólares", "nominal GDP"],
   "wb:NY.GDP.PCAP.KD": ["PIB per cápita", "renta por habitante", "nivel de vida", "GDP per capita"],
@@ -11,7 +11,7 @@
   "wb:NE.TRD.GNFS.ZS": ["apertura comercial", "comercio internacional", "globalización comercial", "exportaciones e importaciones", "trade openness"],
   "wb:SP.POP.TOTL": ["población", "número de habitantes", "habitantes", "population"],
 
-  "eurostat:nama_10_gdp:CLV_PCH_PRE": ["crecimiento económico", "crecimiento del PIB", "cuánto creció la economía", "recesión", "GDP growth"],
+  "eurostat:nama_10_gdp:CLV_PCH_PRE": ["crecimiento económico", "crecimiento del PIB", "cuánto creció la economía", "recesión", "peor año de la economía", "cuánto cayó la economía mundial", "GDP growth"],
   "eurostat:nama_10_gdp:CLV20_MEUR": ["PIB real", "producto interior bruto real en euros", "tamaño de la economía", "real GDP"],
   "eurostat:nama_10_gdp:CLV_I20": ["índice del PIB real", "evolución del PIB en volumen", "recuperación del nivel de PIB"],
   "eurostat:nama_10_gdp:CP_MEUR": ["PIB nominal", "PIB a precios corrientes en euros", "nominal GDP"],

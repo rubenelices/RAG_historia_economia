@@ -152,3 +152,22 @@ def test_preguntas_sobre_el_futuro_se_abstienen():
     plan = planificador(0.9, [("deuda", "WLD", a) for a in range(2000, 2026)]).planificar("¿Qué deuda habrá en 2030?")
     assert plan.tipo == "sin_evidencia"
     assert any("futuro" in m for m in plan.motivos)
+
+
+def test_nombre_corto_desde_el_oficial(tmp_path):
+    """«República Federal de Somalia» y «Yemen, Rep. del» se reconocen por su nombre corriente."""
+    from memoria_economica.entidades import cargar_alias
+    ruta = tmp_path / "series.db"
+    con = sqlite3.connect(ruta)
+    con.execute("CREATE TABLE territorios (territorio_id TEXT, nombre TEXT)")
+    con.execute("CREATE TABLE territorio_alias (alias TEXT, territorio_id TEXT)")
+    con.executemany("INSERT INTO territorios VALUES (?, ?)", [
+        ("SOM", "República Federal de Somalia"), ("YEM", "Yemen, Rep. del"),
+        ("COD", "Congo, República Democrática del"), ("COG", "Congo, República del"), ("KAZ", "Kazajstán")])
+    con.commit()
+    con.close()
+    alias = cargar_alias(ruta)
+    assert territorios("¿Cuál es el PIB de Somalia?", alias) == [["SOM"]]
+    assert territorios("PIB de Yemen en 2010", alias) == [["YEM"]]
+    assert territorios("PIB de Kazajistán", alias) == [["KAZ"]]
+    assert territorios("PIB del Congo", alias) == [["COG"]]          # el ambiguo va a la tabla a mano

@@ -34,8 +34,14 @@ NOMBRES_COMUNES = {
     "vietnam": "VNM", "laos": "LAO", "eslovaquia": "SVK", "chequia": "CZE", "macedonia": "MKD",
     "micronesia": "FSM", "holanda": "NLD", "nueva zelanda": "NZL", "zimbabue": "ZWE",
     "costa de marfil": "CIV", "arabia saudi": "SAU", "urss": "SUN", "union sovietica": "SUN",
-    "taiwan": "TWN",
+    "taiwan": "TWN", "kazajistan": "KAZ", "kazakhstan": "KAZ", "kirguizistan": "KGZ", "bielorrusia": "BLR",
+    "birmania": "MMR", "moldavia": "MDA", "suazilandia": "SWZ", "timor oriental": "TLS", "tanzania": "TZA",
+    "palestina": "PSE", "gaza": "PSE", "congo": "COG", "republica democratica del congo": "COD",
+    "camboya": "KHM", "turquia": "TUR",
 }
+# Prefijos oficiales que se quitan para sacar el nombre corto: «República Federal de Somalia» → «somalia».
+PREFIJOS_OFICIALES = ("republica federal de ", "republica democratica popular ", "republica de ", "republica ",
+                      "region administrativa especial de ", "federacion de ")
 # Expresiones que equivalen a uno o varios grupos de territorios.
 REGIONES = {
     "europa": [["EU27_2020", "EUU"]], "europeo": [["EU27_2020", "EUU"]], "europea": [["EU27_2020", "EUU"]],
@@ -167,7 +173,46 @@ def cargar_alias(ruta):
     for nombre, t in NOMBRES_COMUNES.items():
         if t in existen:
             alias.setdefault(nombre, [t])
+    # nombres cortos sacados del oficial, solo si no chocan con otro territorio
+    cortos = {}
+    for t, nombre in con_nombres(ruta):
+        corto = nombre_corto(nombre)
+        if corto and corto != clave(nombre):
+            cortos.setdefault(corto, set()).add(t)
+    for corto, ts in cortos.items():
+        if len(ts) == 1 and len(corto) > 3:
+            alias.setdefault(corto, list(ts))
     return alias
+
+
+def con_nombres(ruta):
+    con = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+    try:
+        return con.execute("SELECT territorio_id, nombre FROM territorios").fetchall()
+    except sqlite3.OperationalError:      # bases de prueba sin la columna nombre
+        return []
+    finally:
+        con.close()
+
+
+def nombre_corto(nombre):
+    """Nombre de uso corriente a partir del oficial del Banco Mundial.
+
+    >>> nombre_corto("República Federal de Somalia")
+    'somalia'
+    >>> nombre_corto("Yemen, Rep. del")
+    'yemen'
+    >>> nombre_corto("Región Administrativa Especial de Macao, China")
+    'macao'
+    >>> nombre_corto("República Checa")
+    'checa'
+    """
+    texto = clave(nombre.split(",")[0] if "," in nombre else nombre)
+    for prefijo in PREFIJOS_OFICIALES:
+        if texto.startswith(prefijo):
+            texto = texto[len(prefijo):]
+            break
+    return texto.strip()
 
 
 def territorios(pregunta, alias):

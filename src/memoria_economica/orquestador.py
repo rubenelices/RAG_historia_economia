@@ -188,20 +188,25 @@ class Orquestador:
 
         if cuantitativa:
             opciones = []
+            # Las preguntas por años se responden con series anuales: a igual cobertura, una trimestral
+            # o mensual solo gana si la pregunta la pide («¿Cuánto cayó el PIB de Grecia entre 2008 y
+            # 2013?» elegía la variación trimestral y el LLM no podía dar la caída del periodo).
+            pide_subanual = bool(re.search(r"trimestr|mensual|\bmes(es)?\b", texto))
             for orden, ficha in enumerate(relevantes):
                 serie = self.resolver(ficha, plan.grupos_territorio, intervalos)
                 if serie:
-                    opciones.append((serie.cobertura == 1, serie.cobertura, -orden, serie))
+                    frecuencia_ok = pide_subanual or ficha.get("frecuencia", "anual") == "anual"
+                    opciones.append((serie.cobertura == 1, serie.cobertura, frecuencia_ok, -orden, serie))
                 else:
                     m.append(f"Descartado {ficha['indicador_id']}: sin datos para esos territorios y años")
             if opciones:
-                plan.serie = max(opciones, key=lambda o: o[:3])[3]
+                plan.serie = max(opciones, key=lambda o: o[:4])[4]
                 m.append(f"Serie elegida: {plan.serie.ficha['indicador_id']} para {plan.serie.territorios} "
                          f"(cobertura {plan.serie.cobertura:.0%}, puntuación {plan.serie.ficha['puntuacion']:.2f})")
                 elegida = plan.serie.ficha
-                plan.contraste = [o[3] for o in opciones if o[3] is not plan.serie
-                                  and o[3].ficha["sinonimos"] == elegida["sinonimos"]
-                                  and o[3].ficha.get("medida") == elegida.get("medida")]
+                plan.contraste = [o[4] for o in opciones if o[4] is not plan.serie
+                                  and o[4].ficha["sinonimos"] == elegida["sinonimos"]
+                                  and o[4].ficha.get("medida") == elegida.get("medida")]
                 if plan.contraste:
                     m.append("Contraste con otras fuentes del mismo concepto: "
                              + ", ".join(f"{s.ficha['indicador_id']} (cobertura {s.cobertura:.0%})" for s in plan.contraste))
