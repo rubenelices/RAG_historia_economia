@@ -156,3 +156,14 @@ def test_inflacion_de_un_solo_anio_sale_del_indice_del_anio_anterior():
 def test_un_solo_anio_de_un_nivel_no_calcula_variacion():
     con = base([("pib", "PIB real", "USD", "nivel", "2015", "anual")], obs("pib", "ESP", {2009: 1.0, 2010: 1.1}))
     assert calcular("pib", ["ESP"], [(2010, 2010)], con).resumenes[0].variacion == {}
+
+
+def test_la_urss_se_llama_en_espanol_y_avisa_de_los_datos_posteriores_a_1991():
+    con = base([("mad:pc", "PIB por habitante", "USD", "nivel", None, "anual")],
+               obs("mad:pc", "SUN", {1990: 10989.0, 1991: 10388.0, 1992: 8978.0}))
+    con.execute("INSERT INTO territorios VALUES ('SUN', 'Former USSR')")
+    e = calcular("mad:pc", ["SUN"], [(1990, 1992)], con=con, con_agregados=False)
+    assert e.resumenes[0].nombre == "Antigua URSS"
+    assert any("dejó de existir en 1991" in n for n in e.notas)
+    solo_urss = calcular("mad:pc", ["SUN"], [(1990, 1991)], con=con, con_agregados=False)
+    assert not any("dejó de existir" in n for n in solo_urss.notas)

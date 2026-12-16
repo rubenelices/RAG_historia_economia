@@ -20,7 +20,7 @@ import sqlite3
 from dataclasses import dataclass, field
 
 from .embeddings import RAIZ, leer_config
-from .entidades import REGIONES, ULTIMO_ANIO, cargar_alias, mandatos, periodos, territorios
+from .entidades import REGIONES, TERRITORIOS_DESAPARECIDOS, ULTIMO_ANIO, cargar_alias, mandatos, periodos, territorios
 from .texto import clave
 
 SERIES = RAIZ / "data" / "processed" / "economia.db"
@@ -148,9 +148,18 @@ class Orquestador:
     def planificar(self, pregunta):
         p = self.parametros
         intervalos, origen = periodos(pregunta)
-        plan = Plan(pregunta, territorios(pregunta, self.alias), intervalos, origen)
+        grupos = territorios(pregunta, self.alias)
+        desaparecidos = [TERRITORIOS_DESAPARECIDOS[t] for g in grupos for t in g if t in TERRITORIOS_DESAPARECIDOS]
+        if not intervalos and desaparecidos:
+            # «¿Último PIB de la URSS antes de disolverse?»: los diez años antes de que desapareciera
+            nombre, fin = desaparecidos[0]
+            intervalos, origen = [(fin - 9, fin)], "desaparecido"
+        plan = Plan(pregunta, grupos, intervalos, origen)
         texto = clave(pregunta)
         m = plan.motivos
+        if origen == "desaparecido":
+            plan.notas_territorio.append(f"Sin años en la pregunta: se usan los diez últimos de {nombre}, "
+                                         f"que dejó de existir en {fin}")
 
         m.append(f"Territorios: {plan.grupos_territorio or 'ninguno'} · periodo: "
                  f"{intervalos or 'ninguno'}{f' ({origen})' if origen else ''}")

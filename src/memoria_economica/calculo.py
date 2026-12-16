@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from .embeddings import RAIZ
+from .entidades import TERRITORIOS_DESAPARECIDOS
 
 SERIES = RAIZ / "data" / "processed" / "economia.db"
 AGREGADOS = RAIZ / "config" / "agregados.json"
@@ -421,6 +422,7 @@ def calcular(indicador_id, territorios, intervalos, con=None, con_agregados=True
                                   institucion=quien_publica(institucion, fuente))
     for t in territorios:
         nombre_t = con.execute("SELECT nombre FROM territorios WHERE territorio_id = ?", (t,)).fetchone()[0]
+        nombre_t = TERRITORIOS_DESAPARECIDOS.get(t, (nombre_t,))[0]          # «Former USSR» → «Antigua URSS»
         filas = con.execute(sql, [indicador_id, t, *[x for i in intervalos for x in i]]).fetchall()
         observaciones = [Observacion(*f) for f in filas]
         previo = None
@@ -458,6 +460,11 @@ def comparar(e):
 
 def anotar(e):
     for r in e.resumenes:
+        if r.territorio_id in TERRITORIOS_DESAPARECIDOS:
+            nombre, fin = TERRITORIOS_DESAPARECIDOS[r.territorio_id]
+            if any(o.anio > fin for o in r.observaciones):
+                e.notas.append(f"{nombre} dejó de existir en {fin}: los datos posteriores son la suma de los "
+                               f"países que la formaban, no {nombre}")
         if r.anios_sin_dato:
             e.notas.append(f"{r.nombre}: sin dato para {rango_legible(r.anios_sin_dato)}")
         if r.agregado_anual:

@@ -42,8 +42,20 @@ REGIONES = {
     "asia": [["EAS"], ["SAS"]],   # el Banco Mundial no tiene «Asia»: oriental y Pacífico + meridional
 }
 
+# Territorios que ya no existen: nombre en español y último año. Si la pregunta no trae años, se usan
+# los diez anteriores a su desaparición (no los últimos con dato: «Former USSR» de Maddison sigue
+# después de 1991, pero entonces es la suma de los países que la formaban).
+TERRITORIOS_DESAPARECIDOS = {
+    "SUN": ("Antigua URSS", 1991), "YUG": ("Antigua Yugoslavia", 1991), "CSK": ("Checoslovaquia", 1992),
+}
+
 # Periodos con nombre propio (solo se usan si la pregunta no trae años).
 PERIODOS_CON_NOMBRE = {
+    "chernobil": (1986, 1986), "chernobyl": (1986, 1986), "caida del muro": (1989, 1989),
+    "perestroika": (1985, 1991), "disolucion de la urss": (1991, 1991), "fin de la urss": (1991, 1991),
+    "disolucion de la union sovietica": (1991, 1991), "caida de la urss": (1991, 1991),
+    "reunificacion alemana": (1990, 1991), "reunificacion de alemania": (1990, 1991),
+    "unificacion alemana": (1990, 1991), "llegada del euro": (1999, 2002), "brexit": (2016, 2020),
     "crac del 29": (1929, 1933), "gran depresion": (1929, 1939), "entreguerras": (1919, 1939),
     "felices anos veinte": (1920, 1929), "posguerra": (1945, 1960), "plan marshall": (1948, 1952),
     "bretton woods": (1944, 1971), "crisis del petroleo": (1973, 1981), "estanflacion": (1973, 1982),
@@ -75,6 +87,8 @@ def periodos(pregunta):
     ([(1929, 1939)], 'nombrado')
     >>> periodos("¿Qué pasó con el paro después de 2008?")[0][0][0]
     2008
+    >>> periodos("¿Cuál fue el PIB de la URSS el año de Chernóbil?")
+    ([(1986, 1986)], 'nombrado')
     >>> periodos("¿Qué fue el New Deal?")
     ([], None)
     """
