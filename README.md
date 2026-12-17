@@ -22,8 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/web_inicio.jpg" width="49%" alt="Pantalla de inicio del chat: «¿Qué quieres saber de la historia económica?», con el selector de modelo y preguntas de ejemplo">
-  <img src="docs/img/web_chat.jpg" width="49%" alt="Respuesta del chat sobre la caída de Lehman Brothers, con citas numeradas y la cifra calculada">
+  <img src="docs/img/web_inicio.jpg" width="85%" alt="Pantalla de inicio del chat: «¿Qué quieres saber de la historia económica?», con el selector de modelo y preguntas de ejemplo">
 </p>
 
 Caso práctico 3 de Aprendizaje Automático (4.º de Ingeniería Matemática, UAX): un sistema **RAG** que responde en directo preguntas de historia económica desde 1900 combinando **1.047 documentos** (informes de bancos centrales y organismos, artículos académicos, Wikipedia y fuentes primarias) troceados en **117.462 fragmentos**, y **276.164 datos** de 63 indicadores (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor). Un **único LLM** interpreta la pregunta y redacta; **las cifras las calcula el código**, cada frase lleva su cita y una comprobación automática frena cualquier número o referencia que no esté en las evidencias.
