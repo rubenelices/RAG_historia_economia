@@ -37,6 +37,7 @@ PISTAS_EXPLICATIVAS = re.compile(
 PISTAS_CUANTITATIVAS = re.compile(
     r"\b(cuanto|cuanta|cuantos|cuantas|cual fue|cual era|cual es|que tasa|evoluciono|evolucion|"
     r"crecio|crecimiento|cayo|subio|bajo|nivel|cifras?|datos|compar\w*|frente a|porcentaje|tasa|"
+    r"cuando ha|cuando hubo|en que anos|cuantas veces|exportaba|importaba|"
     r"how much|what was)\b")
 
 
@@ -440,17 +441,22 @@ class Orquestador:
                 serie = self.resolver(ficha, plan.grupos_territorio, intervalos)
                 if serie:
                     frecuencia_ok = pide_subanual or ficha.get("frecuencia", "anual") == "anual"
-                    opciones.append((not serie.faltan, serie.cobertura == 1, serie.cobertura, frecuencia_ok, -orden, serie))
+                    # desempate: la palabra principal del nombre está en la pregunta («exportaciones» frente a
+                    # «comercio exterior», que también habla de exportaciones)
+                    principal = clave(ficha.get("nombre", "")).split()
+                    nombrada = bool(principal) and len(principal[0]) >= 5 and principal[0][:6] in texto
+                    opciones.append((not serie.faltan, serie.cobertura == 1, serie.cobertura, frecuencia_ok,
+                                     nombrada, -orden, serie))
                 else:
                     m.append(f"Descartado {ficha['indicador_id']}: sin datos para esos territorios y años")
             if opciones:
-                plan.serie = max(opciones, key=lambda o: o[:5])[5]
+                plan.serie = max(opciones, key=lambda o: o[:6])[6]
                 m.append(f"Serie elegida: {plan.serie.ficha['indicador_id']} para {plan.serie.territorios} "
                          f"(cobertura {plan.serie.cobertura:.0%}, puntuación {plan.serie.ficha['puntuacion']:.2f})")
                 elegida = plan.serie.ficha
-                plan.contraste = [o[5] for o in opciones if o[5] is not plan.serie
-                                  and o[5].ficha["sinonimos"] == elegida["sinonimos"]
-                                  and o[5].ficha.get("medida") == elegida.get("medida")]
+                plan.contraste = [o[6] for o in opciones if o[6] is not plan.serie
+                                  and o[6].ficha["sinonimos"] == elegida["sinonimos"]
+                                  and o[6].ficha.get("medida") == elegida.get("medida")]
                 if plan.serie.faltan:
                     nombres_faltan = ", ".join(self.nombre_territorio(g[0]) for g in plan.serie.faltan)
                     plan.notas_territorio.append(f"Sin datos de {nombres_faltan} en esta serie para esos años")

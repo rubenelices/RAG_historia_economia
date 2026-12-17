@@ -1,8 +1,8 @@
 LA MEMORIA ECONÓMICA · INVENTARIO DE FUENTES
 ==============================================
 
-1092 ficheros: 1057 documentos (250 artículos de Wikipedia y 807 institucionales, académicos y primarios),
-26 series de datos y 9 ficheros de metadatos.
+1106 ficheros: 1057 documentos (250 artículos de Wikipedia y 807 institucionales, académicos y primarios),
+33 series de datos y 16 ficheros de metadatos.
 Todo se descargó en la fase de ingesta; al responder no se consulta internet.
 Generado a partir de fuentes/inventario.csv (allí están también las huellas SHA-256).
 
@@ -6641,168 +6641,252 @@ DOCUMENTOS POR HITO
 SERIES DE DATOS Y METADATOS
 ---------------------------
 
-## Banco Mundial (19)
+## Banco Mundial (33)
 
-[1058] Banco Mundial: países y agregados con nombre en español
+[1058] Balanza por cuenta corriente
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/BN.CAB.XOKA.GD.ZS.json
+
+[1059] Banco Mundial: países y agregados con nombre en español
      Banco Mundial · Serie · json
      https://api.worldbank.org/v2/es/country?format=json&per_page=400
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/directas/worldbank_paises_es.json
 
-[1059] Comercio exterior (exportaciones + importaciones)
+[1060] Comercio exterior (exportaciones + importaciones)
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NE.TRD.GNFS.ZS.json
 
-[1060] Crecimiento del PIB real
+[1061] Crecimiento del PIB real
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.KD.ZG.json
 
-[1061] Deuda del gobierno central
+[1062] Deuda del gobierno central
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/GC.DOD.TOTL.GD.ZS.json
 
-[1062] Inflación (IPC)
+[1063] Exportaciones de bienes y servicios
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/NE.EXP.GNFS.ZS?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.EXP.GNFS.ZS.json
+
+[1064] Importaciones de bienes y servicios
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/NE.IMP.GNFS.ZS?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.IMP.GNFS.ZS.json
+
+[1065] Inflación (IPC)
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/FP.CPI.TOTL.ZG.json
 
-[1063] PIB nominal
+[1066] Inversión (formación bruta de capital)
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/NE.GDI.TOTL.ZS?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.GDI.TOTL.ZS.json
+
+[1067] Inversión extranjera directa (entradas netas)
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/BX.KLT.DINV.WD.GD.ZS?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/BX.KLT.DINV.WD.GD.ZS.json
+
+[1068] PIB nominal
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.CD.json
 
-[1064] PIB real
+[1069] PIB por habitante (USD corrientes)
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NY.GDP.PCAP.CD.json
+
+[1070] PIB real
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.KD.json
 
-[1065] PIB real por habitante
+[1071] PIB real por habitante
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.KD?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.PCAP.KD.json
 
-[1066] Población
+[1072] Población
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/SP.POP.TOTL.json
 
-[1067] Tasa de desempleo (estimación modelizada OIT)
+[1073] Tasa de desempleo (estimación modelizada OIT)
      Banco Mundial · World Development Indicators · Serie · json · 1960–2025
      https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=20000&date=1960%3A2025
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/SL.UEM.TOTL.ZS.json
 
-[1068] Comercio exterior (exportaciones + importaciones) · metadatos
+[1074] Tipo de interés real
+     Banco Mundial · World Development Indicators · Serie · json · 1960–2025
+     https://api.worldbank.org/v2/country/all/indicator/FR.INR.RINR?format=json&per_page=20000&date=1960%3A2025
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/FR.INR.RINR.json
+
+[1075] Balanza por cuenta corriente · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/BN.CAB.XOKA.GD.ZS?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/BN.CAB.XOKA.GD.ZS_meta.json
+
+[1076] Comercio exterior (exportaciones + importaciones) · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/NE.TRD.GNFS.ZS?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NE.TRD.GNFS.ZS_meta.json
 
-[1069] Crecimiento del PIB real · metadatos
+[1077] Crecimiento del PIB real · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.KD.ZG_meta.json
 
-[1070] Deuda del gobierno central · metadatos
+[1078] Deuda del gobierno central · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/GC.DOD.TOTL.GD.ZS?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/GC.DOD.TOTL.GD.ZS_meta.json
 
-[1071] Inflación (IPC) · metadatos
+[1079] Exportaciones de bienes y servicios · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/NE.EXP.GNFS.ZS?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.EXP.GNFS.ZS_meta.json
+
+[1080] Importaciones de bienes y servicios · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/NE.IMP.GNFS.ZS?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.IMP.GNFS.ZS_meta.json
+
+[1081] Inflación (IPC) · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/FP.CPI.TOTL.ZG?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/FP.CPI.TOTL.ZG_meta.json
 
-[1072] PIB nominal · metadatos
+[1082] Inversión (formación bruta de capital) · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/NE.GDI.TOTL.ZS?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NE.GDI.TOTL.ZS_meta.json
+
+[1083] Inversión extranjera directa (entradas netas) · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/BX.KLT.DINV.WD.GD.ZS?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/BX.KLT.DINV.WD.GD.ZS_meta.json
+
+[1084] PIB nominal · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.CD?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.CD_meta.json
 
-[1073] PIB real por habitante · metadatos
+[1085] PIB por habitante (USD corrientes) · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.CD?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/NY.GDP.PCAP.CD_meta.json
+
+[1086] PIB real por habitante · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.KD?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.PCAP.KD_meta.json
 
-[1074] PIB real · metadatos
+[1087] PIB real · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/NY.GDP.MKTP.KD_meta.json
 
-[1075] Población · metadatos
+[1088] Población · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/SP.POP.TOTL?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/SP.POP.TOTL_meta.json
 
-[1076] Tasa de desempleo (estimación modelizada OIT) · metadatos
+[1089] Tasa de desempleo (estimación modelizada OIT) · metadatos
      Banco Mundial · World Development Indicators · Metadatos · json
      https://api.worldbank.org/v2/indicator/SL.UEM.TOTL.ZS?format=json
      Descargado el 2026-11-25. Licencia: CC BY 4.0
      Fichero: data/raw/series/worldbank/SL.UEM.TOTL.ZS_meta.json
 
+[1090] Tipo de interés real · metadatos
+     Banco Mundial · World Development Indicators · Metadatos · json
+     https://api.worldbank.org/v2/indicator/FR.INR.RINR?format=json
+     Descargado el 2026-12-17. Licencia: CC BY 4.0
+     Fichero: data/raw/series/worldbank/FR.INR.RINR_meta.json
+
 
 ## Federal Reserve Bank of St. Louis (8)
 
-[1077] Crecimiento del PIB real de EE. UU.
+[1091] Crecimiento del PIB real de EE. UU.
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1930–
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=A191RL1A225NBEA
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/A191RL1A225NBEA.csv
 
-[1078] Deuda pública federal de EE. UU.
+[1092] Deuda pública federal de EE. UU.
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1966– (trimestral)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=GFDEGDQ188S
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/GFDEGDQ188S.csv
 
-[1079] IPC de EE. UU. (consumidores urbanos, sin desestacionalizar)
+[1093] IPC de EE. UU. (consumidores urbanos, sin desestacionalizar)
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1913– (mensual)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/CPIAUCNS.csv
 
-[1080] PIB real de EE. UU.
+[1094] PIB real de EE. UU.
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1929–
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPCA
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/GDPCA.csv
 
-[1081] Precio spot del petróleo WTI
+[1095] Precio spot del petróleo WTI
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1946– (mensual)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=WTISPLC
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/WTISPLC.csv
 
-[1082] Tasa de desempleo de EE. UU.
+[1096] Tasa de desempleo de EE. UU.
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1948– (mensual, desestacionalizada)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/UNRATE.csv
 
-[1083] Tasa de desempleo de EE. UU. (NBER, 1929–1942)
+[1097] Tasa de desempleo de EE. UU. (NBER, 1929–1942)
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1929–1942 (mensual)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=M0892AUSM156SNBR
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
      Fichero: data/raw/series/fred/M0892AUSM156SNBR.csv
 
-[1084] Tipo efectivo de los fondos federales
+[1098] Tipo efectivo de los fondos federales
      Federal Reserve Bank of St. Louis · FRED · Serie · csv · 1954– (mensual)
      https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS
      Descargado el 2026-11-25. Licencia: Condiciones de uso de FRED; la mayoría de series son de dominio público (ver cada serie)
@@ -6811,37 +6895,37 @@ SERIES DE DATOS Y METADATOS
 
 ## Eurostat (6)
 
-[1085] Deuda de las administraciones públicas (PDE)
+[1099] Deuda de las administraciones públicas (PDE)
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&lang=EN&sector=S13&na_item=GD&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
      Fichero: data/raw/series/eurostat/gov_10dd_edpt1.json
 
-[1086] IPCA, índice general
+[1100] IPCA, índice general
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=EN&coicop=CP00&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
      Fichero: data/raw/series/eurostat/prc_hicp_aind.json
 
-[1087] PIB (cuentas nacionales anuales)
+[1101] PIB (cuentas nacionales anuales)
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
      Fichero: data/raw/series/eurostat/nama_10_gdp.json
 
-[1088] PIB por habitante
+[1102] PIB por habitante
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?format=JSON&lang=EN&na_item=B1GQ&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
      Fichero: data/raw/series/eurostat/nama_10_pc.json
 
-[1089] PIB trimestral (desestacionalizado y corregido de calendario)
+[1103] PIB trimestral (desestacionalizado y corregido de calendario)
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&s_adj=SCA&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
      Fichero: data/raw/series/eurostat/namq_10_gdp.json
 
-[1090] Tasa de desempleo anual (15–74 años)
+[1104] Tasa de desempleo anual (15–74 años)
      Eurostat · Serie · json
      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?format=JSON&lang=EN&age=Y15-74&sex=T&geo=ES&geo=EA20&geo=EU27_2020&geo=DE&geo=FR&geo=IT&geo=PT&geo=EL&geo=IE
      Descargado el 2026-11-25. Licencia: CC BY 4.0 (política de reutilización de la Comisión Europea)
@@ -6850,7 +6934,7 @@ SERIES DE DATOS Y METADATOS
 
 ## Òscar Jordà, Moritz Schularick y Alan M. Taylor (1)
 
-[1091] Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)
+[1105] Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)
      Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab · Serie · xlsx
      https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx
      Descargado el 2026-12-02. Licencia: CC BY-NC-SA 4.0
@@ -6859,7 +6943,7 @@ SERIES DE DATOS Y METADATOS
 
 ## Groningen Growth and Development Centre (1)
 
-[1092] Maddison Project Database 2023 (PIB por habitante y población, año 1–2022)
+[1106] Maddison Project Database 2023 (PIB por habitante y población, año 1–2022)
      Groningen Growth and Development Centre · Maddison Project · Serie · xlsx
      https://dataverse.nl/api/access/datafile/421302
      Descargado el 2026-11-25. Licencia: CC BY 4.0

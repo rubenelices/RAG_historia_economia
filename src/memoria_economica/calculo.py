@@ -401,6 +401,9 @@ def quien_publica(institucion, titulo):
     return titulo.split(",")[0] if " y " in primero or not primero else primero
 
 
+SERIES_ENTERAS = {"jst:crisisJST"}   # sin años en la pregunta se miran enteras, no los diez últimos
+
+
 def calcular(indicador_id, territorios, intervalos, con=None, con_agregados=True):
     """Lee la serie para cada territorio y calcula el resumen y las comparaciones."""
     con = con or sqlite3.connect(f"file:{SERIES}?mode=ro", uri=True)
@@ -410,6 +413,10 @@ def calcular(indicador_id, territorios, intervalos, con=None, con_agregados=True
            FROM indicadores i JOIN fuentes f USING (fuente_id) WHERE i.indicador_id = ?""",
         (indicador_id,)).fetchone()
     nombre, unidad, medida, anio_base, frecuencia, fuente, url, fecha, ruta, institucion = meta
+    if not intervalos and indicador_id in SERIES_ENTERAS:
+        # «¿Cuándo ha tenido España crisis bancarias?»: la respuesta son los años con 1 en toda la serie
+        intervalos = [con.execute("SELECT MIN(anio), MAX(anio) FROM observaciones WHERE indicador_id = ?",
+                                  (indicador_id,)).fetchone()]
     if not intervalos:   # sin periodo: los diez últimos años con dato
         ultimo = con.execute("SELECT MAX(anio) FROM observaciones WHERE indicador_id = ?", (indicador_id,)).fetchone()[0]
         intervalos = [(ultimo - 9, ultimo)]
@@ -459,6 +466,12 @@ def comparar(e):
 
 
 def anotar(e):
+    if e.indicador_id in SERIES_ENTERAS:
+        # una serie de 0 y 1 no se entiende con inicio, fin y máximos: se dice en qué años vale 1
+        for r in e.resumenes:
+            anios = [o.periodo for o in r.observaciones if o.valor == 1]
+            e.notas.append(f"{r.nombre}: empieza una crisis bancaria en " + (", ".join(anios) if anios else "ningún año")
+                           + f" (de {r.observaciones[0].periodo} a {r.observaciones[-1].periodo})" if r.observaciones else "")
     for r in e.resumenes:
         if r.territorio_id in TERRITORIOS_DESAPARECIDOS:
             nombre, fin = TERRITORIOS_DESAPARECIDOS[r.territorio_id]

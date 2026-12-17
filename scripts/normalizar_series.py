@@ -294,9 +294,17 @@ def cargar_jst(c, config):
             c.territorio(tid, pais, pais)
         for variable, v in s["variables"].items():
             valor = fila[posicion[variable]]
-            if valor is not None:
-                lote.append((f"jst:{variable}", tid, str(int(anio)), int(anio), float(valor) * v["factor"], None,
-                             f"hoja Sheet1, fila {numero}, columna {variable}"))
+            if valor is None:
+                continue
+            ubicacion = f"hoja Sheet1, fila {numero}, columna {variable}"
+            if v.get("dividir_por"):
+                # exportaciones, cuenta corriente, crédito… vienen en moneda local: se expresan sobre el PIB
+                base = fila[posicion[v["dividir_por"]]]
+                if not base:
+                    continue
+                valor = float(valor) / float(base)
+                ubicacion += f" ÷ columna {v['dividir_por']}"
+            lote.append((f"jst:{variable}", tid, str(int(anio)), int(anio), float(valor) * v["factor"], None, ubicacion))
     libro.close()
     c.observaciones(lote)
 

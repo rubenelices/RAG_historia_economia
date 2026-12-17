@@ -2,15 +2,15 @@
   "_descripcion": "Tokens aproximados (4 caracteres por token, ±25 %) que enviaría al LLM cada pregunta con evidencia, sumando sus dos llamadas: ordenar la pregunta en JSON (instrucciones con el catálogo de indicadores + la pregunta) y redactar (paquete de evidencias). Las preguntas sin evidencia no llaman al LLM. Coste por pregunta ≈ entrada × precio de entrada + salida × precio de salida.",
   "preguntas_evaluadas": 26,
   "preguntas_que_llaman_al_llm": 22,
-  "tokens_instrucciones_interpretacion": 1226,
+  "tokens_instrucciones_interpretacion": 1649,
   "tokens_paquete_redaccion": {
     "media": 1282,
     "maximo": 2350,
     "minimo": 887
   },
   "tokens_entrada_por_pregunta": {
-    "media": 2525,
-    "maximo": 3604
+    "media": 2948,
+    "maximo": 4027
   },
   "tokens_salida_por_pregunta": {
     "estimacion_tipica": 470,
@@ -18,7 +18,7 @@
     "nota": "≈120 del JSON de la pregunta + la respuesta (máximo 900 en config/llm.json)"
   },
   "por_100_preguntas": {
-    "entrada": 252500,
+    "entrada": 294800,
     "salida_tipica": 47000
   },
   "redaccion": "LLM"

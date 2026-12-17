@@ -8,7 +8,7 @@
   "wb:FP.CPI.TOTL.ZG": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"],
   "wb:SL.UEM.TOTL.ZS": ["paro", "desempleo", "tasa de paro", "desocupación", "unemployment rate"],
   "wb:GC.DOD.TOTL.GD.ZS": ["deuda pública", "deuda del Estado", "deuda sobre el PIB", "endeudamiento público", "deuda soberana", "government debt"],
-  "wb:NE.TRD.GNFS.ZS": ["apertura comercial", "comercio internacional", "globalización comercial", "exportaciones e importaciones", "trade openness"],
+  "wb:NE.TRD.GNFS.ZS": ["apertura comercial", "comercio internacional", "globalización comercial", "comercio exterior total", "trade openness"],
   "wb:SP.POP.TOTL": ["población", "número de habitantes", "habitantes", "population"],
 
   "eurostat:nama_10_gdp:CLV_PCH_PRE": ["crecimiento económico", "crecimiento del PIB", "cuánto creció la economía", "recesión", "peor año de la economía", "cuánto cayó la economía mundial", "GDP growth"],
@@ -45,5 +45,28 @@
 
   "jst:unemp": ["paro", "desempleo", "tasa de paro", "desocupación", "unemployment rate"],
   "jst:debtgdp": ["deuda pública", "deuda del Estado", "deuda sobre el PIB", "endeudamiento público", "deuda soberana", "government debt"],
-  "jst:cpi": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"]
+  "jst:cpi": ["inflación", "subida de precios", "IPC", "coste de la vida", "inflation"],
+
+  "wb:NE.EXP.GNFS.ZS": ["exportaciones", "ventas al exterior", "cuánto exporta", "peso de las exportaciones", "exports"],
+  "jst:exports": ["exportaciones", "ventas al exterior", "cuánto exporta", "peso de las exportaciones", "exports"],
+  "wb:NE.IMP.GNFS.ZS": ["importaciones", "compras al exterior", "cuánto importa", "dependencia de las importaciones", "imports"],
+  "jst:imports": ["importaciones", "compras al exterior", "cuánto importa", "dependencia de las importaciones", "imports"],
+  "wb:NE.GDI.TOTL.ZS": ["inversión", "formación bruta de capital", "inversión en capital", "investment"],
+  "jst:iy": ["inversión", "formación bruta de capital", "inversión en capital", "investment"],
+  "wb:BN.CAB.XOKA.GD.ZS": ["balanza por cuenta corriente", "cuenta corriente", "déficit exterior", "superávit exterior", "current account"],
+  "jst:ca": ["balanza por cuenta corriente", "cuenta corriente", "déficit exterior", "superávit exterior", "current account"],
+  "wb:BX.KLT.DINV.WD.GD.ZS": ["inversión extranjera directa", "IED", "capital extranjero", "inversión exterior", "foreign direct investment"],
+  "wb:FR.INR.RINR": ["tipo de interés real", "interés real", "coste real del dinero", "real interest rate"],
+  "wb:NY.GDP.PCAP.CD": ["PIB por habitante en dólares corrientes", "renta por habitante en dólares", "PIB per cápita nominal", "GDP per capita current US$"],
+  "jst:stir": ["tipos de interés", "tipo de interés a corto plazo", "tipo oficial", "subida de tipos", "política monetaria", "short-term interest rate"],
+  "jst:ltrate": ["tipo de interés a largo plazo", "rentabilidad del bono", "tipo de los bonos", "prima de riesgo", "long-term interest rate"],
+  "jst:revenue": ["ingresos públicos", "recaudación", "ingresos del Estado", "impuestos", "government revenue"],
+  "jst:expenditure": ["gasto público", "gasto del Estado", "gasto del gobierno", "austeridad", "government expenditure"],
+  "jst:tloans": ["crédito bancario", "crédito al sector privado", "préstamos bancarios", "endeudamiento privado", "bank credit"],
+  "jst:tmort": ["crédito hipotecario", "hipotecas", "burbuja inmobiliaria", "préstamos para vivienda", "mortgage credit"],
+  "jst:xrusd": ["tipo de cambio", "valor de la moneda frente al dólar", "devaluación", "apreciación de la moneda", "depreciación del dólar", "tipo de cambio del yen, el marco o la libra", "cotización frente al dólar", "exchange rate"],
+  "jst:hpnom": ["precio de la vivienda", "precios inmobiliarios", "burbuja inmobiliaria en precios", "house prices"],
+  "jst:wage": ["salarios", "sueldos", "evolución de los salarios", "wages"],
+  "jst:eq_tr": ["bolsa", "rentabilidad de la bolsa", "mercado bursátil", "acciones", "stock market returns"],
+  "jst:crisisJST": ["crisis bancaria", "crisis financiera sistémica", "quiebra de bancos", "pánico bancario", "banking crisis"]
 }

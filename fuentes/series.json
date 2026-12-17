@@ -59,6 +59,48 @@
         "nombre": "Población",
         "unidad": "Personas",
         "medida": "nivel"
+      },
+      {
+        "codigo": "NE.EXP.GNFS.ZS",
+        "nombre": "Exportaciones de bienes y servicios",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "NE.IMP.GNFS.ZS",
+        "nombre": "Importaciones de bienes y servicios",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "NE.GDI.TOTL.ZS",
+        "nombre": "Inversión (formación bruta de capital)",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "BX.KLT.DINV.WD.GD.ZS",
+        "nombre": "Inversión extranjera directa (entradas netas)",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "BN.CAB.XOKA.GD.ZS",
+        "nombre": "Balanza por cuenta corriente",
+        "unidad": "% del PIB",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "FR.INR.RINR",
+        "nombre": "Tipo de interés real",
+        "unidad": "% anual",
+        "medida": "ratio"
+      },
+      {
+        "codigo": "NY.GDP.PCAP.CD",
+        "nombre": "PIB por habitante (USD corrientes)",
+        "unidad": "USD corrientes",
+        "medida": "nivel"
       }
     ]
   },
@@ -399,7 +441,7 @@
         "codigo": "jst_macrohistory_r6",
         "nombre": "Jordà-Schularick-Taylor Macrohistory Database, R6 (18 economías avanzadas, 1870–2020)",
         "institucion": "Òscar Jordà, Moritz Schularick y Alan M. Taylor · Macrohistory Lab",
-        "unidad": "Varias (paro, deuda/PIB, IPC, PIB real por habitante, tipos de interés, crisis)",
+        "unidad": "Varias: paro, deuda, IPC, tipos de interés, comercio exterior, cuentas públicas, crédito, vivienda, salarios, bolsa y crisis bancarias",
         "licencia": "CC BY-NC-SA 4.0",
         "url": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
         "formato": "xlsx",
@@ -428,6 +470,133 @@
             "anio_base": "1990",
             "factor": 1,
             "definicion": "Índice de precios de consumo con base 1990 = 100. La inflación de un periodo se calcula como variación porcentual del índice."
+          },
+          "stir": {
+            "nombre": "Tipo de interés a corto plazo (JST)",
+            "unidad": "% anual",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 1,
+            "definicion": "Tipo de interés nominal a corto plazo (letras o interbancario), en porcentaje anual."
+          },
+          "ltrate": {
+            "nombre": "Tipo de interés a largo plazo (JST)",
+            "unidad": "% anual",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 1,
+            "definicion": "Tipo de interés nominal a largo plazo (bonos del Estado), en porcentaje anual."
+          },
+          "ca": {
+            "nombre": "Balanza por cuenta corriente (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Saldo de la cuenta corriente dividido por el PIB nominal, los dos en moneda local.",
+            "dividir_por": "gdp"
+          },
+          "exports": {
+            "nombre": "Exportaciones (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Exportaciones de bienes y servicios divididas por el PIB nominal, los dos en moneda local.",
+            "dividir_por": "gdp"
+          },
+          "imports": {
+            "nombre": "Importaciones (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Importaciones de bienes y servicios divididas por el PIB nominal, los dos en moneda local.",
+            "dividir_por": "gdp"
+          },
+          "revenue": {
+            "nombre": "Ingresos públicos (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Ingresos del gobierno divididos por el PIB nominal.",
+            "dividir_por": "gdp"
+          },
+          "expenditure": {
+            "nombre": "Gasto público (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Gasto del gobierno dividido por el PIB nominal.",
+            "dividir_por": "gdp"
+          },
+          "iy": {
+            "nombre": "Inversión (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Formación bruta de capital sobre el PIB. En el fichero original es una proporción; se multiplica por 100."
+          },
+          "tloans": {
+            "nombre": "Crédito bancario al sector privado (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Préstamos bancarios al sector privado no financiero divididos por el PIB nominal.",
+            "dividir_por": "gdp"
+          },
+          "tmort": {
+            "nombre": "Crédito hipotecario (% del PIB, JST)",
+            "unidad": "% del PIB",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Préstamos hipotecarios divididos por el PIB nominal.",
+            "dividir_por": "gdp"
+          },
+          "xrusd": {
+            "nombre": "Tipo de cambio frente al dólar (JST)",
+            "unidad": "moneda local por dólar",
+            "medida": "nivel",
+            "anio_base": "",
+            "factor": 1,
+            "definicion": "Unidades de moneda local por dólar estadounidense (según la documentación de JST; puede ser el dato de fin de año y no la media)."
+          },
+          "hpnom": {
+            "nombre": "Precio de la vivienda (índice nominal, JST)",
+            "unidad": "índice",
+            "medida": "indice",
+            "anio_base": "1990 = 100",
+            "factor": 1,
+            "definicion": "Índice de precios nominales de la vivienda."
+          },
+          "wage": {
+            "nombre": "Salarios nominales (índice, JST)",
+            "unidad": "índice",
+            "medida": "indice",
+            "anio_base": "1990 = 100",
+            "factor": 1,
+            "definicion": "Índice de salarios nominales."
+          },
+          "eq_tr": {
+            "nombre": "Rentabilidad total de la bolsa (JST)",
+            "unidad": "% anual",
+            "medida": "tasa",
+            "anio_base": "",
+            "factor": 100,
+            "definicion": "Rentabilidad nominal total de las acciones (precio más dividendos) en el año. En el fichero original es una proporción; se multiplica por 100."
+          },
+          "crisisJST": {
+            "nombre": "Crisis bancaria sistémica (JST)",
+            "unidad": "1 = empieza una crisis bancaria ese año; 0 = no",
+            "medida": "ratio",
+            "anio_base": "",
+            "factor": 1,
+            "definicion": "Indicador de inicio de crisis bancaria sistémica de Jordà, Schularick y Taylor."
           }
         },
         "notas_seleccion": "De las 59 variables se cargan las tres que cubren huecos de los indicadores del enunciado antes de 1960 (paro, deuda pública y precios). El PIB por habitante ya lo da Maddison; las magnitudes en moneda nacional, los rendimientos de activos y el crédito no se usan."

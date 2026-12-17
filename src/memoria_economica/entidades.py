@@ -34,7 +34,8 @@ NOMBRES_COMUNES = {
     "vietnam": "VNM", "laos": "LAO", "eslovaquia": "SVK", "chequia": "CZE", "macedonia": "MKD",
     "micronesia": "FSM", "holanda": "NLD", "nueva zelanda": "NZL", "zimbabue": "ZWE",
     "costa de marfil": "CIV", "arabia saudi": "SAU", "urss": "SUN", "union sovietica": "SUN",
-    "taiwan": "TWN", "kazajistan": "KAZ", "kazakhstan": "KAZ", "kirguizistan": "KGZ", "bielorrusia": "BLR",
+    "taiwan": "TWN", "del yen": "JPN", "el yen": "JPN", "al yen": "JPN", "yen japones": "JPN", "marco aleman": "DEU", "peseta": "ESP", "libra esterlina": "GBR",
+    "lira italiana": "ITA", "franco frances": "FRA", "rublo": "RUS", "yuan": "CHN", "kazajistan": "KAZ", "kazakhstan": "KAZ", "kirguizistan": "KGZ", "bielorrusia": "BLR",
     "birmania": "MMR", "moldavia": "MDA", "suazilandia": "SWZ", "timor oriental": "TLS", "tanzania": "TZA",
     "palestina": "PSE", "gaza": "PSE", "congo": "COG", "republica democratica del congo": "COD",
     "camboya": "KHM", "turquia": "TUR",
@@ -92,6 +93,8 @@ def periodos(pregunta):
     ([(1929, 1939)], 'nombrado')
     >>> periodos("¿Qué pasó con el paro después de 2008?")[0][0][0]
     2008
+    >>> periodos("¿Cómo evolucionó el crédito hipotecario antes de la crisis de 2008?")
+    ([(1998, 2008)], 'explicito')
     >>> periodos("¿Qué fue el New Deal?")
     ([], None)
     """
@@ -107,6 +110,10 @@ def periodos(pregunta):
         if m.group(1) not in usados and int(m.group(1)) < int(m.group(2)) and "-" in pregunta + "–":
             intervalos.append((int(m.group(1)), int(m.group(2))))
             usados.update({m.group(1), m.group(2)})
+    for m in re.finditer(rf"antes de (?:la crisis de |la |el )?(?:el )?{ANIO}", texto):
+        if m.group(1) not in usados:                           # «antes de la crisis de 2008»: los diez años previos
+            intervalos.append((int(m.group(1)) - 10, int(m.group(1))))
+            usados.add(m.group(1))
     for m in re.finditer(rf"(?:despues de|tras|a partir de|desde) (?:el )?{ANIO}", texto):
         if m.group(1) not in usados:
             intervalos.append((int(m.group(1)), max(ULTIMO_ANIO, int(m.group(1)))))
@@ -142,8 +149,8 @@ NUCLEOS_ACONTECIMIENTO = (r"crisis|guerra|ca[ií]da|accidente|atentados?|revoluc
                           r"conferencia|brexit|crac|quiebra|invasi[oó]n|desastre|disoluci[oó]n|ca[ií]da")
 # Lo que viene después del acontecimiento y ya no es parte de él: «… a la economía de Alemania», «… entre Cuba y…»
 CORTE_ACONTECIMIENTO = re.compile(
-    r"\s+(?:(?:a|en|para|sobre|de)\s+(?:la|el|los|las)\s+(?:econom|inflaci|paro|desempleo|crecimiento|pib|deuda|comercio|"
-    r"precios|empleo)\w*|entre|para)\b.*$", re.I)
+    r"\s+(?:(?:a|al|en|para|sobre|de)\s+(?:(?:la|el|los|las)\s+)?(?:econom|inflaci|paro|desempleo|crecimiento|pib|deuda|"
+    r"comercio|precios?|empleo|tipos?|cambio|salari|cr[eé]dito|export|import|bolsa|vivienda)\w*|entre|para)\b.*$", re.I)
 PATRON_NOMBRE_ACONTECIMIENTO = re.compile(rf"\b(?:el|la|los|las)\s+((?:{NUCLEOS_ACONTECIMIENTO})\b[^?¿,.;]*)", re.I)
 
 PATRONES_ACONTECIMIENTO = [

@@ -93,6 +93,20 @@ def descargas(config):
         }
 
 
+def bajar_por_paginas(url, por_pagina=2000):
+    """Banco Mundial en páginas pequeñas, unidas en el mismo formato [metadatos, datos].
+
+    La API a veces devuelve 502 con páginas de 20.000 registros; con páginas de 2.000 responde.
+    """
+    url = re.sub(r"per_page=\d+", f"per_page={por_pagina}", url)
+    primera = json.loads(bajar(f"{url}&page=1"))
+    meta, datos = primera[0], list(primera[1] or [])
+    for pagina in range(2, int(meta.get("pages", 1)) + 1):
+        datos += json.loads(bajar(f"{url}&page={pagina}"))[1] or []
+    meta = {**meta, "page": 1, "pages": 1, "per_page": len(datos), "total": len(datos)}
+    return json.dumps([meta, datos], ensure_ascii=False).encode("utf-8")
+
+
 def nombre_fichero(item):
     seguro = re.sub(r"[^A-Za-z0-9_.-]", "_", item["codigo"])
     return DESTINO / item["fuente"] / f'{seguro}.{item["formato"]}'
@@ -147,7 +161,12 @@ def main():
             print(f"· ya existe  {relativa}")
             continue
         try:
-            contenido = bajar(item["url"])
+            try:
+                contenido = bajar(item["url"])
+            except Exception:
+                if item["fuente"] != "worldbank" or item["codigo"].endswith("_meta"):
+                    raise
+                contenido = bajar_por_paginas(item["url"])      # 502 con la página grande: en páginas pequeñas
             validar(item, contenido)
         except Exception as error:  # se informa y se sigue con el resto
             errores.append((relativa, error))

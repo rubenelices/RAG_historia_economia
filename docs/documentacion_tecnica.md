@@ -7,7 +7,7 @@
 Responde preguntas de historia económica desde 1900 hasta hoy citando la evidencia de la que sale cada afirmación. Hay dos tipos de evidencia:
 
 - **Documental:** 1.047 documentos (Wikipedia, informes de bancos centrales y organismos, artículos académicos y fuentes primarias) troceados en 117.462 fragmentos.
-- **Numérica:** 41 indicadores de 25 fuentes (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor), con 166.673 observaciones de 267 territorios.
+- **Numérica:** 63 indicadores de 32 fuentes (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor), con 276.164 observaciones de 267 territorios.
 
 Las cifras las calcula el código. El LLM solo ordena la pregunta y redacta a partir de las evidencias. Sin respaldo, el sistema responde «No dispongo de evidencia suficiente para responder».
 
@@ -63,7 +63,7 @@ flowchart LR
 |---|---|---|
 | Entidades | `entidades.py` | Territorios (tabla de alias de `economia.db`, gentilicios, regiones) y periodos (años, décadas, periodos con nombre) con reglas. Es lo que los embeddings hacen mal: distinguir 1933 de 2013 o España de Alemania |
 | Recuperación | `recuperacion.py`, `indice.py` | Búsqueda semántica en FAISS con diversidad por documento, umbral de evidencia y hueco para fuentes no enciclopédicas |
-| Fichas de indicadores | `fichas.py` | Traducen «paro en España» a «Tasa de desempleo» buscando por significado en 41 fichas |
+| Fichas de indicadores | `fichas.py` | Traducen «paro en España» a «Tasa de desempleo» buscando por significado en 63 fichas |
 | Orquestador | `orquestador.py` | Decide el tipo de pregunta (texto, números, mixta o sin evidencia), elige la serie con mejor cobertura y busca series de contraste. Guarda los motivos de cada decisión |
 | Cálculo | `calculo.py` | Inicio, fin, máximos, mínimos y variaciones según la medida; agregados; contraste entre fuentes |
 | Generación | `generacion.py` | Instrucciones fijas y paquete de evidencias numeradas: lo que recibe el LLM |
@@ -99,7 +99,9 @@ flowchart LR
 - **Ampliación del 12 de diciembre (+781 documentos y +135 artículos de Wikipedia):** agentes en paralelo buscaron fuentes abiertas por época, por región (África, Asia oriental, Asia meridional y Oriente Medio, Latinoamérica, Europa, Norteamérica y Oceanía, Rusia y la URSS), por tema (historia de la ciencia y la técnica ligada a la economía, como la carrera armamentística o la espacial; pensamiento económico: Marx, socialismo, liberalismo, Keynes…; conceptos básicos) y en APIs públicas (OpenAlex, Banco Mundial, BCE, BIS). Cada URL se comprobó antes de aceptarla y se descartaron las licencias NC/ND. Los 42 documentos que no se pudieron descargar se quitaron del catálogo. Hay dos épocas nuevas que cruzan todo el siglo: `pensamiento_economico` y `conceptos_basicos`.
   - **Limpieza al trocear:** se quitan la bibliografía final y las páginas que son casi solo cifras (tablas), se omiten los documentos de menos de 150 palabras y cada documento aporta como máximo 150 fragmentos (Wikipedia, entera), para que unos pocos informes larguísimos no llenen el índice (sin tope eran 343.911 fragmentos).
   - **Efecto** (`eval/cobertura.py`, 60 preguntas aleatorias): la misma cobertura (55/60 con evidencia), la similitud mediana sube de 0,705 a 0,73 y la parte de Wikipedia en lo recuperado baja del 73 % al 37 %. El umbral de 0,55 sigue separando bien (0/22 preguntas del corpus rechazadas, 18/20 ajenas frenadas) y la evaluación sin LLM da los mismos resultados que antes.
-- **Series (25 fuentes, 41 indicadores):** PIB nominal y real, crecimiento, PIB por habitante, inflación, desempleo, deuda pública, comercio exterior, población, petróleo y tipos de interés. Las series históricas de Maddison (PIB por habitante y población) y de Jordà-Schularick-Taylor (paro, deuda e IPC desde 1870) cubren la primera mitad del siglo.
+- **Series (32 fuentes, 63 indicadores):** PIB nominal y real, crecimiento, PIB por habitante, inflación, desempleo, deuda pública, comercio exterior, población, petróleo y tipos de interés. Las series históricas de Maddison (PIB por habitante y población) y de Jordà-Schularick-Taylor (desde 1870) cubren la primera mitad del siglo.
+
+  El 17 de diciembre se pasó de 166.673 a 276.164 observaciones sin añadir fuentes nuevas, pensando en relacionar acontecimientos con economías. Del fichero de JST, ya descargado, se cargan 15 variables más (antes solo paro, deuda e IPC): tipos de interés a corto y largo plazo, exportaciones, importaciones y cuenta corriente, ingresos y gasto público, inversión, crédito bancario e hipotecario, tipo de cambio frente al dólar, precio de la vivienda, salarios, rentabilidad de la bolsa y el indicador de crisis bancarias sistémicas. Las que JST da en moneda local se dividen por el PIB del mismo año, y la ubicación de cada dato lo dice («÷ columna gdp»). Del Banco Mundial se añaden 7 indicadores: exportaciones, importaciones, inversión, inversión extranjera directa, cuenta corriente, tipo de interés real y PIB por habitante en dólares corrientes. Su API devolvía 502 con páginas de 20.000 registros, así que `descargar_series.py` las baja en páginas de 2.000 si falla. Donde se solapan, las dos fuentes casi coinciden (cuenta corriente de EE. UU. en 2006: −5,9 % en JST, −5,8 % en el Banco Mundial) y la web las contrasta. La serie de crisis bancarias es de ceros y unos: sin años en la pregunta se mira entera, y [C] dice en qué años empieza cada crisis (España: 1883, 1890, 1913, 1920, 1924, 1931, 1977 y 2008).
 - **Inventario:** `fuentes/inventario.csv` (1.087 ficheros). `python scripts/listar_fuentes.py` lo resume por época e institución en `fuentes/lista_fuentes.txt`.
 - **Licencias:** Wikipedia CC BY-SA 4.0; datos del Banco Mundial, Eurostat y Maddison CC BY 4.0; FRED casi todo de dominio público; JST CC BY-NC-SA 4.0; Keynes dominio público. Las publicaciones del FMI y del BIS permiten uso personal o extractos, y los NBER son de sus autores. **Pendiente:** decidir cuáles de estos originales se dejan fuera del repositorio público.
 
@@ -207,7 +209,7 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 2,2 s (máximo 4 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 4,3 s (máximo 20 s) | 0,05 s · 4,3 s |
 
 La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, con el corpus ampliado y la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
@@ -234,9 +236,9 @@ También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
 
 **Tamaño de lo que se envía al LLM** (`eval/resultados/coste_llm.json`):
-- **Entrada:** unos 2.510 tokens por pregunta como media y 3.604 como máximo, sumando las dos llamadas: 1.226 de instrucciones para ordenar la pregunta y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
+- **Entrada:** unos 2.950 tokens por pregunta como media y 4.027 como máximo, sumando las llamadas: 1.649 de instrucciones para ordenar la pregunta (crecen con el catálogo de 63 indicadores) y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
 - **Salida:** unos 470 tokens típicos.
-- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 251.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,49 $.
+- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 295.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,53 $.
 
 **Registro de uso.** Cada llamada a la API se apunta en `data/uso_llm.jsonl` (fuera de git): fecha, modelo, código HTTP, segundos y tokens de entrada y salida. Nunca se apunta la clave ni el texto. Sirve para contar las llamadas reales y los fallos, como los 503 de Ultra.
 
