@@ -1,9 +1,10 @@
-chromadb>=1.0,<2
 faiss-cpu>=1.9,<2
-openpyxl
-pypdf
 sentence-transformers
-beautifulsoup4
+numpy
 fastapi
 uvicorn
 requests
+openpyxl
+pypdf
+beautifulsoup4
+pytest

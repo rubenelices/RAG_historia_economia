@@ -1,75 +1,113 @@
-# La memoria económica · RAG de historia económica (1900–hoy)
+# La memoria económica
 
-Asistente conversacional que responde preguntas de historia económica citando las evidencias de las que sale cada afirmación. Las cifras se calculan con código sobre series descargadas y, cuando no hay respaldo, responde «No dispongo de evidencia suficiente para responder».
+**Un asistente de historia económica, de 1900 a hoy, que cita cada afirmación y no se inventa cifras.**
 
-> En construcción. Caso 3 de Machine Learning, Ingeniería Matemática (UAX), curso 2026–2027.
+Le preguntas en español («¿Cómo afectó la crisis de los misiles a la economía de Cuba?», «¿Cuánto subió el paro en España entre 2008 y 2013?») y responde con lo que dicen sus documentos y lo que muestran las series oficiales. Las cifras las calcula el código, no el LLM. Si no tiene evidencia, lo dice: «No dispongo de evidencia suficiente para responder».
+
+Caso 3 de Aprendizaje Automático · 4.º de Ingeniería Matemática · Universidad Alfonso X el Sabio · Rubén Elices · 2026–2027
+
+| 1.047 | 117.462 | 276.164 | 63 | 6 |
+|:---:|:---:|:---:|:---:|:---:|
+| documentos | fragmentos indexados | datos de series | indicadores | modelos para elegir |
+
+## Cómo funciona
+
+Cada pregunta sigue dos caminos que se juntan en el LLM:
+
+```mermaid
+flowchart LR
+  P([Pregunta]) --> O[Orquestador<br/>país, periodo y tipo]
+  O --> R[Búsqueda por significado<br/>5 fragmentos más parecidos]
+  O --> S[SQL sobre las series<br/>y cálculo con código]
+  R --> L{{LLM redacta<br/>solo con esas evidencias}}
+  S --> L
+  L --> C[Comprobación<br/>cada cifra y cada cita]
+  C --> A([Respuesta citada])
+  O -. sin evidencia .-> X([«No dispongo de evidencia<br/>suficiente para responder»])
+```
+
+1. **Se prepara una vez.** 1.047 documentos (informes de bancos centrales y organismos, artículos académicos, Wikipedia y fuentes primarias, en español e inglés) se trocean en fragmentos de 60 palabras que se solapan 12. `Qwen3-Embedding-0.6B` convierte cada fragmento en un vector de 1.024 números, en local, y FAISS los guarda. Aparte, 276.164 datos de 63 indicadores (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor) van a SQLite.
+2. **En cada pregunta.** El orquestador saca el país, el periodo y si se piden explicaciones, cifras o las dos cosas. Si la pregunta nombra un acontecimiento sin fecha («el año de Chernóbil»), el año sale de los documentos. Se buscan los fragmentos más parecidos y, si hacen falta cifras, el código las saca con SQL y las calcula: variaciones, tasas encadenadas y contraste entre fuentes.
+3. **El LLM solo redacta** con esas evidencias y cita cada frase: `[n]` para los documentos y `[C]` para las cifras. Después, el código comprueba que cada cifra está en las evidencias y que cada cita existe. Si no lo supera, responde sin LLM, con las cifras calculadas y frases literales de las fuentes.
+
+Un ejemplo real:
+
+> **¿Cuál fue el PIB de la URSS el año de Chernóbil?**
+> El accidente de Chernóbil ocurrió en 1986, según indican las evidencias documentales [2] y [3]. Para ese año, la serie del Maddison Project Database ofrece el PIB real por habitante de la antigua URSS: 11.035 USD internacionales de 2011 por habitante [C]. No dispongo de evidencia suficiente sobre el PIB total de la URSS en 1986, ya que las cifras disponibles se refieren únicamente al PIB per cápita.
+
+## Resultados
+
+Evaluación de 26 preguntas (las 8 del enunciado y 18 propias), con Nemotron 3 Ultra:
+
+| Métrica | Resultado |
+|---|---|
+| Abstención correcta (preguntas ajenas, futuras o sin datos) | **26/26** |
+| Fidelidad: ninguna cifra ni cita inventada | **26/26** |
+| Cifras esperadas presentes en la respuesta | **22/22** |
+| La fuente esperada está entre las encontradas | **13/13** |
+| Respuesta parcial correcta | **1/1** |
+
+Y en preguntas que obligan a relacionar hechos, con [`eval/probar_relacionales.py`](eval/probar_relacionales.py): relacionar un acontecimiento con una cifra («el año de la quiebra de Lehman») **10/10**, impacto de un acontecimiento sin una fuente que lo diga tal cual **10/10** (9 unen textos y cifras) y comparar **7–8/10**. El detalle, los fallos que quedan y cómo se llegó aquí están en la [documentación técnica](docs/documentacion_tecnica.md).
+
+## Puesta en marcha
+
+```bash
+python -m venv .venv --system-site-packages   # reutiliza torch si ya está instalado
+source .venv/bin/activate                     # en Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.ejemplo .env                          # y pon tu clave gratuita de NVIDIA (build.nvidia.com)
+```
+
+La primera vez hay que descargar y procesar los datos (ver [Reconstruir el corpus](#reconstruir-el-corpus)). Después:
+
+```bash
+python app/servidor.py                 # la aplicación en http://localhost:8000 (otro puerto: PORT=8001 python app/servidor.py)
+python -m pytest tests                 # 107 pruebas automáticas
+python eval/evaluar_respuestas.py      # las 26 preguntas de punta a punta, con Excel de auditoría
+```
+
+**El LLM se elige en cada chat** con el desplegable de la web (`config/llm.json`). Por defecto es NVIDIA Nemotron 3 Ultra, con Nemotron 3.5 Super de respaldo. También están Super y, a través de OpenRouter (modelos gratuitos `:free`, con `OPENROUTER_API_KEY` en `.env`), Nemotron 3 Ultra, Nemotron 3.5 Lightning, GLM 5.3 y Gemma 4. Cada respuesta la escribe un solo modelo y la web dice cuál. Sin ninguna clave, la aplicación funciona igual con el plan B: abstención si no hay evidencia y, si la hay, cifras calculadas y frases literales de las fuentes, todo citado.
 
 ## Estructura
 
 ```text
-app/                    La aplicación: servidor (FastAPI) y web del chat
-src/memoria_economica/  El código del sistema: recuperación, orquestador, cálculo, LLM, comprobación
-config/                 Ajustes del sistema: LLM, recuperación, agregados («Asia») y sinónimos de indicadores
-fuentes/                Qué fuentes se usan y de dónde salen (documentos, Wikipedia, series) e inventario de lo descargado
-data/
-  raw/                  Los ficheros descargados tal cual: PDF, TXT, HTML, CSV, JSON y Excel
-  processed/            Lo que se construye a partir de ellos: corpus.db, economia.db, fichas e índice vectorial
-scripts/                Descarga, ingesta e indexación (se ejecutan una vez, nunca durante una consulta)
-eval/                   Evaluación: preguntas/, los scripts que las pasan y resultados/
+app/                    Servidor (FastAPI) y web del chat; «Cómo funciona» enseña la arquitectura y las evaluaciones
+src/memoria_economica/  El sistema: entidades, recuperación, orquestador, cálculo, LLM, generación y comprobación
+config/                 Modelos, parámetros de búsqueda, sinónimos de indicadores, agregados y mandatos
+fuentes/                Qué fuentes se usan, de dónde salen y qué se descargó (inventario con huellas SHA-256)
+scripts/                Descarga, ingesta e indexación: se ejecutan una vez, nunca al responder
+eval/                   Preguntas, scripts de evaluación y resultados
 tests/                  Pruebas automáticas
 docs/                   Documentación técnica
+data/                   (no se sube) originales descargados, corpus.db, economia.db e índice FAISS
 ```
 
-Cada carpeta con varias piezas (`fuentes/`, `eval/`) tiene su propio README.
-
-## Puesta en marcha
-
-Desde la carpeta del repositorio:
-
-```bash
-python -m venv .venv --system-site-packages   # entorno propio del proyecto (reutiliza torch si ya está instalado)
-source .venv/bin/activate                     # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-# solo la primera vez: descargar y procesar los datos (ver «Reconstruir el corpus»)
-python app/servidor.py             # la aplicación: abre http://localhost:8000
-python -m pytest tests             # pruebas automáticas
-python eval/calibrar_umbral.py     # calibración del umbral de evidencia
-python eval/evaluar_fichas.py      # ¿las fichas llevan cada pregunta al indicador correcto?
-python eval/probar_orquestador.py  # plan (rutas, serie, tipo y motivos) de las preguntas de ejemplo
-python eval/evaluar_respuestas.py  # 26 preguntas de punta a punta: métricas, Excel de auditoría y tokens que recibiría el LLM
-```
-
-**LLM:** se elige en cada chat con el desplegable de la web (`config/llm.json` → `modelos`). Por defecto, NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA, con Nemotron 3.5 Super de respaldo; también Super, y en OpenRouter (modelos `:free`) Ultra, Lightning, GLM 5.3 y Gemma 4. Los de OpenRouter necesitan `OPENROUTER_API_KEY` en `.env`. Para usarlo, copia `.env.ejemplo` como `.env` y pon tu clave de NVIDIA (build.nvidia.com); `python eval/probar_llm.py` comprueba la conexión con una sola pregunta. Sin clave, la aplicación responde sin LLM: abstención literal si no hay evidencia y, si la hay, las cifras calculadas por código y frases literales de las fuentes, todo con cita. Esa misma respuesta es el plan B cuando el LLM falla o su texto no supera la comprobación automática de cifras y citas. La documentación técnica está en [`docs/documentacion_tecnica.md`](docs/documentacion_tecnica.md). El historial de chats de la web se guarda en `data/conversaciones.json` (no se sube al repositorio), así que no se pierde al cambiar de puerto o de navegador.
+`fuentes/` y `eval/` tienen su propio README.
 
 ## Reconstruir el corpus
 
-El repositorio no incluye datos, solo la lista de fuentes (`fuentes/`) y los scripts. Para descargarlos y procesarlos (fase de ingesta, nunca durante una consulta):
+El repositorio no incluye datos, solo la lista de fuentes y los scripts. La ingesta se hace una vez y nunca durante una consulta:
 
 ```bash
-python scripts/descargar_series.py      # series: Banco Mundial, FRED, Eurostat, Maddison, Jordà-Schularick-Taylor (y FMI, ver abajo)
-python scripts/descargar_wikipedia.py   # 254 artículos de Wikipedia en español, con revisión fija
-python scripts/descargar_documentos.py  # 807 documentos institucionales, académicos y fuentes primarias (algunos a mano, ver abajo)
+python scripts/descargar_series.py      # Banco Mundial, FRED, Eurostat, Maddison y Jordà-Schularick-Taylor
+python scripts/descargar_wikipedia.py   # 259 artículos de Wikipedia en español, con su revisión exacta
+python scripts/descargar_documentos.py  # 807 documentos institucionales, académicos y primarios (algunos a mano)
 python scripts/ocr_pdf.py               # OCR de los PDF escaneados (requiere poppler y tesseract)
-python scripts/normalizar_series.py     # une las series en data/processed/economia.db (SQLite)
-python scripts/generar_fichas.py        # una ficha de texto por indicador (data/processed/fichas_indicadores.json)
-python scripts/fragmentar.py            # limpia y trocea los documentos en data/processed/corpus.db (117.462 fragmentos)
-python scripts/medir_tokens.py          # comprueba cuántos fragmentos superan el límite del modelo
-python scripts/indexar.py               # vectoriza los fragmentos con Qwen3-Embedding y crea el índice FAISS (~3 h desde cero, reanudable e incremental)
+python scripts/normalizar_series.py     # une las series en data/processed/economia.db
+python scripts/generar_fichas.py        # una ficha de texto por indicador
+python scripts/fragmentar.py            # trocea los documentos en data/processed/corpus.db
+python scripts/indexar.py               # vectoriza con Qwen3-Embedding y crea el índice FAISS (reanudable e incremental)
 ```
 
-Cada fichero queda registrado en `fuentes/inventario.csv` con su URL, fecha de descarga, licencia y huella SHA-256. `python scripts/listar_fuentes.py` lo resume en `fuentes/lista_fuentes.txt`.
-
-Algunos sitios (FMI, CEPAL, ONU, Universidad de Pittsburgh) bloquean las descargas automáticas. Esos documentos llevan `"manual": true` en `fuentes/documentos.json`: `descargar_documentos.py` indica la URL y la ruta donde guardar cada uno desde el navegador y, al volver a ejecutarlo, los registra en el inventario. Los documentos muy largos se trocean solo en parte: el campo `paginas` de `fuentes/documentos.json` indica qué páginas y por qué.
-
-Nada de `data/` se sube al repositorio: documentos originales (1,3 GB, muchos con licencia de uso personal), series, `corpus.db`, `economia.db` e índice vectorial (unos 480 MB). El índice se regenera con `scripts/indexar.py` a partir de `corpus.db`. Al cargarse comprueba que el modelo y el corpus son los mismos con que se creó.
+Cada fichero queda en `fuentes/inventario.csv` con su URL, fecha de descarga, licencia y huella SHA-256; `python scripts/listar_fuentes.py` lo resume en `fuentes/lista_fuentes.txt`. Algunos sitios (FMI, CEPAL, ONU) bloquean las descargas automáticas: esos documentos llevan `"manual": true` en `fuentes/documentos.json` y el script indica dónde guardarlos. Nada de `data/` se sube: muchos originales tienen licencia de uso personal, y el índice ocupa unos 480 MB.
 
 ## Requisitos del enunciado
 
-- [ ] Aplicación conversacional que funcione en directo con preguntas desconocidas
-- [ ] Un único LLM en todo el flujo, usado solo para interpretar la pregunta y redactar a partir de las evidencias
-- [ ] Recuperación solo sobre fuentes incorporadas: sin búsqueda web ni APIs en tiempo de consulta
-- [ ] Formatos integrados: PDF, TXT, descargas con URL y fecha, CSV/Excel y base de datos relacional o vectorial
-- [ ] Cifras calculadas con código, indicando indicador, país, periodo, unidad y año base
-- [ ] Abstención («No dispongo de evidencia suficiente para responder») y respuestas parciales que separen lo que se sabe de lo que no
-- [ ] Documentación: arquitectura, decisiones, inventario de fuentes, ingesta, recuperación, generación, pruebas y limitaciones
-- [ ] Plantilla Excel con las 5 respuestas de la demo
+- [x] Aplicación conversacional que responde en directo preguntas desconocidas (`app/`)
+- [x] Un único LLM por pregunta, usado solo para interpretar la pregunta y redactar con las evidencias (`src/memoria_economica/llm.py`, `generacion.py`)
+- [x] Recuperación solo sobre fuentes incorporadas: sin búsqueda web ni APIs al responder
+- [x] Formatos integrados: PDF, TXT, HTML descargado con URL y fecha, CSV, JSON y Excel, base de datos relacional (SQLite) y vectorial (FAISS)
+- [x] Cifras calculadas con código, con indicador, país, periodo, unidad, año base y la consulta SQL que las obtiene (`calculo.py`)
+- [x] Abstención literal y respuestas parciales que separan lo que se sabe de lo que no
+- [x] Documentación: arquitectura, decisiones, fuentes, ingesta, recuperación, generación, pruebas y limitaciones ([`docs/documentacion_tecnica.md`](docs/documentacion_tecnica.md))
+- [x] Plantilla Excel con las respuestas y la hoja de auditoría (`eval/resultados/evaluacion_respuestas.xlsx`)

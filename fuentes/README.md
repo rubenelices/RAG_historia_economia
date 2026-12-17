@@ -5,7 +5,7 @@ Todo lo que dice **qué fuentes usa el proyecto y de dónde salen**. Los fichero
 | Fichero | Qué es | Quién lo escribe |
 |---|---|---|
 | `documentos.json` | Los 807 documentos institucionales, académicos y fuentes primarias: URL, época, autor, licencia y, si hace falta, región, tema, qué páginas se usan o si se descargan a mano | A mano y `scripts/incorporar_candidatos.py` |
-| `wikipedia.json` | Los 254 artículos de Wikipedia en español, agrupados por época (más España, pensamiento económico y conceptos básicos) | A mano y `scripts/incorporar_candidatos.py` |
+| `wikipedia.json` | Los 259 artículos de Wikipedia en español, agrupados por época (más España, pensamiento económico y conceptos básicos) | A mano y `scripts/incorporar_candidatos.py` |
 | `series.json` | Las series numéricas (Banco Mundial, Eurostat, FRED, Maddison, JST): códigos, unidad, tipo de medida y licencia | A mano |
 | `inventario.csv` | **Lo que se descargó de verdad**: un fichero por fila, con URL, fecha de descarga, licencia, ruta en `data/raw/` y huella SHA-256 | Los scripts de descarga |
 | `lista_fuentes.txt` | El inventario en texto legible, por época e institución | `python scripts/listar_fuentes.py` |

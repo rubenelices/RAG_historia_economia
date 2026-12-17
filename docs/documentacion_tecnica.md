@@ -1,6 +1,6 @@
 # La memoria económica · Documentación técnica
 
-> Borrador del 7 de diciembre de 2026. LLM: NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA, con Nemotron 3.5 Super de respaldo automático. Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
+> Versión de entrega, 17 de diciembre de 2026. LLM: se elige en cada chat; por defecto NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA, con Nemotron 3.5 Super de respaldo. Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
 
 ## 1. Qué hace el sistema
 
@@ -103,7 +103,7 @@ flowchart LR
 
   El 17 de diciembre se pasó de 166.673 a 276.164 observaciones sin añadir fuentes nuevas, pensando en relacionar acontecimientos con economías. Del fichero de JST, ya descargado, se cargan 15 variables más (antes solo paro, deuda e IPC): tipos de interés a corto y largo plazo, exportaciones, importaciones y cuenta corriente, ingresos y gasto público, inversión, crédito bancario e hipotecario, tipo de cambio frente al dólar, precio de la vivienda, salarios, rentabilidad de la bolsa y el indicador de crisis bancarias sistémicas. Las que JST da en moneda local se dividen por el PIB del mismo año, y la ubicación de cada dato lo dice («÷ columna gdp»). Del Banco Mundial se añaden 7 indicadores: exportaciones, importaciones, inversión, inversión extranjera directa, cuenta corriente, tipo de interés real y PIB por habitante en dólares corrientes. Su API devolvía 502 con páginas de 20.000 registros, así que `descargar_series.py` las baja en páginas de 2.000 si falla. Donde se solapan, las dos fuentes casi coinciden (cuenta corriente de EE. UU. en 2006: −5,9 % en JST, −5,8 % en el Banco Mundial) y la web las contrasta. La serie de crisis bancarias es de ceros y unos: sin años en la pregunta se mira entera, y [C] dice en qué años empieza cada crisis (España: 1883, 1890, 1913, 1920, 1924, 1931, 1977 y 2008).
 - **Inventario:** `fuentes/inventario.csv` (1.087 ficheros). `python scripts/listar_fuentes.py` lo resume por época e institución en `fuentes/lista_fuentes.txt`.
-- **Licencias:** Wikipedia CC BY-SA 4.0; datos del Banco Mundial, Eurostat y Maddison CC BY 4.0; FRED casi todo de dominio público; JST CC BY-NC-SA 4.0; Keynes dominio público. Las publicaciones del FMI y del BIS permiten uso personal o extractos, y los NBER son de sus autores. **Pendiente:** decidir cuáles de estos originales se dejan fuera del repositorio público.
+- **Licencias:** Wikipedia CC BY-SA 4.0; datos del Banco Mundial, Eurostat y Maddison CC BY 4.0; FRED casi todo de dominio público; JST CC BY-NC-SA 4.0; Keynes dominio público. Las publicaciones del FMI y del BIS permiten uso personal o extractos, y los NBER son de sus autores. Por eso ningún original se sube al repositorio: solo la lista de fuentes y el inventario con su URL, fecha y huella, y los scripts que los descargan.
 
 ## 5. Ingesta
 
@@ -252,12 +252,10 @@ El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría
 - **Series del FMI** (deuda y paro): configuradas pero no descargadas, porque el sitio bloquea las descargas automáticas. JST cubre lo principal.
 - **«Europa»** se interpreta como la UE-27 y **«Asia»** como Asia oriental y meridional. El paro y la inflación de «Asia» no se agregan porque faltan ponderaciones fiables.
 
-## 11. Pendiente
+## 11. Trabajo futuro
 
-1. Preguntar al profesor si el modelo de respaldo encaja con «un único LLM»; si no, quitar `modelos_respaldo` de `config/llm.json`.
-2. Conectar la interpretación (pregunta → JSON validado contra el catálogo) delante del orquestador, con las reglas actuales como respaldo, y usar `consulta_ingles` en la recuperación. Resolvería las preguntas con dos indicadores («inflación y crecimiento tras la reunificación»), que ahora no sacan ninguna serie.
-3. Catálogo del corpus: una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código.
-4. Puntuar a mano la corrección y la completitud de las respuestas del LLM en la hoja «Auditoría».
-- Comparativas que aún fallan: «¿Fue peor para el paro la crisis de 2008 o la pandemia?» elige el PIB por habitante en vez del paro (la pandemia no da años cuando ya hay uno explícito), y «¿Quién se recuperó antes de la crisis de 2008, España o Alemania?» solo mira 2008, cuando haría falta mirar los años siguientes.
-5. Decidir qué originales con licencia restrictiva quedan fuera del repositorio.
-6. Presentación de 5 minutos y ensayo de la demo con preguntas aleatorias.
+1. **Interpretación completa con el LLM.** Ya fecha los acontecimientos; el siguiente paso es que traduzca toda la pregunta a un JSON validado contra el catálogo (`interpretacion.py` está preparado), con las reglas actuales como respaldo, y que use `consulta_ingles` para buscar también en inglés. Resolvería las preguntas con dos indicadores («inflación y crecimiento tras la reunificación»), que ahora no sacan ninguna serie.
+2. **Comparativas que aún fallan.** «¿Fue peor para el paro la crisis de 2008 o la pandemia?» elige el PIB por habitante en vez del paro (la pandemia no da años si ya hay uno explícito), y «¿Quién se recuperó antes de la crisis de 2008, España o Alemania?» solo mira 2008, cuando haría falta mirar los años siguientes.
+3. **Catálogo del corpus.** Una ficha por documento (periodo, territorios, temas y resumen), generada con el LLM en la ingesta y validada por código, para buscar por época y país además de por significado.
+4. **Puntuación manual.** La hoja «Auditoría» del Excel tiene la fidelidad calculada; la corrección y la completitud se puntúan a mano.
+5. **El respaldo automático** entre modelos se puede quitar vaciando `modelos_respaldo` en `config/llm.json` si se interpreta que incumple «un único LLM»; con el selector, cada respuesta dice qué modelo la escribió.
