@@ -1,47 +1,47 @@
 {
- "limite": 128,
+ "limite": 512,
  "grupos": [
   {
    "grupo": "total",
-   "fragmentos": 22036,
-   "mediana": 104,
-   "p95": 134,
-   "recortados": 0.07655654383735705
+   "fragmentos": 117462,
+   "mediana": 107,
+   "p95": 153,
+   "recortados": 8.513391564931637e-06
   },
   {
    "grupo": "es",
-   "fragmentos": 10399,
-   "mediana": 101,
-   "p95": 129,
-   "recortados": 0.05019713433984037
+   "fragmentos": 44182,
+   "mediana": 121,
+   "p95": 158,
+   "recortados": 0.0
   },
   {
    "grupo": "en",
-   "fragmentos": 11637,
-   "mediana": 107,
-   "p95": 139,
-   "recortados": 0.10011171264071496
+   "fragmentos": 73280,
+   "mediana": 97,
+   "p95": 146,
+   "recortados": 1.3646288209606987e-05
   },
   {
    "grupo": "txt",
-   "fragmentos": 8863,
-   "mediana": 99,
-   "p95": 123,
-   "recortados": 0.022904208507277445
+   "fragmentos": 37072,
+   "mediana": 112,
+   "p95": 145,
+   "recortados": 0.0
   },
   {
    "grupo": "pdf",
-   "fragmentos": 11893,
-   "mediana": 107,
-   "p95": 143,
-   "recortados": 0.11754813755990919
+   "fragmentos": 79940,
+   "mediana": 104,
+   "p95": 160,
+   "recortados": 1.2509382036527396e-05
   },
   {
    "grupo": "ocr",
-   "fragmentos": 1280,
-   "mediana": 102,
-   "p95": 132,
-   "recortados": 0.0671875
+   "fragmentos": 450,
+   "mediana": 86,
+   "p95": 106,
+   "recortados": 0.0
   }
  ]
 }

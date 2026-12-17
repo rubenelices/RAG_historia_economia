@@ -82,6 +82,13 @@ def datos():
                    for f in leer_csv("calibracion_umbral.csv")]
     fichas = leer_csv("evaluacion_fichas.csv")
     planes = leer_csv("planes_orquestador.csv")
+    respuestas = leer_csv("evaluacion_respuestas.csv")
+
+    def fraccion(columna):
+        filas = [r[columna] for r in respuestas if r.get(columna) not in (None, "")]
+        return {"bien": sum(v == "True" for v in filas), "total": len(filas)}
+
+    cifras = [r["cifras_ok"].split("/") for r in respuestas if "/" in (r.get("cifras_ok") or "")]
 
     return {
         "cifras": {
@@ -105,6 +112,9 @@ def datos():
         "fichas": {"total": len(fichas),
                    "acierto1": sum(f["acierto_1"] == "True" for f in fichas),
                    "acierto3": sum(f["acierto_3"] == "True" for f in fichas)},
+        "respuestas": {"abstencion": fraccion("abstencion_ok"), "fidelidad": fraccion("fidelidad_ok"),
+                       "recuperacion": fraccion("recuperacion_ok"),
+                       "cifras": {"bien": sum(int(a) for a, _ in cifras), "total": sum(int(b) for _, b in cifras)}},
         "orquestador": {"total": len(planes), "aciertos": sum(p["acierto"] == "True" for p in planes),
                         "planes": [{"pregunta": p["pregunta"], "tipo": p["tipo"], "esperado": p["esperado"],
                                     "serie": p["serie"], "acierto": p["acierto"] == "True"} for p in planes]},

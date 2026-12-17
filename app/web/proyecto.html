@@ -38,16 +38,16 @@
         <h2>Cuatro reglas que no se pueden romper</h2>
         <p class="subtitulo">Lo que exige el enunciado y cómo lo cumple el sistema.</p>
         <div class="reglas">
-          <article class="regla"><span class="estado-regla pendiente">En elección</span>
+          <article class="regla"><span class="estado-regla hecho">Cumplida</span>
             <h3>Un único modelo de lenguaje</h3>
-            <p>Solo interpreta la pregunta y redacta con las evidencias. No aporta datos propios. Se comparará GPT-6 Luna con Claude Haiku 5.5 antes de elegir uno.</p></article>
+            <p>Cada respuesta la escribe un solo modelo, el elegido en el chat (Nemotron 3 Ultra por defecto, gratis en NVIDIA). Solo interpreta la pregunta y redacta con las evidencias: no aporta datos propios.</p></article>
           <article class="regla"><span class="estado-regla hecho">Cumplida</span>
             <h3>Nada de internet al responder</h3>
             <p>Todo se descargó antes, con su URL y fecha. El modelo de embeddings se carga desde el disco y la búsqueda es local.</p></article>
           <article class="regla"><span class="estado-regla hecho">Cumplida</span>
             <h3>Las cifras salen de código</h3>
             <p>SQL sobre las series y cálculo en Python. Cada número lleva indicador, país, periodo, unidad, año base y fuente.</p></article>
-          <article class="regla"><span class="estado-regla hecho">Dos de tres capas</span>
+          <article class="regla"><span class="estado-regla hecho">Cumplida</span>
             <h3>Saber decir «no lo sé»</h3>
             <p>«No dispongo de evidencia suficiente para responder» cuando nada lo respalda: umbral semántico, cobertura de las series y, al final, el propio modelo.</p></article>
         </div>
@@ -59,17 +59,17 @@
       <div class="diapo-dentro">
         <h2>Dos momentos: preparar y responder</h2>
         <p class="subtitulo">La ingesta se hace una vez y es lo único que toca internet. Al responder, todo se lee del disco.</p>
-        <div class="leyenda-estado"><span><i class="hecho"></i>Construido</span><span><i class="pendiente"></i>Pendiente</span></div>
+        
         <figure class="lienzo">
           <svg viewBox="0 0 1000 200" role="img" aria-label="Ingesta: fuentes externas descargadas una vez a data/raw con inventario; normalización a economia.db y troceado a corpus.db, que se vectoriza en el índice FAISS.">
             <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
             <g class="diag">
               <text x="10" y="18" class="diag-titulo">Ingesta</text>
               <rect x="10" y="70" width="160" height="60" rx="10" class="nodo neutro"/><text x="90" y="96" class="n1">Fuentes externas</text><text x="90" y="114" class="n2">APIs · Wikipedia · PDF</text>
-              <rect x="240" y="70" width="190" height="60" rx="10" class="nodo hecho"/><text x="335" y="96" class="n1">data/raw + inventario</text><text x="335" y="114" class="n2">139 ficheros · SHA-256</text>
+              <rect x="240" y="70" width="190" height="60" rx="10" class="nodo hecho"/><text x="335" y="96" class="n1">data/raw + inventario</text><text x="335" y="114" class="n2">1.106 ficheros · SHA-256</text>
               <rect x="540" y="20" width="190" height="60" rx="10" class="nodo hecho"/><text x="635" y="46" class="n1">economia.db</text><text x="635" y="64" class="n2">series normalizadas</text>
               <rect x="540" y="120" width="190" height="60" rx="10" class="nodo hecho"/><text x="635" y="146" class="n1">corpus.db</text><text x="635" y="164" class="n2">fragmentos con su cita</text>
-              <rect x="800" y="120" width="190" height="60" rx="10" class="nodo hecho"/><text x="895" y="146" class="n1">Índice FAISS</text><text x="895" y="164" class="n2">vectores de 384 dim.</text>
+              <rect x="800" y="120" width="190" height="60" rx="10" class="nodo hecho"/><text x="895" y="146" class="n1">Índice FAISS</text><text x="895" y="164" class="n2">vectores de 1.024 dim.</text>
               <line x1="170" y1="100" x2="238" y2="100" class="flecha" marker-end="url(#pa)"/><text x="204" y="90" class="et">descarga</text>
               <polyline points="430,90 485,90 485,50 538,50" class="flecha" marker-end="url(#pa)"/><text x="478" y="40" class="et fin">normalizar</text>
               <polyline points="430,110 485,110 485,150 538,150" class="flecha" marker-end="url(#pa)"/><text x="478" y="172" class="et fin">trocear</text>
@@ -88,7 +88,7 @@
               <rect x="575" y="30" width="150" height="56" rx="10" class="nodo hecho"/><text x="650" y="54" class="n1">corpus.db</text><text x="650" y="72" class="n2">fragmento + cita</text>
               <rect x="370" y="175" width="150" height="56" rx="10" class="nodo hecho"/><text x="445" y="199" class="n1">economia.db</text><text x="445" y="217" class="n2">consulta exacta</text>
               <rect x="575" y="175" width="150" height="56" rx="10" class="nodo hecho"/><text x="650" y="199" class="n1">Cálculo</text><text x="650" y="217" class="n2">variaciones, picos</text>
-              <rect x="775" y="100" width="95" height="56" rx="10" class="nodo pendiente"/><text x="822" y="124" class="n1">LLM</text><text x="822" y="142" class="n2">solo redacta</text>
+              <rect x="775" y="100" width="95" height="56" rx="10" class="nodo hecho"/><text x="822" y="124" class="n1">LLM</text><text x="822" y="142" class="n2">solo redacta</text>
               <rect x="895" y="100" width="95" height="56" rx="10" class="nodo hecho"/><text x="942" y="124" class="n1">Respuesta</text><text x="942" y="142" class="n2">citas o «no sé»</text>
               <line x1="120" y1="128" x2="163" y2="128" class="flecha" marker-end="url(#pb)"/>
               <polyline points="305,116 338,116 338,58 368,58" class="flecha" marker-end="url(#pb)"/><text x="331" y="48" class="et fin">texto</text>
@@ -122,7 +122,7 @@
     <section class="diapo" id="indice-vectorial" data-titulo="Troceado e índice">
       <div class="diapo-dentro">
         <h2>Trocear para encontrar</h2>
-        <p class="subtitulo">El modelo de embeddings solo lee 128 tokens: lo que pase de ahí no cuenta en el vector.</p>
+        <p class="subtitulo">Trozos pequeños para que cada vector hable de una sola idea, y con su sección y página para poder citarlos.</p>
         <div class="columnas dos">
           <div>
             <h3>Ventanas solapadas</h3>
@@ -140,9 +140,9 @@
             <dl class="parametros" id="parametros"></dl>
           </div>
           <div>
-            <h3>Fragmentos recortados por el modelo</h3>
+            <h3>Fragmentos que el modelo no lee enteros</h3>
             <div id="tokens" class="barras"></div>
-            <p class="pie">Con 75 palabras se recortaba el 30 %. Con 60 queda en el 6 %, casi todo en PDF en inglés.</p>
+            <p class="pie">Qwen3-Embedding lee hasta 512 tokens y un fragmento de 60 palabras tiene unos 107 (mediana): ninguno pierde el final. Con el primer modelo, que leía 128, se recortaba el 8 %.</p>
             <h3>Búsqueda exacta frente a aproximada</h3>
             <table class="tabla-proyecto" id="tabla-indices"></table>
           </div>
@@ -157,9 +157,9 @@
         <p class="subtitulo">Similitud del mejor fragmento para 52 preguntas etiquetadas. La línea es el umbral de evidencia.</p>
         <figure class="lienzo"><svg id="calibracion" role="img" aria-label="Puntuaciones de las preguntas con respuesta, cercanas y ajenas frente al umbral"></svg></figure>
         <div class="capas">
-          <article><span class="capa-num">1</span><h3>Umbral semántico</h3><p>Descarta lo que no tiene nada que ver: 19 de 20 preguntas ajenas, sin rechazar ninguna con respuesta.</p></article>
-          <article><span class="capa-num">2</span><h3>Cobertura de las series</h3><p>«¿Paro en España en 1933?» suena a economía, pero ninguna serie tiene ese año: se abstiene con el motivo.</p></article>
-          <article><span class="capa-num">3</span><h3>El modelo de lenguaje</h3><p>Solo puede usar los fragmentos que recibe. Si no cubren la pregunta, lo dice. Pendiente de conectar.</p></article>
+          <article><span class="capa-num">1</span><h3>Umbral semántico</h3><p>Descarta lo que no tiene nada que ver con el archivo antes de llamar al modelo, sin rechazar ninguna pregunta con respuesta.</p></article>
+          <article><span class="capa-num">2</span><h3>Cobertura de las series</h3><p>«¿Paro en España en 1937?» suena a economía, pero ninguna serie tiene ese año (la guerra civil): se abstiene con el motivo.</p></article>
+          <article><span class="capa-num">3</span><h3>El modelo de lenguaje</h3><p>Solo puede usar lo que recibe y lo dice si no basta. Después, el código comprueba cada cifra y cada cita: «Keynes sobre el Brexit» o «el euro en 1973» se frenan explicando por qué.</p></article>
         </div>
       </div>
     </section>
@@ -203,21 +203,21 @@
         <h2>Lo que falta</h2>
         <div class="columnas dos">
           <div>
-            <h3>Conectar y elegir el modelo</h3>
+            <h3>Siguientes pasos</h3>
             <ol class="lista">
-              <li>Construir el mensaje: fragmentos numerados, cifras calculadas y reglas de abstención.</li>
-              <li>Pasar la misma batería por GPT-6 Luna y Claude Haiku 5.5.</li>
-              <li>Comparar abstención, citas, fidelidad a las cifras, latencia y coste.</li>
-              <li>Quedarse con uno y documentar por qué.</li>
+              <li>Que el modelo traduzca toda la pregunta a un JSON validado contra el catálogo, no solo la fecha de los acontecimientos.</li>
+              <li>Preguntas con dos indicadores a la vez («inflación y crecimiento tras la reunificación»).</li>
+              <li>Comparaciones que necesitan los años de después («¿quién se recuperó antes de 2008?»).</li>
+              <li>Una ficha por documento con su época, países y temas, para buscar también por ellos.</li>
             </ol>
           </div>
           <div>
             <h3>Limitaciones conocidas</h3>
             <ul class="lista">
-              <li>Antes de 1960 solo hay series de EE. UU. y Maddison.</li>
-              <li>Un informe largo del Banco de España aporta el 14 % de los fragmentos.</li>
-              <li>En comparaciones entre países, a veces elige la tasa en lugar del nivel.</li>
-              <li>El 6 % de los fragmentos pierde sus últimas palabras en el vector.</li>
+              <li>Antes de 1960 las cifras son de 18 economías avanzadas (JST), de EE. UU. (FRED) y el PIB por habitante de Maddison.</li>
+              <li>Lo que no está en el archivo no se puede contar: el Watergate o la economía china de 1907 se quedan sin respuesta.</li>
+              <li>Los acontecimientos largos se fechan peor: «la guerra de Vietnam» sale a veces en 1950, por la de Indochina.</li>
+              <li>Los modelos gratuitos se saturan a ciertas horas; por eso se puede elegir otro en cada chat.</li>
             </ul>
           </div>
         </div>

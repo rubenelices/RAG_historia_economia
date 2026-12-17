@@ -2,7 +2,7 @@
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (v, d = 0) => new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+const fmt = (v, d = 0) => new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }).format(v);
 const TIPOS = { enciclopedico: "Enciclopedia", institucional: "Institucional", academico: "Académico", primario: "Fuente primaria" };
 const IDIOMAS = { es: "Español", en: "Inglés" };
 const EXTRACCION = { txt: "Texto o web", pdf: "PDF", ocr: "PDF escaneado (OCR)" };
@@ -125,9 +125,15 @@ async function cargar() {
   const enGrupo = (g) => d.calibracion.filter((x) => x.grupo === g);
   const falsas = enGrupo("dentro").filter((x) => x.puntuacion < p.busqueda.umbral_evidencia).length;
   const fuera = enGrupo("fuera").filter((x) => x.puntuacion < p.busqueda.umbral_evidencia).length;
+  const r = d.respuestas;
   $("#kpis").innerHTML = [
+    ...(r && r.abstencion.total ? [
+      [`${r.abstencion.bien}/${r.abstencion.total}`, "abstenciones correctas", "preguntas ajenas, futuras o sin datos frenadas; las demás, respondidas"],
+      [`${r.fidelidad.bien}/${r.fidelidad.total}`, "respuestas sin nada inventado", "ninguna cifra ni cita que no esté en las evidencias"],
+      [`${r.cifras.bien}/${r.cifras.total}`, "cifras esperadas en la respuesta", `y la fuente esperada encontrada en ${r.recuperacion.bien} de ${r.recuperacion.total}`],
+    ] : []),
     [`${fmt((d.fichas.acierto1 / d.fichas.total) * 100)} %`, "indicador correcto a la primera", `${d.fichas.acierto1} de ${d.fichas.total} preguntas numéricas; ${d.fichas.acierto3} entre los tres primeros`],
-    [`${d.orquestador.aciertos}/${d.orquestador.total}`, "tipo de pregunta bien decidido", "las 8 del enunciado y 4 trampa"],
+    [`${d.orquestador.aciertos}/${d.orquestador.total}`, "tipo de pregunta bien decidido", `las 8 del enunciado y ${d.orquestador.total - 8} más, con trampas`],
     [`${falsas}/${enGrupo("dentro").length}`, "preguntas buenas rechazadas", `y ${fuera} de ${enGrupo("fuera").length} ajenas detectadas por el umbral`],
     [`${d.tests.unitarios}`, "tests automáticos", "más los ejemplos de los doctests"],
   ].map(([v, t, s]) => `<div class="kpi"><b>${v}</b><span>${t}</span><small>${s}</small></div>`).join("");
