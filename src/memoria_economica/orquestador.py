@@ -21,7 +21,7 @@ import sqlite3
 from dataclasses import dataclass, field
 
 from .embeddings import RAIZ, leer_config
-from .entidades import (ANIO, PERIODOS_CON_NOMBRE, REGIONES, TERRITORIOS_DESAPARECIDOS, ULTIMO_ANIO, acontecimiento, cargar_alias,
+from .entidades import (ANIO, GENTILICIOS, PERIODOS_CON_NOMBRE, REGIONES, TERRITORIOS_DESAPARECIDOS, ULTIMO_ANIO, acontecimiento, cargar_alias,
                         mandatos, periodos, territorios)
 from .texto import clave
 
@@ -76,6 +76,14 @@ relacion hubo ano anos ese esa este esta pais paises""".split())
 # Qué se mira cuando la pregunta habla de «la economía» de un país en torno a un acontecimiento
 INDICADORES_ECONOMIA = ("wb:NY.GDP.MKTP.KD.ZG", "eurostat:nama_10_gdp:CLV_PCH_PRE", "maddison:gdppc")
 PISTAS_EFECTO = re.compile(r"\b(impacto|efectos?|afect\w*|consecuencias?|repercu\w*)\b")
+NUCLEOS_GENERICOS = {"crisi", "guerr", "caida", "accid", "atent", "revol", "entra", "salid", "reuni", "indep", "golpe",
+                     "embar", "bloqu", "plan", "acuer", "trata", "pacto", "refor", "ley", "cumbr", "confe", "crac",
+                     "quieb", "invas", "desas", "disol", "econo", "lanza", "firma"}
+GENERICAS_EVENTO = set("""consecuencias consecuencia economia economica economico economicas economicos
+impacto impactos efecto efectos afecto afectaron afectado repercusion repercusiones tuvo tuvieron sobre en
+pib inflacion paro desempleo crecimiento deuda""".split())
+INSTRUCCIONES_FECHA = ("Lees fragmentos de documentos de historia económica y dices en qué año ocurrió un acontecimiento. "
+                       "Usa solo lo que dicen los fragmentos, no tu propio conocimiento. Responde solo con JSON.")
 PALABRAS_VACIAS = {"cuando", "entro", "durante", "despues", "antes", "donde", "hubo", "tenia", "estaba"}
 
 
@@ -198,12 +206,57 @@ class Orquestador:
         entera.mejor_puntuacion = max([entera.mejor_puntuacion] + [f["puntuacion"] for f in juntos])
         return entera, [f"{tema} {p}" for p in partes]
 
+    def evento_por_tema(self, pregunta):
+        """«¿Qué consecuencias tuvo chernobyl en la economía de la urss?» → «chernobyl».
+
+        Si la pregunta es por efectos y no dice «el accidente de…» ni «el año de…», el acontecimiento
+        es lo que queda al quitar las palabras corrientes, las de economía y los países. Solo se usa
+        si quedan entre una y cuatro palabras; el año lo deciden después los documentos.
+        """
+        texto = f" {clave(pregunta)} "
+        for alias_t in sorted((a for a in self.alias if len(a) > 3), key=len, reverse=True):
+            if f" {alias_t} " in texto:
+                texto = texto.replace(f" {alias_t} ", " ")
+        quedan = [w for w in texto.split() if w not in VACIAS_TEMA and w not in GENERICAS_EVENTO
+                  and w not in GENTILICIOS and not w.isdigit()]
+        return " ".join(quedan) if 1 <= len(quedan) <= 4 else None
+
     def nombre_territorio(self, codigo):
         fila = self.con.execute("SELECT nombre FROM territorios WHERE territorio_id = ?", (codigo,)).fetchone()
         return (fila[0].split(",")[0] if fila else "")
 
     # ── el año de un acontecimiento, sacado de los documentos ─────────────
-    def anio_de_acontecimiento(self, evento, sujetos=()):
+    def anio_segun_llm(self, evento, trozos, cliente):
+        """Interpretación con el LLM: «¿en qué año ocurrió X según estos fragmentos?».
+
+        El código no se fía: el año tiene que estar escrito en el fragmento que el LLM señala.
+        Devuelve (año, [ese fragmento]) o (None, []).
+        """
+        from .interpretacion import leer_json
+
+        trozos = sorted(trozos, key=lambda f: -f["puntuacion"])[:8]
+        if not trozos:
+            return None, []
+        lista = "\n\n".join(f"[{n}] {f['titulo']}\n{f['texto'][:700]}" for n, f in enumerate(trozos, start=1))
+        mensaje = (f"ACONTECIMIENTO: {evento}\n\nFRAGMENTOS:\n{lista}\n\n"
+                   'Responde solo con JSON: {"desde": año en que ocurrió, "hasta": año en que terminó si duró varios '
+                   'años (si no, el mismo), "fragmento": número del fragmento donde está escrito «desde»}. '
+                   'Si los fragmentos no dicen cuándo ocurrió, {"desde": null}.')
+        self.fin_acontecimiento = None
+        try:
+            datos = leer_json(cliente.completar(INSTRUCCIONES_FECHA, mensaje))
+            desde, n = int(datos.get("desde")), int(datos.get("fragmento"))
+            hasta = int(datos.get("hasta") or desde)
+        except Exception:
+            return None, []
+        if not (1 <= n <= len(trozos) and str(desde) in trozos[n - 1]["texto"]):
+            return None, []
+        # el final solo cuenta si también está escrito en algún fragmento y tiene sentido
+        if desde < hasta <= desde + 30 and any(str(hasta) in f["texto"] for f in trozos):
+            self.fin_acontecimiento = hasta
+        return desde, [trozos[n - 1]]
+
+    def anio_de_acontecimiento(self, evento, sujetos=(), cliente=None):
         """(año, fragmentos que lo dicen) para «Chernóbil», «la quiebra de Lehman Brothers»…, o (None, []).
 
         Primer salto de una pregunta de relacionar: se buscan fragmentos que nombren el
@@ -216,8 +269,14 @@ class Orquestador:
         """
         palabras = re.findall(r"[^\W\d_]+", evento)
         propios = [clave(w)[:6] for w in palabras[1:] + palabras[:1] if w[:1].isupper() and len(w) > 2]
-        comunes = [clave(w)[:6] for w in palabras if len(w) >= 5 and clave(w) not in PALABRAS_VACIAS]
+        comunes = [clave(w)[:6] for w in palabras if len(w) >= 4 and clave(w) not in PALABRAS_VACIAS]
         terminos = propios or comunes
+        # lo que distingue el acontecimiento: fuera las palabras genéricas («guerra», «crisis», «acuerdo»)
+        # y los países de la pregunta; «guerra de las Malvinas en Argentina» se busca por «malvinas»
+        paises = [clave(x)[:5] for x in sujetos if x]
+        especificos = [t for t in terminos if t[:5] not in NUCLEOS_GENERICOS
+                       and not any(t.startswith(p) or p.startswith(t[:5]) for p in paises)]
+        terminos = especificos or terminos
         if not terminos:
             return None, []
         consulta = " ".join([*[x for x in sujetos if x], evento])      # «China entró en la OMC»
@@ -225,16 +284,27 @@ class Orquestador:
         # «Thatcher llegó al poder»: de «1979–1990» cuenta el principio; «dejó el poder», el final
         comienzo = bool(re.search(r"\b(lleg|entr|empez|comenz|inici|asumi|accedi|elegid|nombrad|fund|cre[oó])", clave(evento)))
         final = bool(re.search(r"\b(dej|termin|acab|sali|dimiti|cay)", clave(evento)))
+        def nombra(texto_c, t):
+            # las palabras cortas («euro») tienen que ir enteras: si no, «euro» encuentra «europea»
+            return re.search(rf"\b{t}\b", texto_c) if len(t) < 5 else t in texto_c
+
+        frase_evento = re.sub(r"^(el|la|los|las) ", "", clave(evento))
         votos, apoyos = Counter(), {}
-        for f in self.recuperador.buscador.buscar(consulta, 30):
-            if f["puntuacion"] < 0.4:
-                continue
+        nombran = [f for f in self.recuperador.buscador.buscar(consulta, 30)
+                   if f["puntuacion"] >= 0.4 and any(nombra(clave(f["texto"]), t) for t in terminos)]
+        self.ultimos_trozos_evento = nombran                     # para preguntar al LLM (interpretación)
+        for f in nombran:
             texto_f = clave(f["texto"])
-            if not any(t in texto_f for t in terminos):
-                continue
+            # el trozo que nombra el acontecimiento entero («crisis de los misiles») vale para todo el trozo
+            if len(frase_evento.split()) >= 2 and frase_evento in texto_f:
+                for a in set(re.findall(rf"\b{ANIO}\b", f["texto"])):
+                    votos[int(a)] += f["puntuacion"]
+                    apoyos.setdefault(int(a), [])
+                    if f not in apoyos[int(a)]:
+                        apoyos[int(a)].append(f)
             for frase in re.split(r"(?<=[.;:])\s+", f["texto"]):
                 frase_c = clave(frase)
-                if any(t in frase_c for t in terminos):
+                if any(nombra(frase_c, t) for t in terminos):
                     peso = f["puntuacion"] * (2 if any(su in frase_c for su in sujetos) else 1)
                     anios = set(re.findall(rf"\b{ANIO}\b", frase))
                     for ini, fin in re.findall(rf"\b{ANIO}\s*[-–]\s*{ANIO}\b", frase):
@@ -247,6 +317,12 @@ class Orquestador:
                         apoyos.setdefault(int(a), [])
                         if f not in apoyos[int(a)]:
                             apoyos[int(a)].append(f)
+        if cliente is not None:
+            # con LLM, la interpretación la hace él y el código la comprueba; las reglas quedan de respaldo
+            anio_llm, apoyo_llm = self.anio_segun_llm(evento, nombran, cliente)
+            if anio_llm:
+                otros = [f for f in apoyos.get(anio_llm, []) if f is not apoyo_llm[0]]
+                return anio_llm, (apoyo_llm + otros)[:2]
         if not votos:
             return None, []
         anio, peso = votos.most_common(1)[0]
@@ -255,21 +331,25 @@ class Orquestador:
         return None, []
 
     # ── plan ───────────────────────────────────────────────────────────────
-    def planificar(self, pregunta):
+    def planificar(self, pregunta, cliente=None):
         p = self.parametros
         intervalos, origen = periodos(pregunta)
         grupos = territorios(pregunta, self.alias)
         evento, apoyos = None, []
         if not intervalos:
             # primero el acontecimiento («el año de Chernóbil»): fecha la pregunta mejor que nada
-            evento = acontecimiento(pregunta)
+            evento = acontecimiento(pregunta) or (self.evento_por_tema(pregunta)
+                                                  if PISTAS_EFECTO.search(clave(pregunta)) else None)
             if evento:
                 nombres = [self.nombre_territorio(g[0]) for g in grupos]
-                anio, apoyos = self.anio_de_acontecimiento(evento, nombres)
+                anio, apoyos = self.anio_de_acontecimiento(evento, nombres, cliente)
                 if anio:
-                    # si pregunta por los efectos, se miran el año anterior y los tres siguientes
+                    # si pregunta por los efectos, se miran el año anterior y los tres siguientes al final;
+                    # un acontecimiento de varios años («la guerra de Vietnam») cubre todo su periodo
+                    fin = getattr(self, "fin_acontecimiento", None) if cliente is not None else None
                     efecto = PISTAS_EFECTO.search(clave(pregunta))
-                    intervalos, origen = [(anio - 1, anio + 3) if efecto else (anio, anio)], "acontecimiento"
+                    hasta = fin or anio
+                    intervalos, origen = [(anio - 1, hasta + 3) if efecto else (anio, hasta)], "acontecimiento"
         desaparecidos = [TERRITORIOS_DESAPARECIDOS[t] for g in grupos for t in g if t in TERRITORIOS_DESAPARECIDOS]
         if not intervalos and desaparecidos:
             # «¿Último PIB de la URSS antes de disolverse?»: los diez años antes de que desapareciera
@@ -280,7 +360,8 @@ class Orquestador:
         m = plan.motivos
         if origen == "acontecimiento":
             plan.apoyos_periodo = apoyos
-            anio_evento = intervalos[0][0] + (1 if intervalos[0][1] > intervalos[0][0] else 0)
+            fin_evento = getattr(self, "fin_acontecimiento", None) if cliente is not None else None
+            anio_evento = anio if not fin_evento else f"{anio}–{fin_evento}"
             plan.nota_periodo = (f"La pregunta no da el año: «{evento}» se fecha en {anio_evento} según los "
                                  f"documentos «{apoyos[0]['titulo']}»" + (f" y «{apoyos[1]['titulo']}»" if len(apoyos) > 1 else ""))
             if intervalos[0][1] > intervalos[0][0]:

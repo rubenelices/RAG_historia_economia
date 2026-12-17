@@ -70,7 +70,10 @@ def hay_cifras_del_periodo(plan, evidencia):
 def responder(pregunta, orquestador, cliente=None):
     """Responde a `pregunta`. `cliente` es el LLM (llm.cargar()); con None se usa el plan B."""
     inicio = time.perf_counter()
-    plan = orquestador.planificar(pregunta)
+    try:
+        plan = orquestador.planificar(pregunta, cliente=cliente)   # el LLM también interpreta (fecha acontecimientos)
+    except TypeError:                                                # orquestadores de prueba sin ese parámetro
+        plan = orquestador.planificar(pregunta)
     evidencia = evidencia_de_plan(plan)
     r = Resultado(pregunta, plan, evidencia, a_texto(evidencia) if evidencia else None)
     r.milisegundos["evidencias"] = round((time.perf_counter() - inicio) * 1000)

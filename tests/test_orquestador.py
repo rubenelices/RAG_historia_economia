@@ -200,3 +200,19 @@ def test_resolver_se_queda_con_los_paises_que_tienen_datos():
     serie = o.resolver(ficha("pib", 0.6, []), [["CUB"], ["USA"]], [(1961, 1965)])
     assert serie.territorios == ["USA"] and serie.faltan == [["CUB"]] and serie.cobertura == 1
     assert o.resolver(ficha("pib", 0.6, []), [["CUB"]], [(1961, 1965)]) is None
+
+
+def test_el_anio_que_da_el_llm_se_comprueba_en_el_fragmento():
+    """Interpretación con el LLM: el año vale solo si está escrito en el fragmento que señala."""
+    from types import SimpleNamespace
+    trozos = [{"fragmento_id": 1, "titulo": "Crisis de los misiles", "puntuacion": 0.8,
+               "texto": "La crisis de los misiles duró del 16 al 28 de octubre de 1962."},
+              {"fragmento_id": 2, "titulo": "Misiles Jupiter", "puntuacion": 0.7,
+               "texto": "En 1961, Estados Unidos colocó misiles Jupiter en Turquía."}]
+    o = orquestador([])
+    bueno = SimpleNamespace(completar=lambda i, m: '{"desde": 1962, "hasta": 1962, "fragmento": 1}')
+    assert o.anio_segun_llm("crisis de los misiles", trozos, bueno) == (1962, [trozos[0]])
+    inventado = SimpleNamespace(completar=lambda i, m: '{"desde": 1963, "hasta": 1963, "fragmento": 1}')
+    assert o.anio_segun_llm("crisis de los misiles", trozos, inventado) == (None, [])     # 1963 no está escrito
+    largo = SimpleNamespace(completar=lambda i, m: '{"desde": 1961, "hasta": 1962, "fragmento": 2}')
+    assert o.anio_segun_llm("misiles", trozos, largo)[0] == 1961 and o.fin_acontecimiento == 1962

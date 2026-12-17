@@ -134,6 +134,8 @@ flowchart LR
 
 **Relacionar sin una fuente que lo diga.** «¿Cuál fue el impacto económico de la crisis de los misiles entre Cuba y Estados Unidos?» no lo responde ningún documento tal cual, pero el sistema tiene las piezas. El acontecimiento se reconoce también sin «el año de…» («la crisis de los misiles», «el accidente de Chernóbil», «la entrada de España en el euro»: un núcleo como crisis, guerra, caída o tratado, hasta donde empieza «a la economía…» o «entre…»), y su año sale de los documentos como en el primer salto. Si la pregunta es por sus efectos, las cifras van del año anterior a tres años después. Si habla de «la economía» sin indicador concreto, se usan el crecimiento del PIB o, antes de 1960, el PIB por habitante de Maddison. Si un país no está en la serie, se da la de los demás y se avisa. El LLM tiene una regla para relacionar las piezas: qué dice cada evidencia y qué muestran las cifras antes y después, sin afirmar causas que ninguna evidencia diga.
 
+**Fechar el acontecimiento con el LLM (17 de diciembre).** Contar años en las frases fallaba con frases que citan el acontecimiento de pasada (la crisis de los misiles salía 1961 por «En 1961, Estados Unidos colocó misiles Jupiter en Turquía»; «la entrada de España en el euro», 1986). Ahora, si hay LLM, se le pasan los fragmentos que nombran el acontecimiento y responde en JSON «desde», «hasta» y el número de fragmento: es interpretar la pregunta, la primera de las dos tareas que el enunciado le permite. El código no se fía: «desde» tiene que estar escrito en el fragmento que señala, y «hasta» en alguno de ellos; si no, se usan las reglas de antes. Los acontecimientos de varios años («la guerra de Corea», 1950–1953) cubren todo su periodo. También se reconocen preguntas como «¿qué consecuencias tuvo chernobyl en…?», sin artículo: si pregunta por efectos y no da años, el acontecimiento es lo que queda al quitar las palabras corrientes, las de economía y los países. Límite conocido: «la guerra de Vietnam» sale a veces 1950 porque los fragmentos hablan también de la guerra de Indochina.
+
 **Preguntas comparativas.** Si la pregunta compara («en común», «diferencias», «peor», «frente a»…) y nombra dos años o dos países, se hace una búsqueda por cada parte, además de la búsqueda entera, y se intercalan (hasta 8 fragmentos). Si nombra un acontecimiento («la reunificación alemana»), se busca también el acontecimiento solo. Comparar o relacionar cuenta como pregunta explicativa: el LLM recibe los textos además de las cifras (tipo mixta). Antes, al traer años, se clasificaban como «números» y el LLM solo veía cifras.
 
 Cada decisión queda escrita en `plan.motivos`, y la web la enseña en «Cómo se preparó».
@@ -186,14 +188,14 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 
 | Prueba | Script | Resultado actual |
 |---|---|---|
-| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 106 pasan |
+| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 107 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
 | Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 20/20 ajenas se frenan (con MiniLM, 19/20: se colaba la Gioconda) |
 | Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 22/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
 | Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 15/16 (MiniLM: 14/16) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
-| Relacionar sin fuente directa | `eval/probar_relacionales.py indirectas` | 10 preguntas de impacto de un acontecimiento (crisis de los misiles, Chernóbil, 11-S, caída del muro, guerra de Corea…): antes respondía 9/10 solo con texto y ninguna con cifras; ahora 10/10 y 8 de ellas unen textos y cifras de antes y después |
-| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–7/10 según la ejecución (7/10 en la última) (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
+| Relacionar sin fuente directa | `eval/probar_relacionales.py indirectas` | 10 preguntas de impacto de un acontecimiento (crisis de los misiles, Chernóbil, 11-S, caída del muro, guerra de Corea…): antes respondía 9/10 solo con texto y ninguna con cifras; ahora 10/10 y 9 de ellas unen textos y cifras de antes y después |
+| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–8/10 según la ejecución (8/10 en la última) (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
 
 **Respuestas completas** (26 preguntas: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM):
 
@@ -205,7 +207,7 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 3,4 s (máximo 23 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 2,2 s (máximo 4 s) | 0,05 s · 4,3 s |
 
 La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, con el corpus ampliado y la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
