@@ -1,3 +1,5 @@
+[← Volver al README](../README.md) &nbsp;|&nbsp; [Guía de la web](aplicacion.md) &nbsp;|&nbsp; [Cómo se hizo](documentacion_tecnica.md) &nbsp;|&nbsp; [Resultados](resultados.md) &nbsp;|&nbsp; [Reproducirlo](reproducir.md)
+
 # La memoria económica · Documentación técnica
 
 > Versión de entrega, 17 de diciembre de 2026. LLM: se elige en cada chat; por defecto NVIDIA Nemotron 3 Ultra, gratis en la API de NVIDIA, con Nemotron 3.5 Super de respaldo. Las cifras de este documento salen de los ficheros de `eval/resultados/` y se regeneran con los scripts indicados.
@@ -192,9 +194,9 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 |---|---|---|
 | Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 107 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
-| Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 20/20 ajenas se frenan (con MiniLM, 19/20: se colaba la Gioconda) |
-| Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 22/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
-| Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 15/16 (MiniLM: 14/16) |
+| Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 18/20 ajenas se frenan con el corpus ampliado: pasan las pirámides de Egipto (0,60), que acaba igualmente en abstención, y las redes convolucionales (0,58), donde el archivo sí tiene fragmentos sobre redes neuronales y el LLM aclara que no explican las convolucionales. Con el corpus inicial se frenaban 20/20 (con MiniLM, 19/20: se colaba la Gioconda) |
+| Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 23/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
+| Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 16/18 (MiniLM: 14/16, con 16 preguntas) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
 | Relacionar sin fuente directa | `eval/probar_relacionales.py indirectas` | 10 preguntas de impacto de un acontecimiento (crisis de los misiles, Chernóbil, 11-S, caída del muro, guerra de Corea…): antes respondía 9/10 solo con texto y ninguna con cifras; ahora 10/10 y 9 de ellas unen textos y cifras de antes y después |
 | Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–8/10 según la ejecución (8/10 en la última) (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
