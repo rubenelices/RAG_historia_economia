@@ -25,7 +25,7 @@ PORT=8001 python app/servidor.py       # en otro puerto, si el 8000 está ocupad
 
 <p align="center"><img src="img/web_inicio.jpg" width="80%" alt="Pantalla de inicio del chat"></p>
 
-La marca de la web es un **sismógrafo de la economía mundial**: un anillo con el crecimiento de cada año de 1900 a 2022 (la mediana del PIB por habitante de los 35 países con serie completa en Maddison). Hacia fuera, los años en que se creció; hacia dentro, las crisis: 1914, 1930–1932, 1945, 2009 y 2020. Mientras el sistema piensa, la línea se va trazando año a año con una aguja en la punta y el anillo gira despacio, como el tambor de un sismógrafo ([`sismografo.js`](../app/web/sismografo.js)).
+La marca de la web es la **lechuza de Atenea**, la del tetradracma de Atenas (siglo V a. C.), la moneda más famosa de la Antigüedad: la lechuza era el símbolo de la sabiduría y la moneda, el dinero que circulaba por todo el Mediterráneo. Conocimiento y economía en una sola imagen. Está dibujada en SVG ([`lechuza.js`](../app/web/lechuza.js)), con la greca griega alrededor; mientras el sistema piensa, la moneda gira sobre sí misma como si se lanzara al aire.
 
 Se pregunta en español, con faltas o sin tildes («que consecuencias tuvo chernobyl en la economia de la urss»). Cada conversación queda guardada en el servidor (`data/conversaciones.json`, fuera de git), así que no se pierde al recargar ni al cambiar de navegador. La barra lateral agrupa los chats por día y se oculta con el botón de arriba; `⌘K` (o `Ctrl K`) abre una conversación nueva.
 

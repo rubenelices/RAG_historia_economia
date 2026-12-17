@@ -72,7 +72,7 @@ async function cargarHistorial() {
 }
 
 // ── marca ──────────────────────────────────────────────────────────────────
-const ROSETA = sismografo(2.6);
+const ROSETA = moneda();
 function dibujarRosetas(raiz = document) {
   raiz.querySelectorAll("svg.roseta:empty").forEach((svg) => { svg.innerHTML = ROSETA; });
 }

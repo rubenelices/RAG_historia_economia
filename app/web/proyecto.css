@@ -31,7 +31,7 @@ code { font: .86em ui-monospace, "SF Mono", Menlo, monospace; padding: .05em .3e
 
 /* portada */
 .portada-proyecto .diapo-dentro { justify-items: start; padding-block: 2rem; }
-.roseta.enorme { width: 4rem; height: 4rem; }
+.roseta.enorme { width: 5.5rem; height: 5.5rem; }
 .portada-proyecto h1 { margin: 0; font: 400 clamp(2.8rem, 7vw, 5.2rem)/1 var(--serif); letter-spacing: -.02em; }
 .entradilla { margin: 0; max-width: 46ch; font: 400 clamp(1.1rem, 1.8vw, 1.35rem)/1.5 var(--serif); color: var(--texto-2); }
 .cifras-grandes { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-top: 1rem; }
@@ -142,7 +142,3 @@ body.presentando .diapo-dentro { width: 100%; }
 .esquema > summary { cursor: pointer; color: var(--texto-2); font-size: .9rem; margin-bottom: .8rem; }
 .esquema > summary:hover { color: var(--texto); }
 .esquema .lienzo + .lienzo { margin-top: 1rem; }
-
-/* la marca de la portada se traza una vez al abrir la página */
-.roseta.enorme .sismo-linea { stroke-dasharray: 1; animation: trazar-una 2.6s ease-out both; }
-@keyframes trazar-una { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

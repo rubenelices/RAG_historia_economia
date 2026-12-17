@@ -10,7 +10,7 @@ const GRUPOS = { dentro: "Con respuesta", cercana: "Economía sin cobertura", fu
 const COLOR_GRUPO = { dentro: "var(--serie-1)", cercana: "var(--serie-2)", fuera: "var(--serie-4)" };
 
 // ── roseta ──────────────────────────────────────────────────────────────────
-document.querySelectorAll("svg.roseta").forEach((svg) => { svg.innerHTML = sismografo(2); });
+document.querySelectorAll("svg.roseta").forEach((svg) => { svg.innerHTML = moneda(); });
 
 // ── índice de secciones ─────────────────────────────────────────────────────
 const diapos = [...document.querySelectorAll(".diapo")];

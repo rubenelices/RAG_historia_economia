@@ -118,7 +118,7 @@ svg { display: block; }
 .zona { overflow-y: auto; min-height: 0; padding: 0 1.25rem; }
 .app:not(.conversando) .zona { display: grid; align-content: end; }
 .bienvenida { display: grid; justify-items: center; gap: 1rem; padding-bottom: 1.75rem; text-align: center; }
-.bienvenida .roseta.grande { width: 2.75rem; height: 2.75rem; }
+.bienvenida .roseta.grande { width: 4rem; height: 4rem; }
 .saludo { margin: 0 0 -.6rem; font: italic 400 1.05rem/1.2 var(--serif); color: var(--texto-2); }
 .bienvenida h1 { margin: 0; font: 400 clamp(1.7rem, 3.4vw, 2.3rem)/1.2 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .app.conversando .bienvenida { display: none; }
@@ -159,16 +159,19 @@ svg { display: block; }
 .pensando .puntos i:nth-child(3) { animation-delay: .3s; }
 @keyframes latido { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
 .ia.cargando { grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; }
-.ia.cargando > .roseta { width: 2.75rem; height: 2.75rem; margin-top: 0; animation: girar 14s linear infinite; }
+.ia.cargando > .roseta { width: 2.75rem; height: 2.75rem; margin-top: 0; animation: lanzar 1.6s ease-in-out infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
-/* marca: el sismógrafo (sismografo.js). Quieto, el anillo completo; pensando, se traza año a año */
-.roseta .sismo-base { opacity: .28; }
-.roseta .sismo-aguja { opacity: 0; offset-rotate: 0deg; }
-.ia.cargando .roseta .sismo-linea { stroke-dasharray: 1; animation: trazar 3.2s linear infinite; }
-.ia.cargando .roseta .sismo-aguja { opacity: 1; animation: aguja 3.2s linear infinite; }
-@keyframes trazar { 0% { stroke-dashoffset: 1; } 85%, 100% { stroke-dashoffset: 0; } }
-@keyframes aguja { 0% { offset-distance: 0%; } 85%, 100% { offset-distance: 100%; } }
+/* marca: la moneda de la lechuza (lechuza.js), con sus propios colores en los dos temas */
+.roseta { --moneda: #2E4793; --relieve: #F4F1E8; }
+.roseta .m-fondo, .roseta .m-hueco { fill: var(--moneda); }
+.roseta .m-relieve, .roseta .m-pluma { fill: var(--relieve); }
+.roseta .m-linea { fill: none; stroke: var(--relieve); stroke-linejoin: miter; stroke-linecap: square; }
+.roseta .m-corte { stroke: var(--moneda); stroke-linecap: round; fill: none; }
+.roseta .m-pluma, .roseta .m-borde { stroke: var(--moneda); stroke-width: .9; }
+.marca .roseta .m-greca, .ia > .roseta .m-greca { display: none; }
+/* mientras piensa, la moneda gira sobre sí misma, como lanzada al aire */
+@keyframes lanzar { to { transform: rotateY(360deg); } }
 
 /* tarjeta de cifras */
 .tarjeta { border: 1px solid var(--borde); border-radius: 14px; background: var(--panel); overflow: hidden; }
