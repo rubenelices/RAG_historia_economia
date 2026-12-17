@@ -158,8 +158,17 @@ svg { display: block; }
 .pensando .puntos i:nth-child(2) { animation-delay: .15s; }
 .pensando .puntos i:nth-child(3) { animation-delay: .3s; }
 @keyframes latido { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-.ia.cargando > .roseta { animation: girar 5s linear infinite; }
+.ia.cargando { grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; }
+.ia.cargando > .roseta { width: 2.75rem; height: 2.75rem; margin-top: 0; animation: girar 14s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* marca: el sismógrafo (sismografo.js). Quieto, el anillo completo; pensando, se traza año a año */
+.roseta .sismo-base { opacity: .28; }
+.roseta .sismo-aguja { opacity: 0; offset-rotate: 0deg; }
+.ia.cargando .roseta .sismo-linea { stroke-dasharray: 1; animation: trazar 3.2s linear infinite; }
+.ia.cargando .roseta .sismo-aguja { opacity: 1; animation: aguja 3.2s linear infinite; }
+@keyframes trazar { 0% { stroke-dashoffset: 1; } 85%, 100% { stroke-dashoffset: 0; } }
+@keyframes aguja { 0% { offset-distance: 0%; } 85%, 100% { offset-distance: 100%; } }
 
 /* tarjeta de cifras */
 .tarjeta { border: 1px solid var(--borde); border-radius: 14px; background: var(--panel); overflow: hidden; }

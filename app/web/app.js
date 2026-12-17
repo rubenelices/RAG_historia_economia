@@ -72,22 +72,7 @@ async function cargarHistorial() {
 }
 
 // ── marca ──────────────────────────────────────────────────────────────────
-// La marca es una guilloché: la roseta de líneas entrelazadas que se graba en billetes,
-// bonos y acciones para que no se puedan falsificar. Es un hipotrocoide (la curva de un
-// espirógrafo): un círculo de radio r rueda dentro de otro de radio R y un punto a distancia d
-// de su centro dibuja la línea. Con R = 18 y r = 5 salen 18 pétalos en una sola línea continua.
-function guilloche(grosor) {
-  const R = 18, r = 5, d = 7, vueltas = 5, escala = 46 / (R - r + d);
-  let camino = "";
-  for (let k = 0; k <= 3000; k++) {
-    const t = (k / 3000) * 2 * Math.PI * vueltas;
-    const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
-    const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
-    camino += `${k ? "L" : "M"}${(x * escala).toFixed(2)} ${(y * escala).toFixed(2)}`;
-  }
-  return `<path d="${camino}" fill="none" stroke="currentColor" stroke-width="${grosor}" stroke-linejoin="round"/>`;
-}
-const ROSETA = guilloche(2.4);
+const ROSETA = sismografo(2.6);
 function dibujarRosetas(raiz = document) {
   raiz.querySelectorAll("svg.roseta:empty").forEach((svg) => { svg.innerHTML = ROSETA; });
 }
