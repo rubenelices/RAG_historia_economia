@@ -42,7 +42,7 @@ flowchart LR
   end
   subgraph Q[Consulta · en directo]
     P[Pregunta] --> O[Orquestador<br/>territorios, periodo, tipo]
-    O -->|documentos| R[Recuperación<br/>top 5, diversidad, umbral]
+    O -->|documentos| R[Recuperación<br/>top 5, diversidad, umbral, vecinos]
     O -->|indicador| B[Búsqueda en fichas<br/>+ cobertura con SQL]
     R --> V
     B --> E
@@ -124,7 +124,7 @@ flowchart LR
 ## 6. Recuperación y orquestación
 
 1. **Entidades:** territorios y periodos con reglas, por ejemplo «los años ochenta» → 1980–1989 o «la pandemia» → 2020–2023. Si la pregunta nombra a un gobernante o responsable económico sin dar años («¿Cómo influyó Zapatero en el PIB?»), la tabla `config/mandatos.json` (37 mandatos de España, EE. UU., Europa, Argentina, la Fed y el BCE) da el periodo y el país, y la respuesta lo indica. La tabla no atribuye causas: las cifras describen lo que pasó en esos años, y la explicación sale de los documentos. Cuando la pregunta dice «Europa» o «Asia», se añade una nota de cómo se interpreta. Los países se reconocen por los nombres del Banco Mundial («Corea, República de») y por sus nombres comunes («Corea del Sur», «Rusia», «Irán», «la URSS»…, en `NOMBRES_COMUNES` de `entidades.py`). Antes, «Corea del Sur» no se reconocía y la pregunta acababa en los datos del mundo. Además, de cada nombre oficial se saca uno corto si no choca con otro país («República Federal de Somalia» → «somalia», «Yemen, Rep. del» → «yemen»), y hay grafías corrientes a mano («Kazajistán», «Bielorrusia», «Birmania»). Los acontecimientos con fecha conocida («el año de Chernóbil» → 1986, «la caída del muro» → 1989, «la disolución de la URSS» → 1991, «la reunificación alemana» → 1990–1991) también dan el periodo. Si la pregunta nombra un territorio que ya no existe (URSS, Yugoslavia, Checoslovaquia) y no da años, se usan los diez anteriores a su desaparición, no los últimos con dato: «Former USSR» de Maddison sigue después de 1991, pero entonces es la suma de los países que la formaban. La web la llama «Antigua URSS» y, si se piden años posteriores, lo avisa.
-2. **Documentos:** top 5 con diversidad. Si ni el mejor fragmento llega a 0,55, no hay evidencia documental.
+2. **Documentos:** top 5 con diversidad. Si ni el mejor fragmento llega a 0,55, no hay evidencia documental. A los 3 mejores se les pegan el fragmento anterior y el siguiente del mismo documento, sin repetir las 12 palabras que comparten: se busca con trozos de 60 palabras, para que cada vector hable de una sola idea, y el LLM lee el párrafo entero (unas 156 palabras), donde suele estar el contexto («estas medidas», la fecha de lo que se cuenta). No cambia ni la puntuación ni el orden, así que no afecta a la abstención. Idea tomada del trabajo de un compañero; con ella, comparar pasa a 8 de 10 y las 26 preguntas siguen al máximo, a cambio de unos 380 tokens más por pregunta.
 3. **Indicadores:** las fichas cercanas a la mejor (margen de 0,08), más sus «hermanas» de otras fuentes (mismo concepto). Para cada una se mira con SQL qué parte de los años pedidos tiene dato y se elige la de mejor cobertura.
 4. **Contraste:** las hermanas con datos que no se eligieron se guardan para comparar.
 5. **Tipo de pregunta:**
@@ -192,14 +192,14 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 
 | Prueba | Script | Resultado actual |
 |---|---|---|
-| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 107 pasan |
+| Tests automáticos y doctests | `python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py` | 109 pasan |
 | Cobertura del corpus | `eval/cobertura.py` | Solo la búsqueda, sin LLM: cuántas preguntas encuentran evidencia, con qué similitud y qué parte viene de Wikipedia. Sirve para comparar antes y después de añadir fuentes (ver sección 4) |
 | Calibración del umbral | `eval/calibrar_umbral.py` | 22/22 preguntas del corpus pasan y 18/20 ajenas se frenan con el corpus ampliado: pasan las pirámides de Egipto (0,60), que acaba igualmente en abstención, y las redes convolucionales (0,58), donde el archivo sí tiene fragmentos sobre redes neuronales y el LLM aclara que no explican las convolucionales. Con el corpus inicial se frenaban 20/20 (con MiniLM, 19/20: se colaba la Gioconda) |
 | Fichas de indicadores | `eval/evaluar_fichas.py` | Acierto@1 de 18/25 y acierto@3 de 23/25 (MiniLM: 20 y 22). Acertar a la primera importa poco: el orquestador prueba las fichas cercanas y elige la que tiene datos |
 | Orquestador | `eval/probar_orquestador.py` | Tipo correcto en 16/18 (MiniLM: 14/16, con 16 preguntas) |
 | Respuestas completas | `eval/evaluar_respuestas.py` | Ver la tabla siguiente |
 | Relacionar sin fuente directa | `eval/probar_relacionales.py indirectas` | 10 preguntas de impacto de un acontecimiento (crisis de los misiles, Chernóbil, 11-S, caída del muro, guerra de Corea…): antes respondía 9/10 solo con texto y ninguna con cifras; ahora 10/10 y 9 de ellas unen textos y cifras de antes y después |
-| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–8/10 según la ejecución (8/10 en la última) (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
+| Relacionar y comparar | `eval/probar_relacionales.py` | 10 de relacionar («el año de Chernóbil») y 10 comparativas: respondía 4/10 y 4/10; con el primer salto desde los documentos y la búsqueda por partes, 10/10 y 6–8/10 según la ejecución; con los fragmentos vecinos, 8/10 (la de la austeridad a veces empieza abstiéndose y luego expone las críticas) |
 
 **Respuestas completas** (26 preguntas: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM):
 
@@ -211,9 +211,9 @@ Si tampoco el segundo intento supera la comprobación, o el LLM falla o tarda de
 | Recuperación: fuente esperada entre las 5 evidencias | 13/13 | 13/13 | 13/13 · 13/13 |
 | Fidelidad: sin cifras sin respaldo ni citas inventadas | 26/26 | 26/26 | 26/26 · 26/26 |
 | Cifras esperadas presentes en la respuesta | 22/22 | 22/22 | 20/22 · 20/22 |
-| Latencia | mediana de 0,3 s | mediana de 4,3 s (máximo 20 s) | 0,05 s · 4,3 s |
+| Latencia | mediana de 0,3 s | mediana de 3,0 s (máximo 18 s) | 0,05 s · 4,3 s |
 
-La columna «Con Nemotron 3 Ultra» es la del 16 de diciembre, con el corpus ampliado y la búsqueda por partes; la del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
+La columna del LLM es la del 17 de diciembre, con el corpus ampliado, la búsqueda por partes y los fragmentos vecinos; esa noche Ultra no respondía y la mayoría las redactó Super, el respaldo (con Ultra, el 16 de diciembre y sin vecinos, salió lo mismo). La del plan B es anterior. E07 («¿cómo se comparó con el de Europa y Asia?») pasa de números a mixta por la palabra «comparó»: la respuesta trae las 3 cifras esperadas, y el LLM recibe además los textos. Esa es la única diferencia en el tipo.
 
 Con Qwen3 y Nemotron, las 22 preguntas con evidencia las redactó el LLM y las 22 superaron la comprobación automática; las 4 restantes son abstenciones correctas (con MiniLM eran 3, porque se colaba la Gioconda). La búsqueda tarda más (0,3 s frente a 0,05 s) porque Qwen3 es un modelo mayor, pero sigue siendo despreciable frente a la redacción.
 
@@ -238,9 +238,9 @@ También se corrigió un falso negativo (15 de diciembre). [C] decía «1990: 2.
 El Excel `eval/resultados/evaluacion_respuestas.xlsx` tiene la hoja «Auditoría» con el formato de la guía docente. La fidelidad se rellena sola; la corrección y la completitud se puntúan a mano de 0 a 2. La hoja «Respuestas (plantilla)» tiene la respuesta, sus referencias y si la evidencia es insuficiente, como pide la plantilla de la demo.
 
 **Tamaño de lo que se envía al LLM** (`eval/resultados/coste_llm.json`):
-- **Entrada:** unos 2.950 tokens por pregunta como media y 4.027 como máximo, sumando las llamadas: 1.649 de instrucciones para ordenar la pregunta (crecen con el catálogo de 63 indicadores) y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
+- **Entrada:** unos 3.300 tokens por pregunta como media y 5.090 como máximo (2.950 y 4.027 antes de los fragmentos vecinos), sumando las llamadas: 1.649 de instrucciones para ordenar la pregunta (crecen con el catálogo de 63 indicadores) y el resto del paquete de evidencias (las comparativas llevan hasta 8 fragmentos).
 - **Salida:** unos 470 tokens típicos.
-- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 295.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,53 $.
+- **Coste:** las 3 preguntas sin evidencia no llaman al LLM. 100 preguntas ≈ 332.000 tokens de entrada y 47.000 de salida, así que el coste es esa cantidad por el precio de cada proveedor. Por ejemplo, con un modelo de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,57 $.
 
 **Registro de uso.** Cada llamada a la API se apunta en `data/uso_llm.jsonl` (fuera de git): fecha, modelo, código HTTP, segundos y tokens de entrada y salida. Nunca se apunta la clave ni el texto. Sirve para contar las llamadas reales y los fallos, como los 503 de Ultra.
 

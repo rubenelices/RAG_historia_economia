@@ -17,6 +17,13 @@ Sobre la búsqueda pura de FAISS añade dos reglas:
    cerca del mejor (`margen_no_enciclopedicos`) y sean buenos por sí mismos
    (`piso_no_enciclopedicos`). Así no se cuela un documento irrelevante.
    No cambia la mejor puntuación, así que no afecta a la abstención.
+4. Fragmentos vecinos: a los `vecinos` mejores se les pega el fragmento
+   anterior y el siguiente del mismo documento, sin repetir las palabras que
+   comparten. Los fragmentos son de 60 palabras para que cada vector hable de
+   una sola idea, pero al LLM le sirve leer el párrafo entero: el contexto que
+   explica «estas medidas» o la fecha de lo que se cuenta suele estar al lado.
+   Se busca con el fragmento corto y se lee el largo. Tampoco cambia la
+   puntuación ni el orden.
 """
 
 from dataclasses import dataclass, field
@@ -81,6 +88,27 @@ def reservar_hueco(elegidos, candidatos, minimo, margen, piso, max_por_documento
     return sorted(resultado, key=lambda c: -c["puntuacion"])
 
 
+def unir(trozos):
+    """Une fragmentos consecutivos de un documento sin repetir el solape.
+
+    >>> unir([{"palabra_inicio": 0, "texto": "a b c d"}, {"palabra_inicio": 2, "texto": "c d e f"}])
+    'a b c d e f'
+    """
+    palabras, fin = [], None
+    for t in trozos:
+        propias = t["texto"].split()
+        if fin is not None:
+            propias = propias[max(0, fin - t["palabra_inicio"]):]
+        palabras += propias
+        fin = t["palabra_inicio"] + len(t["texto"].split())
+    return " ".join(palabras)
+
+
+def contiguos(anterior, siguiente):
+    """Si dos fragmentos se tocan o se solapan (no hay palabras sin cubrir entre ellos)."""
+    return anterior["palabra_inicio"] + len(anterior["texto"].split()) >= siguiente["palabra_inicio"]
+
+
 class Recuperador:
     def __init__(self, buscador=None):
         from .indice import Buscador   # import diferido: los tests no necesitan FAISS cargado
@@ -103,7 +131,43 @@ class Recuperador:
                                   p["max_por_documento"])
         return Recuperacion(
             pregunta=pregunta,
-            fragmentos=elegidos,
+            fragmentos=self.ampliar(elegidos),
             mejor_puntuacion=candidatos[0]["puntuacion"] if candidatos else 0.0,
             umbral=p["umbral_evidencia"],
         )
+
+    def ampliar(self, elegidos):
+        """Pega a los mejores fragmentos su vecino anterior y siguiente (regla 4)."""
+        n, con = self.parametros.get("vecinos", 0), getattr(self.buscador, "con", None)
+        if not n or con is None:
+            return elegidos
+        usados = {f["fragmento_id"] for f in elegidos}
+        resultado = []
+        for i, f in enumerate(elegidos):
+            if i >= n or f.get("orden") is None or f.get("palabra_inicio") is None:
+                resultado.append(f)
+                continue
+            filas = [dict(fila) for fila in con.execute(
+                """SELECT fragmento_id, orden, palabra_inicio, pagina_inicio, pagina_fin, texto FROM fragmentos
+                   WHERE documento_id = ? AND orden IN (?, ?) ORDER BY orden""",
+                (f["documento_id"], f["orden"] - 1, f["orden"] + 1))]
+            trozos = [f]
+            for v in filas:
+                if v["fragmento_id"] in usados:
+                    continue
+                if v["orden"] < f["orden"] and contiguos(v, f):
+                    trozos.insert(0, v)
+                elif v["orden"] > f["orden"] and contiguos(f, v):
+                    trozos.append(v)
+                else:
+                    continue
+                usados.add(v["fragmento_id"])
+            if len(trozos) == 1:
+                resultado.append(f)
+                continue
+            inicios = [t["pagina_inicio"] for t in trozos if t.get("pagina_inicio")]
+            finales = [t["pagina_fin"] for t in trozos if t.get("pagina_fin")]
+            resultado.append({**f, "texto": unir(trozos), "texto_fragmento": f["texto"], "vecinos": len(trozos) - 1,
+                              "pagina_inicio": min(inicios) if inicios else f.get("pagina_inicio"),
+                              "pagina_fin": max(finales) if finales else f.get("pagina_fin")})
+        return resultado

@@ -4,13 +4,13 @@
   "preguntas_que_llaman_al_llm": 22,
   "tokens_instrucciones_interpretacion": 1649,
   "tokens_paquete_redaccion": {
-    "media": 1282,
-    "maximo": 2350,
+    "media": 1658,
+    "maximo": 3413,
     "minimo": 887
   },
   "tokens_entrada_por_pregunta": {
-    "media": 2948,
-    "maximo": 4027
+    "media": 3324,
+    "maximo": 5090
   },
   "tokens_salida_por_pregunta": {
     "estimacion_tipica": 470,
@@ -18,7 +18,7 @@
     "nota": "≈120 del JSON de la pregunta + la respuesta (máximo 900 en config/llm.json)"
   },
   "por_100_preguntas": {
-    "entrada": 294800,
+    "entrada": 332400,
     "salida_tipica": 47000
   },
   "redaccion": "LLM"

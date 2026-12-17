@@ -52,7 +52,7 @@ Cada fichero descargado queda en [`fuentes/inventario.csv`](../fuentes/inventari
 python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py
 ```
 
-Los 107 tests (78 funciones y los ejemplos de los doctests) no llaman al LLM: cubren el troceado, el índice, la recuperación, el orquestador, el cálculo, la generación, la comprobación de cifras y citas, el respaldo entre modelos y el recorrido completo con un LLM simulado.
+Los 109 tests (79 funciones y los ejemplos de los doctests) no llaman al LLM: cubren el troceado, el índice, la recuperación con sus fragmentos vecinos, el orquestador, el cálculo, la generación, la comprobación de cifras y citas, el respaldo entre modelos y el recorrido completo con un LLM simulado.
 
 ```bash
 python eval/evaluar_respuestas.py

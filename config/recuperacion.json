@@ -20,6 +20,7 @@
     "margen_ficha": 0.08,
     "min_no_enciclopedicos": 2,
     "margen_no_enciclopedicos": 0.1,
-    "piso_no_enciclopedicos": 0.6
+    "piso_no_enciclopedicos": 0.6,
+    "vecinos": 3
   }
 }

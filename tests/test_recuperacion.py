@@ -77,3 +77,32 @@ def test_reservar_hueco_no_hace_nada_si_ya_hay_bastantes():
     elegidos = [fragmento("a", 0.8, "academico"), fragmento("b", 0.79, "primario"), fragmento("w", 0.78, "enciclopedico")]
     candidatos = elegidos + [fragmento("c", 0.77, "institucional")]
     assert reservar_hueco(elegidos, candidatos, 2, 0.10, 0.72, 2) == elegidos
+
+
+def test_ampliar_pega_los_vecinos_sin_repetir_el_solape():
+    """Ventanas de 4 palabras con paso 3: comparten 1. Los dos elegidos de D son vecinos entre sí."""
+    import sqlite3
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE fragmentos (fragmento_id, documento_id, orden, palabra_inicio, pagina_inicio, pagina_fin, texto)")
+    filas = [(1, "D", 0, 0, 1, 1, "a b c d"), (2, "D", 1, 3, 1, 2, "d e f g"), (3, "D", 2, 6, 2, 2, "g h i j"),
+             (4, "D", 3, 9, 3, 3, "j k l m"), (5, "E", 0, 0, None, None, "x y z w")]
+    con.executemany("INSERT INTO fragmentos VALUES (?, ?, ?, ?, ?, ?, ?)", filas)
+    con.row_factory = sqlite3.Row
+
+    recuperador = Recuperador.__new__(Recuperador)
+    recuperador.buscador = type("B", (), {"con": con})()
+    recuperador.parametros = {"vecinos": 2}
+    fila = lambda i: {**dict(zip(("fragmento_id", "documento_id", "orden", "palabra_inicio", "pagina_inicio",  # noqa: E731
+                                  "pagina_fin", "texto"), filas[i - 1])), "puntuacion": 1 - i / 10}
+    elegidos = [fila(2), fila(3), fila(5)]
+    ampliados = recuperador.ampliar(elegidos)
+
+    # el 2 toma su anterior (1); su siguiente (3) ya está elegido y no se duplica
+    assert ampliados[0]["texto"] == "a b c d e f g" and ampliados[0]["vecinos"] == 1
+    assert ampliados[0]["texto_fragmento"] == "d e f g" and ampliados[0]["pagina_inicio"] == 1
+    # el 3 toma su siguiente (4) y amplía las páginas
+    assert ampliados[1]["texto"] == "g h i j k l m" and ampliados[1]["pagina_fin"] == 3
+    # solo se amplían los 2 primeros; el orden y las puntuaciones no cambian
+    assert ampliados[2] is elegidos[2]
+    assert [f["puntuacion"] for f in ampliados] == [f["puntuacion"] for f in elegidos]

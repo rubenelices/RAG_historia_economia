@@ -19,7 +19,7 @@ Todas las evaluaciones del sistema, qué mide cada una y qué falla todavía. Lo
 
 [`eval/evaluar_respuestas.py`](../eval/evaluar_respuestas.py) hace las **26 preguntas** de punta a punta: las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM, con cuatro trampas que deben acabar en abstención.
 
-| Métrica | Sin LLM (plan B) | Con Nemotron 3 Ultra |
+| Métrica | Sin LLM (plan B) | Con el LLM (Nemotron) |
 |---|---|---|
 | Abstención correcta | 26/26 | **26/26** |
 | Fidelidad: ninguna cifra ni cita que no esté en las evidencias | 26/26 | **26/26** |
@@ -27,9 +27,9 @@ Todas las evaluaciones del sistema, qué mide cada una y qué falla todavía. Lo
 | Recuperación: la fuente esperada entre las evidencias | 13/13 | **13/13** |
 | Respuesta parcial correcta | 1/1 | **1/1** |
 | Tipo de pregunta correcto | 25/26 | 24/26 |
-| Latencia | mediana de 0,3 s | mediana de 4,3 s (máximo 20 s) |
+| Latencia | mediana de 0,3 s | mediana de 3,0 s (máximo 18 s) |
 
-Las 22 preguntas con evidencia las redactó el LLM y las 22 superaron la comprobación automática; las 4 restantes son abstenciones correctas antes de llegar al LLM. Las dos diferencias de tipo son de etiqueta: E05 («crisis del petróleo e inflación de los setenta») sale como explicación y no como mixta, y E07 pasa de cifras a mixta por la palabra «comparó», con las 3 cifras esperadas en la respuesta.
+Esta evaluación es del 17 de diciembre, ya con los fragmentos vecinos. Esa noche Ultra no respondía, así que la mayoría las redactó Nemotron 3.5 Super, el respaldo automático; con Ultra, el 16 de diciembre y sin vecinos, los resultados fueron los mismos. Las 22 preguntas con evidencia las redactó el LLM y las 22 superaron la comprobación automática; las 4 restantes son abstenciones correctas antes de llegar al LLM. Las dos diferencias de tipo son de etiqueta: E05 («crisis del petróleo e inflación de los setenta») sale como explicación y no como mixta, y E07 pasa de cifras a mixta por la palabra «comparó», con las 3 cifras esperadas en la respuesta.
 
 | Id | Pregunta | Tipo | Cifras | Fiel |
 |---|---|---|---|---|
@@ -94,13 +94,13 @@ El Excel [`evaluacion_respuestas.xlsx`](../eval/resultados/evaluacion_respuestas
 | ¿Qué impacto tuvo la guerra de Corea en la economía de Japón? | Responde | `maddison:gdppc` |
 | ¿Cómo afectó el Brexit a la economía del Reino Unido? | Responde | `—` |
 | ¿Qué consecuencias económicas tuvo la revolución cubana para Cuba? | Responde | `maddison:gdppc` |
-| ¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos? | Responde | `—` |
-| ¿Qué impacto económico tuvo la entrada de España en el euro? | Responde | `wb:NY.GDP.MKTP.KD.ZG` |
+| ¿Cómo afectó la guerra de Vietnam a la inflación de Estados Unidos? | Responde | `fred:A191RL1A225NBEA` |
+| ¿Qué impacto económico tuvo la entrada de España en el euro? | Responde | `eurostat:nama_10_gdp:CLV20_MEUR` |
 | ¿Cómo afectó la crisis del tequila a la economía de México? | Responde | `wb:NY.GDP.MKTP.KD.ZG` |
 
 ## Comparar
 
-Las comparaciones buscan evidencia por separado para cada parte («la crisis de 1929» y «la de 2008») y la juntan. Responden **7 u 8 de 10** según la ejecución (antes, 4 de 10).
+Las comparaciones buscan evidencia por separado para cada parte («la crisis de 1929» y «la de 2008») y la juntan. Responden **8 de 10** en la última ejecución, ya con los fragmentos vecinos (antes, 4 de 10; según la ejecución, entre 6 y 8).
 
 | Pregunta | Resultado | Serie |
 |---|---|---|
@@ -108,14 +108,14 @@ Las comparaciones buscan evidencia por separado para cada parte («la crisis de 
 | ¿En qué se parecen y en qué se diferencian la crisis de 2008 y la del covid en España? | Responde | `jst:crisisJST` |
 | Compara la inflación de los años setenta en Estados Unidos y en el Reino Unido. | Responde | `wb:FP.CPI.TOTL.ZG` |
 | ¿Qué diferencias hubo entre la crisis asiática de 1997 y la crisis del tequila de 1994? | Responde | `—` |
-| ¿Fue peor para el paro de España la crisis de 2008 o la pandemia? | Se abstiene | `eurostat:nama_10_pc:CLV_I20_HAB` |
-| ¿Qué país se recuperó antes de la crisis de 2008, España o Alemania? | Se abstiene | `eurostat:nama_10_gdp:CLV_PCH_PRE` |
+| ¿Fue peor para el paro de España la crisis de 2008 o la pandemia? | Responde | `eurostat:nama_10_pc:CLV_I20_HAB` |
+| ¿Qué país se recuperó antes de la crisis de 2008, España o Alemania? | Responde | `eurostat:nama_10_gdp:CLV_PCH_PRE` |
 | Compara la hiperinflación alemana de 1923 con la de Zimbabue. | Responde | `jst:cpi` |
-| ¿Fue un error la austeridad en Europa tras 2010? | Responde | `eurostat:nama_10_gdp:CLV_PCH_PRE` |
+| ¿Fue un error la austeridad en Europa tras 2010? | Se abstiene | `eurostat:nama_10_gdp:CLV_PCH_PRE` |
 | ¿Cómo afectó la reunificación alemana a la inflación y al crecimiento de Alemania? | Se abstiene | `—` |
 | ¿Qué relación hubo entre la crisis del petróleo de 1973 y la inflación en España? | Responde | `wb:FP.CPI.TOTL.ZG` |
 
-Las que fallan: «¿Fue peor para el paro… 2008 o la pandemia?» elige el PIB por habitante en lugar del paro; «¿Quién se recuperó antes…?» solo mira 2008, cuando haría falta mirar los años siguientes; y la reunificación pide dos indicadores a la vez, que el orquestador todavía no sabe juntar.
+Las que fallan son la de la reunificación, que pide dos indicadores a la vez y el orquestador todavía no sabe juntar, y la de la austeridad, que unas veces responde con las críticas y otras se abstiene. «¿Quién se recuperó antes, España o Alemania?» ya responde con lo que sabe (España recuperó el PIB en junio de 2017), pero dice que le faltan los años posteriores de Alemania; y «¿Fue peor para el paro… 2008 o la pandemia?» responde, aunque con el PIB por habitante y no con el paro.
 
 ## Las piezas por separado
 
@@ -127,19 +127,20 @@ Las que fallan: «¿Fue peor para el paro… 2008 o la pandemia?» elige el PIB 
 | Troceado | [`scripts/medir_tokens.py`](../scripts/medir_tokens.py) | Mediana de 107 tokens por fragmento frente a los 512 que lee Qwen3: ninguno se recorta (con el primer modelo, que leía 128, se recortaba el 8 %) |
 | Índice exacto frente a aproximado | [`comparar_indices_faiss.py`](../eval/comparar_indices_faiss.py) | Con el corpus inicial, HNSW e IVF eran 5 veces más rápidos con un acierto@10 de 0,999 y 0,992; con 117.462 vectores el índice exacto sigue tardando milisegundos, así que se queda el exacto |
 | Cambio de modelo de embeddings | [`resultados/minilm/`](../eval/resultados/minilm/) | Con Qwen3-Embedding frente a MiniLM: la Gioconda deja de colarse y las cifras esperadas pasan de 20/22 a 22/22 |
-| Tests automáticos | `pytest` | **107** pasan, sin LLM ni red |
+| Fragmentos vecinos | `evaluar_respuestas.py` y `probar_relacionales.py` | Pegar a las 3 mejores evidencias el fragmento anterior y el siguiente mantiene todo al máximo en las 26 preguntas, sube comparar a 8 de 10 y hace que las respuestas empiecen por lo que se sabe. Cuesta unos 380 tokens más por pregunta |
+| Tests automáticos | `pytest` | **109** pasan, sin LLM ni red |
 
 ## Coste y latencia
 
-- **Entrada:** unos 2.950 tokens por pregunta como media y 4.027 como máximo ([`coste_llm.json`](../eval/resultados/coste_llm.json)). **Salida:** unos 470.
-- **Coste:** 0 €, con modelos gratuitos. Con un modelo de pago de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,53 $.
-- **Latencia:** la búsqueda tarda 0,3 s; el resto es la redacción del LLM (mediana de 4,3 s). Las preguntas sin evidencia no llaman al LLM.
+- **Entrada:** unos 3.300 tokens por pregunta como media y 5.090 como máximo (con los fragmentos vecinos; sin ellos, 2.950 y 4.027) ([`coste_llm.json`](../eval/resultados/coste_llm.json)). **Salida:** unos 470.
+- **Coste:** 0 €, con modelos gratuitos. Con un modelo de pago de 1 $ por millón de tokens de entrada y 5 $ por millón de salida, 100 preguntas costarían unos 0,57 $.
+- **Latencia:** la búsqueda tarda 0,3 s; el resto es la redacción del LLM (mediana de 3 a 4,5 s según el modelo). Las preguntas sin evidencia no llaman al LLM.
 
 ## Conclusiones y limitaciones
 
 - **Lo que exige el enunciado se cumple siempre en las pruebas:** abstenerse cuando no hay evidencia, no inventar cifras ni citas y citar cada afirmación. La comprobación por código es la que lo garantiza, no la buena voluntad del modelo.
 - **Relacionar acontecimientos con cifras funciona** cuando el acontecimiento está en el archivo y hay una serie de ese país y época.
-- **Comparar es lo más flojo** (7–8 de 10): faltan las preguntas con dos indicadores y las que necesitan los años posteriores.
+- **Comparar es lo más flojo** (8 de 10): faltan las preguntas con dos indicadores y las que necesitan los años posteriores.
 - **Lo que no está en el archivo no se cuenta.** Antes de 1960 las cifras son de 18 economías avanzadas (JST), de EE. UU. (FRED) y el PIB por habitante de Maddison; para muchos países pobres no hay series.
 - **Los acontecimientos largos se fechan peor:** «la guerra de Vietnam» sale a veces en 1950, por la de Indochina.
 

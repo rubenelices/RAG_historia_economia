@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/SQLite-series%20y%20corpus-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/FastAPI-aplicaci%C3%B3n%20web-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/NVIDIA%20Nemotron-un%20%C3%BAnico%20LLM-76B900?logo=nvidia&logoColor=white" alt="NVIDIA Nemotron">
-  <img src="https://img.shields.io/badge/tests-107%20pasan-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-109%20pasan-brightgreen" alt="Tests">
 </p>
 
 <p align="center">
@@ -46,14 +46,14 @@ flowchart LR
 
 1. **El orquestador** saca el país, el periodo y si se piden explicaciones, cifras o las dos cosas. Si la pregunta nombra un acontecimiento sin fecha («el año de Chernóbil»), el año sale primero de los documentos.
 2. **Dos caminos de evidencia:** los fragmentos más parecidos (Qwen3-Embedding y FAISS, en local) y, si hacen falta cifras, una consulta SQL exacta con el cálculo hecho en Python (variaciones, tasas encadenadas, picos y contraste entre fuentes).
-3. **El LLM solo redacta**, citando `[n]` para los documentos y `[C]` para las cifras. Después, el código comprueba cada número y cada cita; si algo no cuadra, responde el plan B, sin LLM, con las cifras calculadas y frases literales de las fuentes.
+3. **El LLM solo redacta** con los 5 fragmentos más parecidos (a los 3 mejores se les pega el fragmento anterior y el siguiente, para que lea el párrafo entero) y las cifras, citando `[n]` para los documentos y `[C]` para las cifras. Después, el código comprueba cada número y cada cita; si algo no cuadra, responde el plan B, sin LLM, con las cifras calculadas y frases literales de las fuentes.
 
 > **¿Cuál fue el PIB de la URSS el año de Chernóbil?**
 > El accidente de Chernóbil ocurrió en 1986, según indican las evidencias documentales [2] y [3]. Para ese año, la serie del Maddison Project Database ofrece el PIB real por habitante de la antigua URSS: 11.035 USD internacionales de 2011 por habitante [C]. No dispongo de evidencia suficiente sobre el PIB total de la URSS en 1986, ya que las cifras disponibles se refieren únicamente al PIB per cápita.
 
 ## Resultados
 
-Evaluación de punta a punta con **26 preguntas** (las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM), con Nemotron 3 Ultra:
+Evaluación de punta a punta con **26 preguntas** (las 8 del enunciado y 18 propias de todas las épocas, escritas antes de conectar el LLM), redactadas por Nemotron:
 
 | Qué se mide | Resultado |
 |---|---|
@@ -62,11 +62,11 @@ Evaluación de punta a punta con **26 preguntas** (las 8 del enunciado y 18 prop
 | Cifras esperadas presentes en la respuesta | **22/22** |
 | La fuente esperada está entre las encontradas | **13/13** |
 | Respuesta parcial que separa lo que se sabe de lo que no | **1/1** |
-| Latencia | mediana de **4,3 s** |
+| Latencia | mediana de **3 a 4,5 s** según el modelo |
 
 - **Relacionar hechos y cifras** («la inflación del Reino Unido el año en que Thatcher llegó al poder»): **10/10**, con el año sacado de los documentos y validado por código.
 - **Impacto de un acontecimiento sin una fuente que lo cuente tal cual** (crisis de los misiles, Chernóbil, 11-S…): **10/10**, y 9 unen textos con las cifras de antes y después.
-- **Comparar** países o crisis: **7–8/10**; las dos que fallan están explicadas en los resultados.
+- **Comparar** países o crisis: **8/10**; las dos que fallan están explicadas en los resultados.
 - Sin LLM (plan B), la abstención y la fidelidad son las mismas: **26/26**.
 
 El detalle por pregunta, el Excel de auditoría, la calibración del umbral y los fallos que quedan están en [Resultados](docs/resultados.md).

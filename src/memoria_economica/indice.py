@@ -89,7 +89,8 @@ class Buscador:
             fila["fragmento_id"]: dict(fila)
             for fila in self.con.execute(
                 f"""SELECT f.fragmento_id, f.documento_id, d.titulo, d.tipo, d.idioma, d.hito,
-                           d.fecha, d.url, f.seccion, f.pagina_inicio, f.pagina_fin, f.texto
+                           d.fecha, d.url, f.seccion, f.pagina_inicio, f.pagina_fin, f.orden,
+                           f.palabra_inicio, f.texto
                     FROM fragmentos f JOIN documentos d USING (documento_id)
                     WHERE f.fragmento_id IN ({marcas})""",
                 [i for i, _ in pares],
