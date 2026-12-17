@@ -59,7 +59,13 @@
       <div class="diapo-dentro">
         <h2>Dos momentos: preparar y responder</h2>
         <p class="subtitulo">La ingesta se hace una vez y es lo único que toca internet. Al responder, todo se lee del disco.</p>
-        
+        <figure class="video-flujo">
+          <video src="media/arquitectura.mp4" poster="media/arquitectura.png" autoplay muted loop playsinline preload="auto"
+                 aria-label="Animación del flujo: el corpus se prepara una vez; la pregunta se entiende, se vectoriza y busca los 5 trozos más parecidos o calcula con SQL; si hay evidencia, el LLM redacta y el código comprueba cada cifra y cita; si no, abstención literal"></video>
+          <figcaption>El recorrido de una pregunta real: «¿Cuánto cayó el PIB de Grecia entre 2008 y 2013?» → «cayó un 26,9 % [C]». En gris, lo que se prepara una vez; en azul, la ida de la pregunta; en naranja, la vuelta de la respuesta; abajo, la abstención cuando no hay evidencia.</figcaption>
+        </figure>
+        <details class="esquema">
+          <summary>Ver el esquema con los ficheros de cada paso</summary>
         <figure class="lienzo">
           <svg viewBox="0 0 1000 200" role="img" aria-label="Ingesta: fuentes externas descargadas una vez a data/raw con inventario; normalización a economia.db y troceado a corpus.db, que se vectoriza en el índice FAISS.">
             <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -101,6 +107,7 @@
             </g>
           </svg>
         </figure>
+        </details>
       </div>
     </section>
 

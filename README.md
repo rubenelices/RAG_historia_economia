@@ -23,7 +23,7 @@
 
 <p align="center">
   <img src="docs/img/web_inicio.jpg" width="49%" alt="Pantalla de inicio del chat: «¿Qué quieres saber de la historia económica?», con el selector de modelo y preguntas de ejemplo">
-  <img src="docs/img/web_arquitectura.jpg" width="49%" alt="Arquitectura: ingesta una vez y consulta en dos caminos, texto y números">
+  <img src="docs/img/web_chat.jpg" width="49%" alt="Respuesta del chat sobre la caída de Lehman Brothers, con citas numeradas y la cifra calculada">
 </p>
 
 Caso práctico 3 de Aprendizaje Automático (4.º de Ingeniería Matemática, UAX): un sistema **RAG** que responde en directo preguntas de historia económica desde 1900 combinando **1.047 documentos** (informes de bancos centrales y organismos, artículos académicos, Wikipedia y fuentes primarias) troceados en **117.462 fragmentos**, y **276.164 datos** de 63 indicadores (Banco Mundial, Eurostat, FRED, Maddison y Jordà-Schularick-Taylor). Un **único LLM** interpreta la pregunta y redacta; **las cifras las calcula el código**, cada frase lleva su cita y una comprobación automática frena cualquier número o referencia que no esté en las evidencias.
@@ -32,17 +32,7 @@ El enunciado completo está en [`docs/enunciado/ENUNCIADO.pdf`](docs/enunciado/E
 
 ## Cómo responde
 
-```mermaid
-flowchart LR
-  P([Pregunta]) --> O[Orquestador<br/>país, periodo y tipo]
-  O --> R[Búsqueda por significado<br/>fragmentos más parecidos]
-  O --> S[SQL sobre las series<br/>y cálculo con código]
-  R --> L{{LLM redacta<br/>solo con esas evidencias}}
-  S --> L
-  L --> C[Comprobación<br/>de cada cifra y cita]
-  C --> A([Respuesta citada])
-  O -. sin evidencia .-> X([«No dispongo de evidencia<br/>suficiente para responder»])
-```
+<p align="center"><img src="docs/img/flujo.gif" width="100%" alt="Animación del flujo: el corpus se prepara una vez; la pregunta se entiende, se vectoriza y busca los 5 trozos más parecidos o calcula con SQL; si hay evidencia, el LLM redacta y el código comprueba cada cifra y cita; si no, abstención literal"></p>
 
 1. **El orquestador** saca el país, el periodo y si se piden explicaciones, cifras o las dos cosas. Si la pregunta nombra un acontecimiento sin fecha («el año de Chernóbil»), el año sale primero de los documentos.
 2. **Dos caminos de evidencia:** los fragmentos más parecidos (Qwen3-Embedding y FAISS, en local) y, si hacen falta cifras, una consulta SQL exacta con el cálculo hecho en Python (variaciones, tasas encadenadas, picos y contraste entre fuentes).

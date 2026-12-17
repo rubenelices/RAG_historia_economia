@@ -56,9 +56,9 @@ Cada pregunta la redacta **un solo modelo**, el elegido, y la respuesta dice cu�
 
 ## La página «Cómo funciona»
 
-<p align="center"><img src="img/web_arquitectura.jpg" width="80%" alt="Diagrama de la arquitectura en la página Cómo funciona"></p>
+<p align="center"><img src="img/flujo.gif" width="90%" alt="Animación del flujo de una pregunta, la misma que abre la sección de arquitectura"></p>
 
-El enlace de abajo a la izquierda abre `/proyecto.html`: el trabajo contado en nueve secciones (el reto, la arquitectura, el archivo por épocas, el troceado y el índice, la abstención, de la pregunta a la cifra, la evaluación y lo que falta). Todas las cifras se leen en directo de las bases de datos y de `eval/resultados/`, no están escritas a mano. El botón «Presentar» la convierte en diapositivas a pantalla completa.
+El enlace de abajo a la izquierda abre `/proyecto.html`. La sección de arquitectura empieza con esta animación del recorrido de una pregunta (`app/web/media/arquitectura.mp4`, la misma de la presentación), y debajo, plegado, el esquema con los ficheros de cada paso. El trabajo se cuenta en nueve secciones (el reto, la arquitectura, el archivo por épocas, el troceado y el índice, la abstención, de la pregunta a la cifra, la evaluación y lo que falta). Todas las cifras se leen en directo de las bases de datos y de `eval/resultados/`, no están escritas a mano. El botón «Presentar» la convierte en diapositivas a pantalla completa.
 
 ## Cómo está montada
 

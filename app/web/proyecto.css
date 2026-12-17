@@ -134,3 +134,11 @@ body.presentando .diapo-dentro { width: 100%; }
   .indice { display: none; }
   .diapo { padding: 3rem 1rem; }
 }
+
+/* animación del flujo (la misma de la presentación) */
+.video-flujo { margin: 0 0 1rem; }
+.video-flujo video { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--borde); background: #fff; }
+.video-flujo figcaption { margin-top: .6rem; color: var(--texto-2); font-size: .9rem; line-height: 1.5; max-width: 70ch; }
+.esquema > summary { cursor: pointer; color: var(--texto-2); font-size: .9rem; margin-bottom: .8rem; }
+.esquema > summary:hover { color: var(--texto); }
+.esquema .lienzo + .lienzo { margin-top: 1rem; }

@@ -189,3 +189,8 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 cargar().catch(() => {
   $("#cifras-grandes").innerHTML = `<p class="pie">No se han podido cargar los datos. Arranca el servidor con <code>python app/servidor.py</code>.</p>`;
 });
+
+// quien pide menos movimiento ve la imagen fija y decide si la reproduce
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll(".video-flujo video").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+}
