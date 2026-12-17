@@ -62,7 +62,7 @@ La primera vez hay que descargar y procesar los datos (ver [Reconstruir el corpu
 
 ```bash
 python app/servidor.py                 # la aplicación en http://localhost:8000 (otro puerto: PORT=8001 python app/servidor.py)
-python -m pytest tests                 # 107 pruebas automáticas
+python -m pytest tests --doctest-modules src scripts/incorporar_candidatos.py   # 107 pruebas
 python eval/evaluar_respuestas.py      # las 26 preguntas de punta a punta, con Excel de auditoría
 ```
 
