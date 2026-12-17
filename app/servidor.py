@@ -1,7 +1,7 @@
 """Servidor de la aplicación: API del RAG y la web del chat.
 
     GET  /api/estado     cifras del corpus, épocas y estado del LLM
-    POST /api/consulta   {"pregunta": "..."} → plan, evidencias, cifras y respuesta
+    POST /api/consulta   {"pregunta": "...", "modelo": "ultra"} → plan, evidencias, cifras y respuesta
     GET  /api/proyecto   datos de la página del proyecto (corpus, parámetros, evaluaciones)
     POST /api/valoracion valoración 👍/👎 de una respuesta → eval/resultados/valoraciones.jsonl
     GET  /api/conversaciones  historial de chats guardado en data/conversaciones.json
@@ -67,7 +67,11 @@ EPOCAS = [
 app = FastAPI(title="La memoria económica")
 orquestador = None
 config_llm = llm.leer_config()
-cliente_llm = llm.cargar()     # None mientras no se elija el modelo: responde el plan B
+# Un cliente por cada modelo que se puede elegir en la web (None si falta su clave). Cada pregunta
+# la redacta uno solo: el que se eligió para ese chat.
+opciones_llm, modelo_por_defecto = llm.leer_modelos()
+clientes_llm = {o.id: (llm.ClienteLLM(o.config, registro=llm.REGISTRO) if o.disponible else None) for o in opciones_llm}
+cliente_llm = clientes_llm.get(modelo_por_defecto)
 
 
 @app.middleware("http")
@@ -88,6 +92,7 @@ def obtener_orquestador():
 
 class Consulta(BaseModel):
     pregunta: str
+    modelo: str | None = None      # id de config/llm.json → «modelos»; sin él, el de por defecto
 
 
 class Valoracion(BaseModel):
@@ -156,8 +161,10 @@ def estado():
         "indicadores": series.execute("SELECT COUNT(*) FROM indicadores").fetchone()[0],
         "observaciones": series.execute("SELECT COUNT(*) FROM observaciones").fetchone()[0],
         "epocas": EPOCAS,
-        "llm": {"conectado": config_llm.conectado, "modelo": config_llm.modelo,
-                "respaldo": config_llm.modelos_respaldo},
+        "llm": {"conectado": cliente_llm is not None, "modelo": config_llm.modelo,
+                "respaldo": config_llm.modelos_respaldo, "por_defecto": modelo_por_defecto,
+                "modelos": [{"id": o.id, "nombre": o.nombre, "proveedor": o.proveedor, "disponible": o.disponible}
+                            for o in opciones_llm]},
     }
 
 
@@ -226,13 +233,21 @@ def consulta(c: Consulta):
         raise HTTPException(400, "Escribe una pregunta.")
     if len(pregunta) > 600:
         raise HTTPException(400, "La pregunta es demasiado larga: máximo 600 caracteres.")
-    r = responder(pregunta, obtener_orquestador(), cliente_llm)
+    id_modelo = c.modelo if c.modelo in clientes_llm else modelo_por_defecto
+    opcion = next(o for o in opciones_llm if o.id == id_modelo)
+    cliente = clientes_llm[id_modelo]
+    if cliente is None:
+        raise HTTPException(400, f"{opcion.nombre} no está disponible: falta la clave {opcion.config.variable_clave} en .env.")
+    r = responder(pregunta, obtener_orquestador(), cliente)
+    usado = llm.nombre_de_modelo(cliente.ultimo_modelo, opciones_llm) if r.modo == "llm" and cliente.ultimo_modelo else None
     plan, evidencia, paquete, v = r.plan, r.evidencia, r.paquete, r.verificacion
     return {
         "pregunta": pregunta,
         "tipo": plan.tipo,
         "respuesta": r.respuesta,
         "modo": r.modo,
+        "modelo": {"id": id_modelo, "nombre": opcion.nombre,
+                   "usado": usado and (usado if usado == opcion.nombre else f"{usado} (respaldo)")},
         "aviso": r.aviso,
         "respuesta_llm_descartada": r.respuesta_llm_descartada,
         "periodo": plan.intervalos,

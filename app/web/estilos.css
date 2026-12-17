@@ -255,6 +255,12 @@ svg { display: block; }
 .redactor textarea::placeholder { color: var(--texto-3); }
 .redactor-pie { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .redactor-ayuda { font-size: .76rem; color: var(--texto-3); }
+.selector-modelo { margin-left: auto; }
+.selector-modelo select { appearance: none; -webkit-appearance: none; max-width: 15rem; padding: .32rem 1.7rem .32rem .7rem;
+  border: 1px solid var(--borde); border-radius: 999px; background: var(--fondo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .5rem center / .8rem;
+  color: var(--texto-2); font: inherit; font-size: .78rem; cursor: pointer; }
+.selector-modelo select:hover { border-color: var(--borde-fuerte); color: var(--texto); }
+.selector-modelo select:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .redactor button { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 0; border-radius: 10px; background: var(--acento); color: var(--acento-texto); transition: opacity .15s; }
 .redactor button:disabled { opacity: .35; cursor: default; }
 .redactor button svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

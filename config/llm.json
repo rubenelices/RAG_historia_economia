@@ -14,5 +14,90 @@
     "chat_template_kwargs": {
       "enable_thinking": false
     }
-  }
+  },
+  "_modelos": "Modelos que se pueden elegir en la web, uno por chat. Cada pregunta la redacta un solo modelo: el elegido (o, solo en el principal, su respaldo si no contesta). Todos gratuitos: los de NVIDIA con NVIDIA_API_KEY y los de OpenRouter con el sufijo :free y OPENROUTER_API_KEY. Un modelo sin su clave aparece en la web como no disponible.",
+  "modelo_por_defecto": "ultra",
+  "modelos": [
+    {
+      "id": "ultra",
+      "nombre": "Nemotron 3 Ultra",
+      "proveedor": "nvidia",
+      "url_base": "https://integrate.api.nvidia.com/v1",
+      "variable_clave": "NVIDIA_API_KEY",
+      "modelo": "nvidia/nemotron-3-ultra-550b-a55b",
+      "modelos_respaldo": [
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "opciones_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    {
+      "id": "super",
+      "nombre": "Nemotron 3.5 Super",
+      "proveedor": "nvidia",
+      "url_base": "https://integrate.api.nvidia.com/v1",
+      "variable_clave": "NVIDIA_API_KEY",
+      "modelo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "opciones_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    {
+      "id": "ultra-openrouter",
+      "nombre": "Nemotron 3 Ultra (OpenRouter)",
+      "proveedor": "openrouter",
+      "url_base": "https://openrouter.ai/api/v1",
+      "variable_clave": "OPENROUTER_API_KEY",
+      "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "opciones_extra": {
+        "reasoning": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "id": "lightning",
+      "nombre": "Nemotron 3.5 Lightning",
+      "proveedor": "openrouter",
+      "url_base": "https://openrouter.ai/api/v1",
+      "variable_clave": "OPENROUTER_API_KEY",
+      "modelo": "nvidia/nemotron-3.5-lightning:free",
+      "opciones_extra": {
+        "reasoning": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "id": "glm",
+      "nombre": "GLM 5.3",
+      "proveedor": "openrouter",
+      "url_base": "https://openrouter.ai/api/v1",
+      "variable_clave": "OPENROUTER_API_KEY",
+      "modelo": "z-ai/glm-5.3:free",
+      "opciones_extra": {
+        "reasoning": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "id": "gemma",
+      "nombre": "Gemma 4 31B",
+      "proveedor": "openrouter",
+      "url_base": "https://openrouter.ai/api/v1",
+      "variable_clave": "OPENROUTER_API_KEY",
+      "modelo": "google/gemma-4-31b-it:free",
+      "opciones_extra": {
+        "reasoning": {
+          "enabled": false
+        }
+      }
+    }
+  ]
 }

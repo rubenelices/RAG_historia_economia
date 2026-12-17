@@ -81,11 +81,31 @@ function dibujarRosetas(raiz = document) {
 }
 
 // ── estado del servidor ────────────────────────────────────────────────────
+// ── modelo de cada chat ────────────────────────────────────────────────────
+const selector = $("#modelo");
+let modelos = [], modeloPorDefecto = null;
+
+// El modelo guardado en el chat si sigue disponible; si no, el de por defecto.
+function elegirModelo(id) {
+  const vale = (x) => modelos.some((m) => m.id === x && m.disponible);
+  selector.value = vale(id) ? id : vale(modeloPorDefecto) ? modeloPorDefecto : (modelos.find((m) => m.disponible)?.id || "");
+}
+
+selector.addEventListener("change", () => {
+  const conv = conversaciones.find((c) => c.id === actual);
+  if (conv) { conv.modelo = selector.value; guardarHistorial(); }
+});
+
 async function cargarEstado() {
   const pie = $("#estado"), texto = $("#estado-texto");
   try {
     const e = await (await fetch("/api/estado")).json();
-    if (e.llm.conectado) { pie.classList.add("conectado"); texto.textContent = `Redacción: ${e.llm.modelo}${(e.llm.respaldo || []).length ? ` · respaldo: ${e.llm.respaldo.join(", ")}` : ""}`; }
+    modelos = e.llm.modelos || [];
+    modeloPorDefecto = e.llm.por_defecto;
+    selector.innerHTML = modelos.map((m) => `<option value="${esc(m.id)}"${m.disponible ? "" : " disabled"}>`
+      + `${esc(m.nombre)}${m.disponible ? "" : " · sin clave"}</option>`).join("");
+    elegirModelo(conversaciones.find((c) => c.id === actual)?.modelo);
+    if (e.llm.conectado) { pie.classList.add("conectado"); texto.textContent = `Redacción: un modelo por chat (${modelos.filter((m) => m.disponible).length} disponibles)`; }
     else texto.textContent = `${fmt(e.documentos, 0)} documentos · IA sin conectar`;
   } catch {
     texto.textContent = "Sin conexión con el servidor";
@@ -122,6 +142,7 @@ function abrir(id) {
   actual = id;
   app.classList.add("conversando");
   $("#barra-titulo").textContent = c.titulo;
+  elegirModelo(c.modelo);
   hilo.innerHTML = c.turnos.map((t, i) => pintarTurno(t.pregunta, t.datos, i)).join("");
   hilo.querySelectorAll("svg.grafico").forEach(dibujarGrafico);
   dibujarRosetas(hilo);
@@ -132,6 +153,7 @@ function abrir(id) {
 
 function nueva() {
   actual = null;
+  elegirModelo(modeloPorDefecto);
   hilo.innerHTML = "";
   app.classList.remove("conversando");
   $("#barra-titulo").textContent = "";
@@ -158,7 +180,8 @@ async function preguntar(texto) {
 
   let conv = conversaciones.find((c) => c.id === actual);
   if (!conv) {
-    conv = { id: Date.now().toString(36), titulo: texto.length > 60 ? `${texto.slice(0, 57)}…` : texto, turnos: [] };
+    conv = { id: Date.now().toString(36), titulo: texto.length > 60 ? `${texto.slice(0, 57)}…` : texto, turnos: [],
+             modelo: selector.value };
     conversaciones.unshift(conv);
     actual = conv.id;
     app.classList.add("conversando");
@@ -174,7 +197,7 @@ async function preguntar(texto) {
   let datos;
   try {
     const r = await fetch("/api/consulta", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: texto }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: texto, modelo: selector.value || null }),
     });
     datos = await r.json();
     if (!r.ok) throw new Error(datos.detail || `error ${r.status}`);
@@ -307,7 +330,7 @@ function pintarCifras(c) {
 function pintarAcciones(d) {
   const docs = d.modo === "abstencion" ? [] : d.documentos || [];
   const periodo = (d.periodo || []).map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(", ");
-  const meta = [TIPOS[d.tipo], periodo, `${fmt(d.milisegundos / 1000, 2)} s`].filter(Boolean).join(" · ");
+  const meta = [TIPOS[d.tipo], periodo, d.modelo?.usado, `${fmt(d.milisegundos / 1000, 2)} s`].filter(Boolean).join(" · ");
   const abiertas = d.modo === "solo_fuentes";   // sin redacción, las fuentes son la respuesta
   const fuentes = docs.map((f, i) => {
     let lugar = f.seccion || "";

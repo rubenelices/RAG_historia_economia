@@ -133,3 +133,23 @@ def test_si_ninguno_contesta_se_lanza_el_error_y_la_web_usa_el_plan_b():
     sesion = SesionFalsa(Respuesta(503, texto="a"), Respuesta(504, texto="b"))
     with pytest.raises(llm.ErrorLLM, match="modelo-x.*modelo-b"):
         llm.ClienteLLM(config, sesion).completar("r", "m")
+
+
+def test_la_lista_de_modelos_hereda_lo_comun_y_marca_los_que_no_tienen_clave(tmp_path, monkeypatch):
+    import json
+    monkeypatch.delenv("OTRA_CLAVE", raising=False)
+    ruta = tmp_path / "llm.json"
+    ruta.write_text(json.dumps({
+        "proveedor": "nvidia", "modelo": "m-a", "url_base": "https://a/v1", "variable_clave": "CLAVE_DE_PRUEBA",
+        "temperatura": 0, "tiempo_maximo_segundos": 15, "modelo_por_defecto": "a",
+        "modelos": [
+            {"id": "a", "nombre": "Modelo A", "proveedor": "nvidia", "url_base": "https://a/v1",
+             "variable_clave": "CLAVE_DE_PRUEBA", "modelo": "m-a"},
+            {"id": "b", "nombre": "Modelo B", "proveedor": "openrouter", "url_base": "https://b/v1",
+             "variable_clave": "OTRA_CLAVE", "modelo": "m-b:free"}]}), encoding="utf-8")
+    opciones, defecto = llm.leer_modelos(ruta)
+    assert defecto == "a" and [o.id for o in opciones] == ["a", "b"]
+    assert opciones[0].disponible and not opciones[1].disponible           # sin OTRA_CLAVE
+    assert opciones[1].config.tiempo_maximo_segundos == 15                 # heredado
+    assert llm.leer_config(ruta).modelo == "m-a"                            # la configuración general sigue igual
+    assert llm.nombre_de_modelo("m-b:free", opciones) == "Modelo B"

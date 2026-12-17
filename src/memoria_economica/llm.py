@@ -70,7 +70,8 @@ class ConfigLLM:
 
 def leer_config(ruta=CONFIG):
     datos = json.loads(ruta.read_text(encoding="utf-8"))
-    return ConfigLLM(**{k: v for k, v in datos.items() if not k.startswith("_")})
+    return ConfigLLM(**{k: v for k, v in datos.items()
+                        if not k.startswith("_") and k not in ("modelos", "modelo_por_defecto")})
 
 
 def leer_env(ruta=ENV):
@@ -213,6 +214,47 @@ class ClienteLLM:
         if not texto:
             raise ErrorLLM("el modelo devolvió una respuesta vacía")
         return texto
+
+
+@dataclass
+class OpcionModelo:
+    """Un modelo que se puede elegir en la web."""
+    id: str
+    nombre: str
+    proveedor: str
+    config: ConfigLLM
+
+    @property
+    def disponible(self):
+        return self.config.conectado
+
+
+COMUNES = ("temperatura", "max_tokens_respuesta", "tiempo_maximo_segundos")
+
+
+def leer_modelos(ruta=CONFIG):
+    """(opciones, id por defecto). Cada opción hereda temperatura, tokens y tiempo de la configuración general.
+
+    Sin lista «modelos», la única opción es el modelo de siempre.
+    """
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    base = leer_config(ruta)
+    if not datos.get("modelos"):
+        return [OpcionModelo("principal", base.modelo or "LLM", base.proveedor or "", base)], "principal"
+    comunes = {k: datos[k] for k in COMUNES if k in datos}
+    opciones = []
+    for m in datos["modelos"]:
+        campos = {k: v for k, v in m.items() if k not in ("id", "nombre")}
+        opciones.append(OpcionModelo(m["id"], m["nombre"], m.get("proveedor", ""), ConfigLLM(**{**comunes, **campos})))
+    return opciones, datos.get("modelo_por_defecto", opciones[0].id)
+
+
+def nombre_de_modelo(modelo, opciones):
+    """Nombre legible de un identificador de modelo («nvidia/nemotron-3-ultra-550b-a55b» → «Nemotron 3 Ultra»)."""
+    for o in opciones:
+        if o.config.modelo == modelo:
+            return o.nombre
+    return modelo
 
 
 def cargar(ruta=CONFIG):
