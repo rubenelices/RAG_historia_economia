@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/web_chat.jpg" width="49%" alt="Respuesta del chat sobre la caída de Lehman Brothers, con citas numeradas y la cifra calculada">
+  <img src="docs/img/web_inicio.jpg" width="49%" alt="Pantalla de inicio del chat: «¿Qué quieres saber de la historia económica?», con el selector de modelo y preguntas de ejemplo">
   <img src="docs/img/web_arquitectura.jpg" width="49%" alt="Arquitectura: ingesta una vez y consulta en dos caminos, texto y números">
 </p>
 

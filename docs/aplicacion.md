@@ -23,6 +23,10 @@ python app/servidor.py                 # http://localhost:8000
 PORT=8001 python app/servidor.py       # en otro puerto, si el 8000 está ocupado
 ```
 
+<p align="center"><img src="img/web_inicio.jpg" width="80%" alt="Pantalla de inicio del chat"></p>
+
+La marca de la web es una **guilloché**, la roseta de líneas entrelazadas que se graba en billetes, bonos y acciones para que no se puedan falsificar. Está dibujada con un hipotrocoide, la curva de un espirógrafo (`guilloche()` en `app.js`).
+
 Se pregunta en español, con faltas o sin tildes («que consecuencias tuvo chernobyl en la economia de la urss»). Cada conversación queda guardada en el servidor (`data/conversaciones.json`, fuera de git), así que no se pierde al recargar ni al cambiar de navegador. La barra lateral agrupa los chats por día y se oculta con el botón de arriba; `⌘K` (o `Ctrl K`) abre una conversación nueva.
 
 ## Cada respuesta

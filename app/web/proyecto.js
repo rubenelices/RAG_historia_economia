@@ -10,11 +10,22 @@ const GRUPOS = { dentro: "Con respuesta", cercana: "Economía sin cobertura", fu
 const COLOR_GRUPO = { dentro: "var(--serie-1)", cercana: "var(--serie-2)", fuera: "var(--serie-4)" };
 
 // ── roseta ──────────────────────────────────────────────────────────────────
-document.querySelectorAll("svg.roseta").forEach((svg) => {
-  let s = "";
-  for (let i = 0; i < 12; i++) s += `<ellipse rx="44" ry="15" transform="rotate(${i * 15})" fill="none" stroke="currentColor" stroke-width="1.4" opacity="${i % 2 ? 0.5 : 1}"/>`;
-  svg.innerHTML = s + `<circle r="6" fill="currentColor"/>`;
-});
+// La marca es una guilloché: la roseta de líneas entrelazadas que se graba en billetes,
+// bonos y acciones para que no se puedan falsificar. Es un hipotrocoide (la curva de un
+// espirógrafo): un círculo de radio r rueda dentro de otro de radio R y un punto a distancia d
+// de su centro dibuja la línea. Con R = 18 y r = 5 salen 18 pétalos en una sola línea continua.
+function guilloche(grosor) {
+  const R = 18, r = 5, d = 7, vueltas = 5, escala = 46 / (R - r + d);
+  let camino = "";
+  for (let k = 0; k <= 3000; k++) {
+    const t = (k / 3000) * 2 * Math.PI * vueltas;
+    const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+    const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+    camino += `${k ? "L" : "M"}${(x * escala).toFixed(2)} ${(y * escala).toFixed(2)}`;
+  }
+  return `<path d="${camino}" fill="none" stroke="currentColor" stroke-width="${grosor}" stroke-linejoin="round"/>`;
+}
+document.querySelectorAll("svg.roseta").forEach((svg) => { svg.innerHTML = guilloche(1.8); });
 
 // ── índice de secciones ─────────────────────────────────────────────────────
 const diapos = [...document.querySelectorAll(".diapo")];
