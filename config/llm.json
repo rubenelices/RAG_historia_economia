@@ -82,7 +82,8 @@
       "modelo": "z-ai/glm-5.3:free",
       "opciones_extra": {
         "reasoning": {
-          "enabled": false
+          "effort": "low",
+          "exclude": true
         }
       }
     },

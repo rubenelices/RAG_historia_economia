@@ -226,6 +226,21 @@ def evidencia_json(e, con=None):
     }
 
 
+def aviso_de_modelo(nombre, aviso):
+    """El error técnico del proveedor, dicho para quien usa la web: qué modelo falló y qué hacer.
+
+    >>> aviso_de_modelo("Gemma 4 31B", "El LLM no respondió (SinRespuesta: …HTTP 429…)")
+    'Gemma 4 31B está saturado ahora mismo en su servicio gratuito; se muestra la respuesta sin LLM. Puedes elegir otro modelo en el desplegable.'
+    """
+    if "429" in aviso:
+        motivo = "está saturado ahora mismo en su servicio gratuito"
+    elif "Timeout" in aviso or "sin respuesta" in aviso:
+        motivo = "no ha contestado a tiempo"
+    else:
+        motivo = "ha dado un error"
+    return f"{nombre} {motivo}; se muestra la respuesta sin LLM. Puedes elegir otro modelo en el desplegable."
+
+
 @app.post("/api/consulta")
 def consulta(c: Consulta):
     pregunta = c.pregunta.strip()
@@ -240,6 +255,8 @@ def consulta(c: Consulta):
         raise HTTPException(400, f"{opcion.nombre} no está disponible: falta la clave {opcion.config.variable_clave} en .env.")
     r = responder(pregunta, obtener_orquestador(), cliente)
     usado = llm.nombre_de_modelo(cliente.ultimo_modelo, opciones_llm) if r.modo == "llm" and cliente.ultimo_modelo else None
+    if r.aviso and r.aviso.startswith("El LLM no respondió"):
+        r.aviso = aviso_de_modelo(opcion.nombre, r.aviso)
     plan, evidencia, paquete, v = r.plan, r.evidencia, r.paquete, r.verificacion
     return {
         "pregunta": pregunta,
